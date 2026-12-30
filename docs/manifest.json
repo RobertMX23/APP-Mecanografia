@@ -1,6 +1,6 @@
 {
-  "fingerprint": "f0901728ac28e8bf",
-  "generatedAt": "2026-12-30T22:43:42.540051+00:00",
+  "fingerprint": "17f66f266a38dfb9",
+  "generatedAt": "2026-12-30T22:46:09.717141+00:00",
   "totalDocs": 23,
   "totalDiagrams": 15,
   "docs": [
@@ -53,7 +53,7 @@
       "path": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
       "label": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
-      "version": "v1.0.2",
+      "version": "v1.0.3",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 1
@@ -62,7 +62,7 @@
       "path": "docs/arquitectura/diagramas/dataflow-progreso-usuario.md",
       "folder": "arquitectura/diagramas",
       "label": "(#13) — Dataflow de Variables y Progreso del Usuario (Ejercicio → Dashboard → Base de Datos)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 1
@@ -197,7 +197,7 @@
       "path": "docs/pm/sprint-01.md",
       "folder": "pm",
       "label": "Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "En progreso",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -336,7 +336,7 @@
       "docLabel": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
       "docPath": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.2",
+      "version": "v1.0.3",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama Entidad-Relación (erDiagram) — Persistencia Polistack (Cloud SQL + BigQuery + IndexedDB)",
@@ -349,12 +349,12 @@
       "docLabel": "(#13) — Dataflow de Variables y Progreso del Usuario (Ejercicio → Dashboard → Base de Datos)",
       "docPath": "docs/arquitectura/diagramas/dataflow-progreso-usuario.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama Dataflow: Ejercicio jjj → Variables en Vivo → Dashboard → Bases de Datos",
       "type": "flowchart",
-      "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% 1. EJERCICIO ACTIVO (PULSACION DE TECLA)\n    %% =========================================================\n    subgraph Step1[\"1. Entrada del Ejercicio (ej. cápsula: 'jjj kkk')\"]\n        K1[\"Tecla pulsada: 'j'\\nphysicalCode: 'KeyJ'\\ntimestampMs: performance.now()\"]\n    end\n\n    %% =========================================================\n    %% 2. MUTACION DE VARIABLES EN MEMORIA (< 16 ms)\n    %% =========================================================\n    subgraph Step2[\"2. Estado en Memoria — TypingEngine (O(1) | 0 Red)\"]\n        V1[\"Validación vs targetGraphemes[caretIndex]\\ncharStates[i] = 1 (CORRECTO) o 2 (ERROR)\\ncaretIndex = caretIndex + 1\"]\n        V2[\"Cálculo en Vivo de Métricas\\navancePct = (caretIndex / graphemeCount) * 100\\naccuracyPct = (aciertos / totalPulsaciones) * 100\\ngrossWpm / netWpm / ikiMs = t_now - t_prev\"]\n        V3[\"Buffer de Telemetría\\nkeystrokes.push(KeystrokeEvent)\\nConteo local por physicalCode y bigrama\"]\n        V1 --> V2 --> V3\n    end\n\n    %% =========================================================\n    %% 3. ACTUALIZACION INMEDIATA EN UI Y DASHBOARD LOCAL\n    %% =========================================================\n    subgraph Step3[\"3. Vista en Tiempo Real (SolidJS + IndexedDB)\"]\n        U1[\"Board & HUD en Vivo\\nBarra de avance %, WPM actual,\\nPrecisión %, Racha y Caret\"]\n        U2[\"Resumen al Terminar Cápsula\\nMapa de calor de teclas lentas (IKI)\\ny avance acumulado del Track\"]\n        IDB[(\"IndexedDB (Offline / Guest)\\nGuarda TYPING_SESSION local\\ny cola pendiente de sincronización\")]\n    end\n\n    %% =========================================================\n    %% 4. PERSISTENCIA Y ANALITICA EN GCP (ASINCRONO)\n    %% =========================================================\n    subgraph Step4[\"4. Pipeline de Datos en GCP (POST /v1/sessions)\"]\n        API[\"services/api-go (Cloud Run)\\nRecalcula WPM/Precisión server-side\\nValida integrity_score (IKI)\"]\n        SQL[(\"Cloud SQL (PostgreSQL)\\nINSERT TYPING_SESSION\\nUPDATE progreso de Track del USER\")]\n        PS[[\"Cloud Pub/Sub\\nTópico: keystrokes-raw\"]]\n        BQ[(\"BigQuery\\nINSERT KEYSTROKE_EVENT_BQ\\n(Particionado por fecha)\")]\n        PY[\"services/analytics-py (Cloud Run Job)\\nAgrega avg_iki_ms y error_rate por bigrama\\nActualiza WEAK_KEY_PROFILE en Cloud SQL\"]\n    end\n\n    %% =========================================================\n    %% 5. RETROALIMENTACION AL PERFIL Y DASHBOARD\n    %% =========================================================\n    subgraph Step5[\"5. Dashboard del Perfil del Usuario\"]\n        DASH[\"Dashboard Personalizado\\n• Historial de WPM y Precisión por fecha\\n• % de avance por Track (Progresivo / Código / AI)\\n• Top teclas/bigramas débiles a reforzar\\n• Elegibilidad para Badge LinkedIn\"]\n    end\n\n    K1 --> V1\n    V2 --> U1\n    V3 -- \"caretIndex == graphemeCount\" --> U2\n    U2 --> IDB\n    IDB -- \"Sync asíncrono (con red)\" --> API\n    API --> SQL\n    API --> PS --> BQ --> PY --> SQL\n    SQL -- \"GET perfil y métricas\" --> DASH\n    U2 -. \"Actualización optimista inmediata\" .-> DASH"
+      "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% 1. EJERCICIO ACTIVO (PULSACION DE TECLA)\n    %% =========================================================\n    subgraph Step1[\"1. Entrada del Ejercicio (ej. cápsula: 'jjj kkk')\"]\n        K1[\"Tecla pulsada: 'j'\\nphysicalCode: 'KeyJ'\\ntimestampMs: performance.now()\"]\n    end\n\n    %% =========================================================\n    %% 2. MUTACION DE VARIABLES EN MEMORIA (< 16 ms)\n    %% =========================================================\n    subgraph Step2[\"2. Estado en Memoria — TypingEngine (O(1) | 0 Red)\"]\n        V1[\"Validación vs targetGraphemes[caretIndex]\\ncharStates[i] = 1 (CORRECTO) o 2 (ERROR)\\ncaretIndex = caretIndex + 1\"]\n        V2[\"Cálculo en Vivo de Métricas\\navancePct = (caretIndex / graphemeCount) * 100\\naccuracyPct = (aciertos / totalPulsaciones) * 100\\ngrossWpm / netWpm / ikiMs = t_now - t_prev\"]\n        V3[\"Buffer de Telemetría\\nkeystrokes.push(KeystrokeEvent)\\nConteo local por physicalCode y bigrama\"]\n        V1 --> V2 --> V3\n    end\n\n    %% =========================================================\n    %% 3. ACTUALIZACION INMEDIATA EN UI Y DASHBOARD LOCAL\n    %% =========================================================\n    subgraph Step3[\"3. Vista en Tiempo Real (SolidJS + IndexedDB)\"]\n        U1[\"Board & HUD en Vivo\\nBarra de avance %, WPM actual,\\nPrecisión %, Racha y Caret\"]\n        U2[\"Resumen al Terminar Cápsula\\nMapa de calor de teclas lentas (IKI)\\ny avance acumulado del Track\"]\n        IDB[(\"IndexedDB (Offline / Guest)\\nGuarda TYPING_SESSION local\\ny cola pendiente de sincronización\")]\n    end\n\n    %% =========================================================\n    %% 4. PERSISTENCIA Y ANALITICA EN GCP (ASINCRONO)\n    %% =========================================================\n    subgraph Step4[\"4. Pipeline de Datos en GCP (POST /v1/sessions)\"]\n        API[\"services/api-go (Cloud Run)\\nRecalcula WPM/Precisión server-side\\nValida integrity_score (IKI)\"]\n        SQL[(\"Cloud SQL (PostgreSQL)\\nINSERT TYPING_SESSION\\nUPDATE progreso de Track del USER\")]\n        PS[[\"Cloud Pub/Sub\\nTópico: keystrokes-raw\"]]\n        BQ[(\"BigQuery\\nINSERT KEYSTROKE_EVENT_BQ\\n(Particionado por fecha)\")]\n        PY[\"services/analytics-py (Cloud Run Job)\\nAgrega avg_iki_ms y error_rate por bigrama\\nActualiza WEAK_KEY_PROFILE en Cloud SQL\"]\n    end\n\n    %% =========================================================\n    %% 5. RETROALIMENTACION AL PERFIL Y DASHBOARD\n    %% =========================================================\n    subgraph Step5[\"5. Dashboard del Perfil del Usuario\"]\n        DASH[\"Dashboard Personalizado\\n• Historial de WPM y Precisión por fecha\\n• % de avance por Track (Progresivo / Código / AI)\\n• Top teclas/bigramas débiles a reforzar\\n• Elegibilidad para Badge LinkedIn\"]\n    end\n\n    K1 --> V1\n    V2 --> U1\n    V3 -- \"caretIndex == graphemeCount\" --> U2\n    U2 --> IDB\n    IDB -- \"Sync asíncrono (con red)\" --> API\n    API --> SQL\n    API --> PS --> BQ --> PY --> SQL\n    SQL -- \"GET /v1/users/me/dashboard\" --> DASH\n    U2 -. \"Actualización optimista inmediata\" .-> DASH"
     },
     {
       "index": 11,

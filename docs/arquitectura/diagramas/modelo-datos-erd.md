@@ -1,7 +1,7 @@
 # Entregable Técnico (#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.2`  
+**Versión:** `v1.0.3`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -144,6 +144,7 @@ erDiagram
 | `KEYSTROKE_EVENT_BQ` | Buffer temporal en memoria | — *(no sobrecargar SQL)* | — | **Fuente de verdad** *(vía Pub/Sub)* | — |
 | `GHOST_TRACK` | Cache de mejor intento | Metadatos + URI | — | — | **Blob timeline JSON** |
 | `SKILL_BADGE` | — | **Fuente de verdad** | Caché URL pública | — | Imagen SVG/PNG del badge |
+| `CERTIFICATION_CHALLENGE` | — | **Fuente de verdad** (`certification_challenges`) | — | — | — |
 | `WEAK_KEY_PROFILE` | Cache de perfil adaptativo | **Lectura rápida** | — | **Calculado por `analytics-py`** | — |
 
 ---
@@ -153,11 +154,13 @@ erDiagram
 | Endpoint | Método | Consumidor | Propósito (Contract-First) |
 | :--- | :---: | :--- | :--- |
 | `/v1/capsules` | `GET` | `apps/web` (vía CDN) | Obtiene cápsulas filtradas por `track_type`, `language`, `charset_mode` y `difficulty_level`. |
-| `/v1/auth/merge-guest` | `POST` | `apps/web` (tras login) | Fusiona sesiones y `KeyboardProfile` de `IndexedDB` (`guest_id`) hacia `user_id` en Cloud SQL. |
-| `/v1/sessions` | `POST` | `SyncWorker` (`apps/web`) | Persiste `TypingSession` en Cloud SQL y publica `KeystrokeBatch` en **Cloud Pub/Sub → BigQuery**. |
+| `/v1/users/me/dashboard` | `GET` | `apps/web` | Devuelve historial WPM/precisión, avance por Track, `WEAK_KEY_PROFILE` y elegibilidad de Badge (`#13 Dataflow`). |
+| `/v1/auth/merge-guest` | `POST` | `apps/web` (tras login) | Fusiona sesiones y `KeyboardProfile` de `IndexedDB` hacia Cloud SQL (ACID + idempotente). |
+| `/v1/sessions` | `POST` | `SyncWorker` (`apps/web`) | Persiste `TypingSession` idempotente (`ON CONFLICT DO NOTHING`) y publica `KeystrokeBatch` vía `TelemetryPublisherPort`. |
 | `/v1/ghosts/{capsuleId}` | `GET` | `apps/web` | Devuelve el `GhostTrack` personal o de referencia para renderizar el *Ghost Caret*. |
-| `/v1/certifications/verify` | `POST` | `apps/web` | Ejecuta validación antifraude IKI y emite un `SkillBadge` firmado (**Open Badges 3.0**). |
-| `/v1/badges/{badgeId}/verify` | `GET` | Público / LinkedIn | Endpoint público de verificación de autenticidad de la constancia. |
+| `/v1/certifications/challenges` | `POST` | `apps/web` | Emite un `challenge_id` único con TTL y asigna la cápsula de certificación (`ADR-0005`). |
+| `/v1/certifications/verify` | `POST` | `apps/web` | Consume `challenge_id` atómicamente (`409 Conflict` si ya usado), valida IKI síncronamente y emite `SkillBadge` (Ed25519). |
+| `/v1/badges/{badgeId}/verify` | `GET` | Público / LinkedIn | Endpoint público de verificación de autenticidad de la constancia (sin PII). |
 
 ---
 
@@ -168,3 +171,4 @@ erDiagram
 | `v1.0.0` | 2026-12-30 | Baseline | Modelo ERD polistack inicial (IndexedDB, Cloud SQL, Redis, BigQuery, CDN) y contratos REST v1 de `api-go`. |
 | `v1.0.1` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
 | `v1.0.2` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
+| `v1.0.3` | 2026-12-30 | Baseline | Sincronizadas secciones 2 y 3 con `CERTIFICATION_CHALLENGE`, `GET /v1/users/me/dashboard`, `POST /v1/certifications/challenges`, idempotencia y `409 Conflict`. |

@@ -1,7 +1,7 @@
 # Entregable Técnico (#13) — Dataflow de Variables y Progreso del Usuario (Ejercicio → Dashboard → Base de Datos)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -67,7 +67,7 @@ flowchart TB
     IDB -- "Sync asíncrono (con red)" --> API
     API --> SQL
     API --> PS --> BQ --> PY --> SQL
-    SQL -- "GET perfil y métricas" --> DASH
+    SQL -- "GET /v1/users/me/dashboard" --> DASH
     U2 -. "Actualización optimista inmediata" .-> DASH
 ```
 
@@ -90,3 +90,4 @@ flowchart TB
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Dataflow end-to-end desde pulsación `jjj` hasta variables en memoria, IndexedDB, Cloud SQL, BigQuery y Dashboard del usuario. |
+| `v1.0.1` | 2026-12-30 | Baseline | Referencia explícita al endpoint canónico `GET /v1/users/me/dashboard` (`openapi/v1.yaml v1.0.1`). |

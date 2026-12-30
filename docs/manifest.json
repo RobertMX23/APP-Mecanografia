@@ -1,6 +1,6 @@
 {
-  "fingerprint": "17f66f266a38dfb9",
-  "generatedAt": "2026-12-30T22:46:09.717141+00:00",
+  "fingerprint": "c5ceadd141d7c208",
+  "generatedAt": "2026-12-30T22:55:29.942845+00:00",
   "totalDocs": 23,
   "totalDiagrams": 15,
   "docs": [
@@ -98,7 +98,7 @@
       "path": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0001: Motor de Mecanografía Local-First con Arquitectura Hexagonal (TS FSM → Rust/WASM)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -107,7 +107,7 @@
       "path": "docs/arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0002: Frontend con Reactividad Granular (TypeScript + SolidJS) y Canvas 2D para Arcade",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -116,7 +116,7 @@
       "path": "docs/arquitectura/adr/ADR-0003-backend-polistack-go-python-gcp.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0003: Backend Polistack en GCP Cloud Run (Go para Core API + Python para Analítica e IA)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -125,7 +125,7 @@
       "path": "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0004: Estrategia de Persistencia Polistack en GCP (IndexedDB + Cloud SQL + Redis + Pub/Sub → BigQuery + CDN)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -134,7 +134,7 @@
       "path": "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0005: Certificación Verificable (Open Badges 3.0) y Antifraude por Telemetría IKI",
-      "version": "v1.0.1",
+      "version": "v1.0.2",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -142,8 +142,8 @@
     {
       "path": "docs/arquitectura/adr/ADR-0006-monorepo-polistack-contract-first.md",
       "folder": "arquitectura/adr",
-      "label": "ADR-0006: Estructura de Monorepo Polistack y Gobernanza Contract-First (`contracts/`, `packages/`, `apps/`, `services/`)",
-      "version": "v1.0.0",
+      "label": "ADR-0006: Estructura de Monorepo Polistack, Contract-First y Living Documentation",
+      "version": "v1.0.1",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

@@ -1,17 +1,18 @@
 # ADR-0004: Estrategia de Persistencia Polistack en GCP (IndexedDB + Cloud SQL + Redis + Pub/Sub → BigQuery + CDN)
 
+* **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.0`
+* **Version:** `v1.0.1`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-30`
 
 ## Context
-Una sola sesión de mecanografía de 1 minuto a 80 WPM genera ~400 eventos de pulsación (`KeystrokeEvent`). Almacenar cada pulsación individual directamente en una base relacional transaccional saturaría Cloud SQL al escalar, mientras que depender únicamente de NoSQL dificultaría las consultas relacionales de usuarios, perfiles, cápsulas y credenciales verificables.
+Una sola sesión de mecanografía de 1 minuto a 80 WPM genera ~400 eventos de pulsación (`KeystrokeEvent`). Almacenar cada pulsación individual directamente en una base relacional transaccional saturaría Cloud SQL al escalar, mientras que depender únicamente de NoSQL dificultaría las consultas relacionales ACID de usuarios, perfiles, cápsulas, *challenges* de certificación y credenciales verificables.
 
 ## Requirements
-* **Functional:** Soportar modo *Guest* y *offline-first*, persistencia ACID de usuarios/sesiones/badges, entrega ultrarrápida de textos públicos y analítica masiva de pulsaciones/bigramas.
-* **Non-Functional:** Cero impacto de la analítica sobre las escrituras transaccionales, durabilidad de sesiones sin conexión y control estricto de costos en GCP.
-* **Constraints:** Los datos deben cumplir la separación de propiedad definida en `modelo-datos-erd.md`.
+* **Functional:** Soportar modo *Guest* y *offline-first*, persistencia ACID e idempotente de usuarios/perfiles/sesiones/challenges/badges, entrega ultrarrápida de textos públicos y analítica masiva de pulsaciones/bigramas.
+* **Non-Functional:** Cero impacto de la analítica sobre escrituras transaccionales, `100%` durabilidad offline en `IndexedDB` (`NFR-05`), `RPO < 15 min / RTO < 1 h` (`NFR-06`) y control de costos (`NFR-09`).
+* **Constraints:** Cumplir `contracts/sql/001_init.sql` (`v1.0.1`) y `modelo-datos-erd.md` (`v1.0.3`). Convención de nombres: **Entidad de dominio = Singular** (`User`, `TypingSession`), **Tabla SQL = Plural `snake_case`** (`users`, `typing_sessions`).
 
 ## Considered Options
 1. **Solo Cloud SQL (PostgreSQL) para todo (incluyendo cada keystroke):**
@@ -21,18 +22,34 @@ Una sola sesión de mecanografía de 1 minuto a 80 WPM genera ~400 eventos de pu
    * *Pros:* Escalado automático sencillo.
    * *Cons:* Costo alto por millones de lecturas/escrituras de keystrokes y consultas analíticas limitadas para bigramas.
 3. **Persistencia Polistack por patrón de acceso:**
-   * **IndexedDB** (cliente: *Guest*, caché de cápsulas y cola *offline*).
-   * **Cloud SQL PostgreSQL** (fuente de verdad transaccional: `USER`, `KEYBOARD_PROFILE`, `CONTENT_CAPSULE`, `TYPING_SESSION`, `SKILL_BADGE`).
-   * **Cloud Storage + Cloud CDN** (cápsulas públicas y blobs JSON de `GHOST_TRACK`).
-   * **Pub/Sub → BigQuery** (ingesta asíncrona y analítica masiva de `KEYSTROKE_EVENT_BQ`).
+   * **IndexedDB** (cliente: *Guest*, caché de cápsulas y cola *offline* con idempotencia).
+   * **Cloud SQL PostgreSQL** (fuente de verdad transaccional — 8 tablas en `001_init.sql`: `users`, `keyboard_profiles`, `content_capsules`, `typing_sessions`, `ghost_tracks`, `certification_challenges`, `skill_badges`, `weak_key_profiles`).
+   * **Cloud Storage + Cloud CDN** (cápsulas públicas y blobs JSON de `ghost_tracks`).
+   * **Pub/Sub → BigQuery** (ingesta asíncrona vía `TelemetryPublisherPort` y analítica masiva de `KEYSTROKE_EVENT_BQ`).
    * **Memorystore Redis** (Fase 2–3: leaderboards y caché caliente).
 
 ## Decision
-Adoptamos la **Opción 3** (Persistencia Polistack) activando los componentes de forma progresiva por fase (en MVP: IndexedDB + Cloud SQL + Cloud Storage/CDN; en Fase 2: Pub/Sub → BigQuery; en Fase 3: Memorystore Redis).
+Adoptamos la **Opción 3** (Persistencia Polistack) activando los componentes de forma progresiva por fase:
+* **Fase 1 (MVP):** `IndexedDB` + `Cloud SQL` + `Cloud Storage/CDN` (`TelemetryPublisherPort` en modo ligero/log en `api-go`).
+* **Fase 2 (V1.1):** Activación de **Cloud Pub/Sub → BigQuery** sobre `TelemetryPublisherPort` sin cambiar código de negocio.
+* **Fase 3 (V2):** Activación de **Memorystore Redis** para rankings globales.
+
+Contratos ACID obligatorios (cierre ATAM `v1.0.1`):
+1. En `POST /v1/auth/merge-guest`: `UPSERT keyboard_profiles` antes de `INSERT typing_sessions` dentro de una misma transacción ACID.
+2. En `/v1/sessions` y `/v1/auth/merge-guest`: idempotencia vía `INSERT ... ON CONFLICT (session_id) DO NOTHING`.
 
 ### Rationale
 Cada motor maneja exactamente el patrón de carga para el que fue diseñado, manteniendo costos de MVP mínimos y una ruta de escalado sin migraciones traumáticas.
 
 ## Consequences
-* **Positive:** Alta resiliencia (*offline-first*), consultas analíticas baratas en BigQuery y latencia mínima en entrega de textos vía CDN.
-* **Negative / Trade-offs:** Consistencia eventual entre el fin de sesión y la actualización del `WEAK_KEY_PROFILE` (aceptable porque el resumen de sesión es inmediato en cliente).
+* **Positive:** Alta resiliencia (*offline-first*), cero duplicados en reintentos de red, consultas analíticas baratas en BigQuery y latencia mínima en entrega de textos vía CDN.
+* **Negative / Trade-offs:** Consistencia eventual entre el fin de sesión y la actualización de `weak_key_profiles` (aceptable porque el resumen de sesión es inmediato en cliente).
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Accepted | Decisión inicial de persistencia polistack por patrón de acceso en GCP. |
+| `v1.0.1` | 2026-12-30 | Accepted | Agregada `certification_challenges` (8 tablas SQL), convención singular/plural, contratos ACID/idempotencia ATAM y `TelemetryPublisherPort` (Fase 1 → Fase 2). |

@@ -1,7 +1,8 @@
 # ADR-0001: Motor de Mecanografía Local-First con Arquitectura Hexagonal (TS FSM → Rust/WASM)
 
+* **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.0`
+* **Version:** `v1.0.1`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-30`
 
@@ -9,8 +10,8 @@
 En aplicaciones de mecanografía, cualquier retraso perceptible entre la pulsación de una tecla y la actualización visual del *caret* rompe la memoria muscular y genera quejas de *input lag* y "efecto ráfaga" (*burst*). Además, las plataformas tradicionales asumen teclados físicos US-ANSI e inglés ASCII, rompiendo acentos, `ñ`, teclas muertas (*dead keys*) y distribuciones ISO/JIS.
 
 ## Requirements
-* **Functional:** Validar teclas en tiempo real con soporte nativo para estándares físicos (**ANSI, ISO, JIS**), codificación **ASCII (32–126)** y **Unicode UTF-8 (NFC)**, teclas muertas, `Backspace` / `Ctrl+Backspace`, `Enter` y delimitadores de código/JSON.
-* **Non-Functional:** Latencia de respuesta `keydown → paint` `< 16 ms` (P99), funcionamiento 100% *offline-first* y portabilidad futura hacia aplicación de escritorio (Tauri) y modos arcade (Canvas/WebGL).
+* **Functional:** Validar teclas en tiempo real con soporte nativo para estándares físicos (**ANSI, ISO, JIS**), codificación **ASCII (32–126)** y **Unicode UTF-8 (NFC)**, teclas muertas, `Backspace` / `Ctrl+Backspace`, `Enter`, delimitadores de código/JSON, políticas de error (`flow | strict | diacritic-tolerant`), avance en vivo (`avancePct`), captura `ikiMs` y protección antifraude local (`paste` guard / `IntegrityEvaluator`).
+* **Non-Functional:** Latencia de respuesta `keydown → paint` `< 16 ms` P99 (`NFR-01`), funcionamiento 100% *offline-first* (`NFR-05`) y portabilidad futura hacia aplicación de escritorio (Tauri) y modos arcade (Canvas/WebGL).
 * **Constraints:** Equipo inicial de 1–2 ingenieros; se requiere iteración rápida en Fase 1 sin hipotecar el rendimiento ni la portabilidad de Fase 3.
 
 ## Considered Options
@@ -25,11 +26,20 @@ En aplicaciones de mecanografía, cualquier retraso perceptible entre la pulsaci
    * *Cons:* Disciplina estricta para mantener los DTOs planos y no filtrar tipos del DOM hacia `packages/typing-engine`.
 
 ## Decision
-Adoptamos la **Opción 3**: construir `packages/typing-engine` y `packages/keyboard-layouts` como un **núcleo hexagonal puro en TypeScript estricto** (*local-first*, 0 DOM, 0 red) bajo los contratos definidos en `core-hexagonal-c4.md`, con separación explícita entre `KeyboardEvent.code` (físico) y `KeyboardEvent.key` normalizado a **Unicode NFC / ASCII**, y migración planificada del core a **Rust/WASM** en Fase 3.
+Adoptamos la **Opción 3**: construir `packages/typing-engine` y `packages/keyboard-layouts` como un **núcleo hexagonal puro en TypeScript estricto** (*local-first*, 0 DOM, 0 red) bajo los contratos definidos en `core-hexagonal-c4.md` (`v1.0.1`), `contracts/schemas/session-dto.schema.json` (`ADR-0006`) y `ADR-0005` (`ikiMs` + `IntegrityEvaluator`), con separación explícita entre `KeyboardEvent.code` (físico) y `KeyboardEvent.key` normalizado a **Unicode NFC / ASCII**, y migración planificada del core a **Rust/WASM** en Fase 3.
 
 ### Rationale
-Cumple el presupuesto `< 16 ms` desde el primer sprint, permite pruebas unitarias deterministas (inyectando `ClockPort`), resuelve el diferenciador técnico de teclados **ANSI/ISO/JIS** y minimiza el *time-to-market* del MVP sin crear deuda arquitectónica.
+Cumple el presupuesto `< 16 ms` (`NFR-01`) desde el primer sprint, permite pruebas unitarias deterministas (inyectando `ClockPort`), resuelve el diferenciador técnico de teclados **ANSI/ISO/JIS** y minimiza el *time-to-market* del MVP sin crear deuda arquitectónica.
 
 ## Consequences
-* **Positive:** 100% de cobertura TDD en casos borde (*dead keys*, `IntlBackslash`, NFC, `Backspace`), funcionamiento *offline* total y portabilidad garantizada.
-* **Negative / Trade-offs:** Requiere mantener adaptadores explícitos (`DomInputAdapter`, `SolidBoardPresenter`, `IndexedDbStorageAdapter`) y pruebas de contrato estrictas.
+* **Positive:** 100% de cobertura TDD en los 9 casos borde (*dead keys*, `IntlBackslash`, NFC, `Backspace`, `Enter`, `paste`), funcionamiento *offline* total y portabilidad garantizada.
+* **Negative / Trade-offs:** Requiere mantener adaptadores explícitos (`DomInputAdapter`, `SolidBoardPresenter`, `BrowserClockAdapter`, `IndexedDbStorageAdapter` y `HttpSyncAdapter` con idempotencia y *exponential backoff + jitter*) y pruebas de contrato estrictas.
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Accepted | Decisión inicial del núcleo hexagonal TS FSM → Rust/WASM. |
+| `v1.0.1` | 2026-12-30 | Accepted | Sincronizado con `contracts/schemas/session-dto.schema.json`, `ADR-0005`, `avancePct`, `ikiMs`, políticas de error y lista completa de adaptadores (`core-hexagonal-c4.md v1.0.1`). |

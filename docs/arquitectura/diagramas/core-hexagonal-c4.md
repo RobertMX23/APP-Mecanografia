@@ -1,7 +1,7 @@
 # Entregable Técnico (#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -69,7 +69,7 @@ flowchart TB
         BrowserClock["BrowserClockAdapter\nperformance.now()"]
         SolidPresenter["SolidBoardPresenter\nMutación granular DOM + translate3d(caret)"]
         IDBAdapter["IndexedDbStorageAdapter\nCache cápsulas + Guest + Cola offline"]
-        HttpAdapter["HttpSyncAdapter\nPOST /v1/sessions -> api-go (Cloud Run)"]
+        HttpAdapter["HttpSyncAdapter\nPOST /v1/sessions -> api-go (Cloud Run)\nIdempotente + Exponential Backoff & Jitter"]
     end
 
     DOMInput --> SessionPort
@@ -151,3 +151,4 @@ classDiagram
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Arquitectura Hexagonal (C4 Nivel 3) y contratos de puertos/DTOs del núcleo `typing-engine` + `keyboard-layouts`. |
+| `v1.0.1` | 2026-12-30 | Baseline | Especificación de idempotencia y *exponential backoff + jitter* en `HttpSyncAdapter` (cierre hallazgo ATAM). |

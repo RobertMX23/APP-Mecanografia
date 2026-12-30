@@ -1,6 +1,6 @@
 {
-  "fingerprint": "68b8df706553cd03",
-  "generatedAt": "2026-12-30T22:41:29.720657+00:00",
+  "fingerprint": "f0901728ac28e8bf",
+  "generatedAt": "2026-12-30T22:43:42.540051+00:00",
   "totalDocs": 23,
   "totalDiagrams": 15,
   "docs": [
@@ -71,7 +71,7 @@
       "path": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
       "label": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 2
@@ -89,7 +89,7 @@
       "path": "docs/arquitectura/diagramas/seguridad-antifraude-iki.md",
       "folder": "arquitectura/diagramas",
       "label": "(#12) — Modelo de Seguridad y Antifraude IKI (Threat Model STRIDE para Open Badges 3.0)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 1
@@ -152,7 +152,7 @@
       "path": "docs/arquitectura/auditoria-atam-stress-test.md",
       "folder": "arquitectura",
       "label": "Reporte de Auditoría (#3) — Stress Test ATAM, Trazabilidad Cruzada y Prueba de Reemplazo",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -179,7 +179,7 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.2",
+      "version": "v1.0.3",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -362,12 +362,12 @@
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama C4 Nivel 3 — Arquitectura Hexagonal (Puertos y Adaptadores)",
       "type": "flowchart",
-      "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% ADAPTADORES DE ENTRADA (DRIVING ADAPTERS)\n    %% =========================================================\n    subgraph Driving[\"Adaptadores de Entrada (Driving Adapters — apps/web)\"]\n        DOMInput[\"DomInputAdapter\\nEscucha keydown, composition, paste\\nNormaliza eventos DOM -> KeyInputDTO\"]\n        UIController[\"BoardUIController (SolidJS)\\nSelecciona track, perfil ANSI/ISO\\ny dispara comandos de sesión\"]\n        TestHarness[\"Unit / TDD Test Runner (Vitest)\\nPruebas puras sin navegador\"]\n    end\n\n    %% =========================================================\n    %% NUCLEO HEXAGONAL (DOMINIO PURO - 0 DOM / 0 RED)\n    %% =========================================================\n    subgraph Core[\"Núcleo Hexagonal Puro (TS FSM en Fase 1 -> Rust/WASM en Fase 3)\"]\n        subgraph InPorts[\"Puertos de Entrada (Inbound Ports)\"]\n            SessionPort[\"SessionControllerPort\\nloadSession() | processKeyInput()\\nhandleBackspace() | pause() | finalizeSession()\"]\n        end\n\n        subgraph Domain[\"Dominio & Casos de Uso (packages/typing-engine)\"]\n            FSM[\"SessionStateMachine\\nIDLE -> READY -> TYPING <-> COMPOSING -> COMPLETED\"]\n            Validator[\"GraphemeValidator\\nNFC / ASCII 32-126 / Dead Keys\\nPolíticas: flow | strict | diacritic-tolerant\"]\n            Metrics[\"MetricsCalculator\\nWPM Bruto/Neto, Precisión, IKI, Bigramas\"]\n            Integrity[\"IntegrityEvaluator\\nDetección local de paste y anomalías IKI\"]\n        end\n\n        subgraph Layouts[\"Dominio de Teclados (packages/keyboard-layouts)\"]\n            PhysMap[\"PhysicalLayoutRegistry\\nGeometrías ANSI | ISO (IntlBackslash) | JIS\"]\n            LogicMap[\"LogicalLayoutMapper\\nES-LA, ES-ES, EN-US, Colemak + Mapa de dedos\"]\n        end\n\n        subgraph OutPorts[\"Puertos de Salida (Outbound Ports)\"]\n            ClockPort[\"ClockPort\\nnowMs(): number\"]\n            ContentPort[\"ContentRepositoryPort\\ngetCapsule(id): ContentCapsule\"]\n            TelemetryPort[\"TelemetrySinkPort\\nemitKeystroke(evt) | flushSession(summary)\"]\n            RenderPort[\"BoardPresenterPort\\napplyDiff(CaretDiffDTO)\"]\n        end\n\n        SessionPort --> FSM\n        FSM --> Validator\n        FSM --> Metrics\n        FSM --> Integrity\n        Validator --> Layouts\n        FSM --> ClockPort\n        FSM --> ContentPort\n        FSM --> TelemetryPort\n        FSM --> RenderPort\n    end\n\n    %% =========================================================\n    %% ADAPTADORES DE SALIDA (DRIVEN ADAPTERS)\n    %% =========================================================\n    subgraph Driven[\"Adaptadores de Salida (Driven Adapters — apps/web)\"]\n        BrowserClock[\"BrowserClockAdapter\\nperformance.now()\"]\n        SolidPresenter[\"SolidBoardPresenter\\nMutación granular DOM + translate3d(caret)\"]\n        IDBAdapter[\"IndexedDbStorageAdapter\\nCache cápsulas + Guest + Cola offline\"]\n        HttpAdapter[\"HttpSyncAdapter\\nPOST /v1/sessions -> api-go (Cloud Run)\"]\n    end\n\n    DOMInput --> SessionPort\n    UIController --> SessionPort\n    TestHarness --> SessionPort\n\n    ClockPort -. \"implementado por\" .- BrowserClock\n    RenderPort -. \"implementado por\" .- SolidPresenter\n    ContentPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"sync asíncrono\" .- HttpAdapter"
+      "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% ADAPTADORES DE ENTRADA (DRIVING ADAPTERS)\n    %% =========================================================\n    subgraph Driving[\"Adaptadores de Entrada (Driving Adapters — apps/web)\"]\n        DOMInput[\"DomInputAdapter\\nEscucha keydown, composition, paste\\nNormaliza eventos DOM -> KeyInputDTO\"]\n        UIController[\"BoardUIController (SolidJS)\\nSelecciona track, perfil ANSI/ISO\\ny dispara comandos de sesión\"]\n        TestHarness[\"Unit / TDD Test Runner (Vitest)\\nPruebas puras sin navegador\"]\n    end\n\n    %% =========================================================\n    %% NUCLEO HEXAGONAL (DOMINIO PURO - 0 DOM / 0 RED)\n    %% =========================================================\n    subgraph Core[\"Núcleo Hexagonal Puro (TS FSM en Fase 1 -> Rust/WASM en Fase 3)\"]\n        subgraph InPorts[\"Puertos de Entrada (Inbound Ports)\"]\n            SessionPort[\"SessionControllerPort\\nloadSession() | processKeyInput()\\nhandleBackspace() | pause() | finalizeSession()\"]\n        end\n\n        subgraph Domain[\"Dominio & Casos de Uso (packages/typing-engine)\"]\n            FSM[\"SessionStateMachine\\nIDLE -> READY -> TYPING <-> COMPOSING -> COMPLETED\"]\n            Validator[\"GraphemeValidator\\nNFC / ASCII 32-126 / Dead Keys\\nPolíticas: flow | strict | diacritic-tolerant\"]\n            Metrics[\"MetricsCalculator\\nWPM Bruto/Neto, Precisión, IKI, Bigramas\"]\n            Integrity[\"IntegrityEvaluator\\nDetección local de paste y anomalías IKI\"]\n        end\n\n        subgraph Layouts[\"Dominio de Teclados (packages/keyboard-layouts)\"]\n            PhysMap[\"PhysicalLayoutRegistry\\nGeometrías ANSI | ISO (IntlBackslash) | JIS\"]\n            LogicMap[\"LogicalLayoutMapper\\nES-LA, ES-ES, EN-US, Colemak + Mapa de dedos\"]\n        end\n\n        subgraph OutPorts[\"Puertos de Salida (Outbound Ports)\"]\n            ClockPort[\"ClockPort\\nnowMs(): number\"]\n            ContentPort[\"ContentRepositoryPort\\ngetCapsule(id): ContentCapsule\"]\n            TelemetryPort[\"TelemetrySinkPort\\nemitKeystroke(evt) | flushSession(summary)\"]\n            RenderPort[\"BoardPresenterPort\\napplyDiff(CaretDiffDTO)\"]\n        end\n\n        SessionPort --> FSM\n        FSM --> Validator\n        FSM --> Metrics\n        FSM --> Integrity\n        Validator --> Layouts\n        FSM --> ClockPort\n        FSM --> ContentPort\n        FSM --> TelemetryPort\n        FSM --> RenderPort\n    end\n\n    %% =========================================================\n    %% ADAPTADORES DE SALIDA (DRIVEN ADAPTERS)\n    %% =========================================================\n    subgraph Driven[\"Adaptadores de Salida (Driven Adapters — apps/web)\"]\n        BrowserClock[\"BrowserClockAdapter\\nperformance.now()\"]\n        SolidPresenter[\"SolidBoardPresenter\\nMutación granular DOM + translate3d(caret)\"]\n        IDBAdapter[\"IndexedDbStorageAdapter\\nCache cápsulas + Guest + Cola offline\"]\n        HttpAdapter[\"HttpSyncAdapter\\nPOST /v1/sessions -> api-go (Cloud Run)\\nIdempotente + Exponential Backoff & Jitter\"]\n    end\n\n    DOMInput --> SessionPort\n    UIController --> SessionPort\n    TestHarness --> SessionPort\n\n    ClockPort -. \"implementado por\" .- BrowserClock\n    RenderPort -. \"implementado por\" .- SolidPresenter\n    ContentPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"sync asíncrono\" .- HttpAdapter"
     },
     {
       "index": 12,
@@ -375,7 +375,7 @@
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "2. Diagrama de Contratos de Interfaces (classDiagram — Contract-First)",
@@ -401,7 +401,7 @@
       "docLabel": "(#12) — Modelo de Seguridad y Antifraude IKI (Threat Model STRIDE para Open Badges 3.0)",
       "docPath": "docs/arquitectura/diagramas/seguridad-antifraude-iki.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama de Amenazas y Defensa en Profundidad (flowchart TD)",

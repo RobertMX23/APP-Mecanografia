@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.2`  
+**Versión:** `v1.0.3`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -77,11 +77,12 @@
 | Método | Ruta | Auth | Request / Query clave | Response principal |
 | :---: | :--- | :---: | :--- | :--- |
 | `GET` | `/v1/capsules` | Pública (CDN) | `?track=&lang=&difficulty=` | Lista de `ContentCapsule[]` cacheadas |
-| `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `{ user_id, merged_count, profile }` |
-| `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` (persiste SQL + publica Pub/Sub) |
+| `GET` | `/v1/users/me/dashboard` | JWT requerido | — | Historial WPM/precisión, avance por Track, `WEAK_KEY_PROFILE` y estado de Badge |
+| `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `200 OK` idempotente (ACID: `UPSERT keyboard_profiles` → `INSERT typing_sessions ON CONFLICT DO NOTHING`) |
+| `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` idempotente por `session_id` UUID |
 | `GET` | `/v1/ghosts/{capsuleId}` | JWT / Pública | `capsuleId` | `GhostTrack` (`net_wpm`, `timeline_blob_uri`) |
 | `POST` | `/v1/certifications/challenges` | JWT requerido | `{ track_type, profile_id }` | `201 Created` (`challenge_id`, `capsule_id`, `expires_at`) |
-| `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`, LinkedIn URL) |
+| `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`) · `409 Conflict` si consumido/expirado |
 | `GET` | `/v1/badges/{badgeId}/verify` | Pública | `badgeId` | Verificación Ed25519 + métricas públicas del `SkillBadge` |
 
 ---
@@ -110,3 +111,4 @@
 | `v1.0.0` | 2026-12-30 | Baseline | Inventario canónico Contract-First: Enums, DTOs del Core, Entidades SQL/BQ/IDB, Endpoints API v1 y Variables GCP. |
 | `v1.0.1` | 2026-12-30 | Baseline | Agregados campos `avancePct` (Dataflow `#13`) y `challenge_id` (`ADR-0005` / STRIDE `#12`). |
 | `v1.0.2` | 2026-12-30 | Baseline | Agregada convención singular/plural, entidad `CERTIFICATION_CHALLENGE` y endpoint `POST /v1/certifications/challenges` tras auditoría de ADRs. |
+| `v1.0.3` | 2026-12-30 | Baseline | Cerrados los 5 hallazgos ATAM: `GET /v1/users/me/dashboard`, `409 Conflict`, idempotencia y orden ACID en `merge-guest`. |

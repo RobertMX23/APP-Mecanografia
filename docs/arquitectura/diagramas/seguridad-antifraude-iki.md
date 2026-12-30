@@ -1,7 +1,7 @@
 # Entregable Técnico (#12) — Modelo de Seguridad y Antifraude IKI (Threat Model STRIDE para Open Badges 3.0)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -68,7 +68,7 @@ flowchart TD
 
 | Categoría STRIDE | Amenaza concreta | Control preventivo / detectivo | Capa responsable |
 | :--- | :--- | :--- | :--- |
-| **Spoofing** | Suplantar cuenta de otro usuario o enviar sesiones anónimas como certificadas. | JWT validado por **Identity Platform** + `challenge_id` de un solo uso emitido por `api-go` al iniciar Modo Certificación. | Edge + `api-go` |
+| **Spoofing** | Suplantar cuenta de otro usuario o enviar sesiones anónimas / duplicadas como certificadas. | JWT validado por **Identity Platform** + `challenge_id` consumido atómicamente en SQL (`WHERE consumed_at IS NULL AND expires_at > NOW()`, retornando `409 Conflict` ante *race conditions*). | Edge + `api-go` |
 | **Tampering** | Alterar `net_wpm` o `accuracy_pct` en DevTools antes de hacer `POST /v1/sessions`. | **Zero-Trust en métricas:** `api-go` recalcula WPM y precisión directamente a partir de `KeystrokeBatch` y la cápsula original. | `api-go` |
 | **Tampering** | Falsificar una constancia o captura de pantalla para LinkedIn. | Credencial **Open Badges 3.0** firmada con **Ed25519** (llave en **Secret Manager**) y verificable en `GET /v1/badges/{badgeId}/verify`. | `api-go` + Secret Manager |
 | **Repudiation / Fraud** | Uso de macros de teclado o bots de navegador (`dispatchEvent`). | Chequeo de `event.isTrusted`, bloqueo de `paste` y análisis estadístico de **varianza IKI** (los humanos tienen micro-variaciones naturales por dedo/bigrama; los bots tienen varianza artificialmente plana o IKI < 15 ms). | Cliente + `analytics-py` |
@@ -82,3 +82,4 @@ flowchart TD
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Threat Model STRIDE, re-cálculo server-side, auditoría estadística IKI y firma Ed25519 para Open Badges 3.0. |
+| `v1.0.1` | 2026-12-30 | Baseline | Agregado consumo atómico SQL de `challenge_id` y respuesta `409 Conflict` ante *race conditions* (cierre hallazgo ATAM). |

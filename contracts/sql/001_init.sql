@@ -33,6 +33,9 @@ CREATE TABLE content_capsules (
     published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Contrato ACID / Idempotencia (ATAM):
+-- 1) En merge-guest: UPSERT keyboard_profiles antes de INSERT typing_sessions (evita error FK).
+-- 2) En /v1/sessions y /v1/auth/merge-guest: INSERT ... ON CONFLICT (session_id) DO NOTHING.
 CREATE TABLE typing_sessions (
     session_id UUID PRIMARY KEY,
     user_id UUID REFERENCES users(user_id) ON DELETE SET NULL,
@@ -58,6 +61,10 @@ CREATE TABLE ghost_tracks (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Contrato Atómico Anti-Race-Condition (ATAM / ADR-0005):
+-- UPDATE certification_challenges SET consumed_at = NOW()
+-- WHERE challenge_id = $1 AND user_id = $2 AND consumed_at IS NULL AND expires_at > NOW()
+-- RETURNING capsule_id; (0 filas afectadas => HTTP 409 Conflict)
 CREATE TABLE certification_challenges (
     challenge_id UUID PRIMARY KEY,
     user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,

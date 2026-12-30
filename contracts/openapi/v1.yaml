@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: APP-Mecanografia Core API
-  version: 1.0.0
+  version: 1.0.1
   description: Contratos REST v1 para services/api-go (Contract-First — ADR-0003 / ADR-0006)
 servers:
   - url: https://api.app-mecanografia.dev
@@ -31,19 +31,31 @@ paths:
         "200":
           description: Lista de cápsulas normalizadas a Unicode NFC
 
-  /v1/auth/merge-guest:
-    post:
-      summary: Fusiona sesiones y perfil Guest de IndexedDB hacia la cuenta autenticada
+  /v1/users/me/dashboard:
+    get:
+      summary: Devuelve historial de WPM/precisión, avance por Track, WEAK_KEY_PROFILE y elegibilidad de Badge (#13 Dataflow)
       responses:
         "200":
-          description: Historial Guest migrado correctamente a Cloud SQL
+          description: Resumen consolidado del Dashboard del usuario autenticado
+
+  /v1/auth/merge-guest:
+    post:
+      summary: Fusiona sesiones y perfil Guest de IndexedDB hacia la cuenta autenticada (idempotente y ACID)
+      description: >
+        Transacción ACID obligatoria: 1) UPSERT keyboard_profiles antes de insertar sesiones (evita fallo FK);
+        2) INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING para garantizar idempotencia ante reintentos.
+      responses:
+        "200":
+          description: Historial Guest migrado o ya fusionado previamente (idempotente)
 
   /v1/sessions:
     post:
-      summary: Persiste una sesión completada y publica KeystrokeBatch en Pub/Sub -> BigQuery
+      summary: Persiste una sesión completada (idempotente por session_id UUID) y publica KeystrokeBatch
+      description: >
+        Idempotente mediante INSERT ... ON CONFLICT (session_id) DO NOTHING (acepta cabecera opcional Idempotency-Key).
       responses:
         "202":
-          description: Sesión aceptada y encolada para analítica asíncrona
+          description: Sesión aceptada (o ya registrada previamente) y encolada para analítica asíncrona
 
   /v1/ghosts/{capsuleId}:
     get:
@@ -68,12 +80,17 @@ paths:
 
   /v1/certifications/verify:
     post:
-      summary: Consume challenge_id, recalcula WPM/IKI síncronamente en api-go y emite Open Badge 3.0 (Ed25519)
+      summary: Consume challenge_id atómicamente, recalcula WPM/IKI síncronamente en api-go y emite Open Badge 3.0 (Ed25519)
+      description: >
+        Consumo atómico SQL: UPDATE certification_challenges SET consumed_at = NOW()
+        WHERE challenge_id = $1 AND user_id = $2 AND consumed_at IS NULL AND expires_at > NOW() RETURNING capsule_id.
       responses:
         "201":
           description: SkillBadge emitido y verificable públicamente
+        "409":
+          description: Conflict — challenge_id ya consumido (race condition) o expirado
         "422":
-          description: Sesión rechazada por integrity_score < 0.85, challenge inválido o anomalía IKI
+          description: Sesión rechazada por integrity_score < 0.85 o anomalía IKI
 
   /v1/badges/{badgeId}/verify:
     get:

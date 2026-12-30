@@ -197,16 +197,69 @@ flowchart LR
 
 ---
 
-## 7. Propuesta de Innovaciones Priorizadas (Impacto vs. Esfuerzo)
+## 7. Análisis Estratégico: Patrones, Océanos Azules, Semáforo y Progresión de Contenidos
 
-| Prioridad | Innovación | Qué problema resuelve | Impacto | Esfuerzo |
-| :---: | :--- | :--- | :---: | :---: |
-| **P0** | **Soporte nativo ANSI/ISO/JIS + ASCII/Unicode NFC** | Elimina la principal queja de usuarios hispanohablantes y de teclados no estadounidenses. | Muy Alto | Medio |
-| **P0** | **Modo Programación real (C, C++, Lisp, etc.)** | Práctica con símbolos ASCII críticos (`{} [] () -> :: ; * &`), indentación y paréntesis balanceados (ideal para Lisp y C/C++). | Alto | Bajo-Medio |
-| **P1** | **Generador Adaptativo de Bigramas y Teclas Débiles** | Combina lo mejor de Keybr con textos reales: genera ejercicios enfocados en las transiciones exactas donde tu IKI es más lento. | Muy Alto | Medio |
-| **P1** | **Modo Arcade "WordTris / CodeTris" (inspirado en Tetris SRS)** | Resuelve el aburrimiento: bloques con palabras o tokens caen en una matriz; escribirlos correctamente los rota/elimina con combos y niveles de gravedad. | Muy Alto | Medio-Alto |
-| **P2** | **Mapa de Calor Ergonómico + Análisis de Cadencia** | Muestra qué dedo y qué transición falla más, y mide la consistencia del ritmo (no solo el pico de WPM). | Alto | Medio |
-| **P2** | **Carreras *Ghost* Asíncronas y Multijugador en Vivo** | Permite competir contra tu propio mejor intento (*ghost*) desde el día 1 sin necesitar miles de jugadores conectados, escalando luego a salas en vivo. | Alto | Medio-Alto |
+### 7.1 Patrones Identificados en el Mercado
+
+| # | Patrón detectado | Evidencia en el ecosistema | Oportunidad para `APP-Mecanografia` |
+| :-: | :--- | :--- | :--- |
+| **1** | **Fractura Juego vs. Aprendizaje** | Steam (*Glyphica*, *Epistory*) retiene pero no enseña; Web (*Keybr*, *Monkeytype*) mide bien pero aburre a mediano plazo. | Unir entrenamiento adaptativo real con *game feel* arcade. |
+| **2** | **Sesgo US-ANSI e inglés ASCII** | La mayoría rompe acentos, `ñ`, *dead keys* o mapas físicos **ISO** (ES-LA, ES-ES, Europa). | Soporte nativo **ANSI / ISO / JIS** + normalización **ASCII / Unicode NFC**. |
+| **3** | **Desconexión con escritura moderna** | Entrenan prosa clásica en lugar de código (`{} [] () -> ::`), CLI, JSON o prompts para AI Agents. | Tracks especializados en código (**C, C++, Lisp**), JSON, scripts CLI e instrucciones para agentes de IA. |
+| **4** | **Latencia y deuda arquitectónica** | Re-renderizados pesados en web (*burst/lag*); apps de escritorio viejas (*TypingMaster*) sin nube moderna. | Motor *local-first* (< 16 ms, TS → Rust/WASM) + backend polistack en **GCP**. |
+| **5** | **Gamificación superficial vs. *Flow*** | Medallas escolares (*TypingClub*) pierden atractivo en adultos; lo que retiene es ritmo, contenido vivo y superar marcas. | Feedback instantáneo, contenido progresivo real, *ghost* propio y badges verificables. |
+
+### 7.2 Tabla Final de Océanos Azules y Rojo con Semáforo y Tiempos de Desarrollo
+
+**Leyenda del Semáforo:**
+* 🟢 **Verde — Fase 1 (MVP):** Cimiento del núcleo, scaffold polistack y diferenciación inmediata.
+* 🟡 **Amarillo — Fase 2 (V1.1):** Retención diaria, crecimiento orgánico (LinkedIn) y pipelines en GCP.
+* 🟠 **Naranja — Fase 3 (V2):** Diferenciación profunda (Canvas/WebGL y Desktop Tauri/WASM).
+* 🔵 **Azul — Fase 4 (Escala):** Expansión comercial/B2B y nuevos mercados.
+* 🔴 **Rojo — Evitar:** Mercado saturado sin ventaja competitiva.
+
+*(Tiempos estimados para 1–2 ingenieros aplicando **Scaffold del monorepo, Clean Code, Arquitectura Limpia/Hexagonal, prácticas SWEBOK** —requisitos, diseño, pruebas automatizadas, SCM/CI-CD, calidad— y base escalable **Polistack en GCP**.)*
+
+| Semáforo | # | Tipo de Océano | Propuesta de valor | Competencia | Potencial | Esfuerzo | Rol estratégico | Fase | Tiempo de desarrollo *(Core, Clean Code, SWEBOK, GCP)* |
+| :-: | :-: | :--- | :--- | :---: | :---: | :---: | :--- | :---: | :--- |
+| 🟢 | **1** | **First-Class ANSI/ISO/JIS & Unicode *(+ Núcleo & Scaffold)*** | Monorepo polistack, `typing-engine` < 16 ms con soporte nativo ANSI/ISO/JIS, `ñ`, tildes, *dead keys*, NFC/ASCII, TDD y CI/CD base en GCP. | Baja | Muy Alto | Medio-Alto | **Cimiento técnico y runtime** | **Fase 1 (MVP)** | **3 – 4 semanas** *(incluye scaffold, Clean Architecture y pipeline base GCP)* |
+| 🟢 | **2** | **Progresión Incremental (Base)** | Salto gradual de `jjj/kkk` a **frases positivas, poesía, narrativa y correos reales** en el Board + persistencia local/API Go. | Baja | Muy Alto | Bajo-Medio | **Motor de retención base** | **Fase 1 (MVP)** | **2 – 3 semanas** |
+| 🟢 | **3** | **Developer / Code Typing** | Práctica con símbolos ASCII, paréntesis y sintaxis real (**C, C++, Lisp**, CLI) con resaltado y métricas por delimitador. | Baja | Muy Alto | Bajo-Medio | Diferenciador de nicho | **Fase 1 (MVP)** | **1.5 – 2 semanas** |
+| 🟢 | **4** | **AI-Era Structured Typing** | Práctica de **JSON/YAML, Scripts CLI e instrucciones para AI Agents** (Markdown/XML/tool-calls) sobre el mismo motor. | Muy Baja | Muy Alto | Bajo | Diferenciador viral hoy | **Fase 1 (MVP)** | **1 – 2 semanas** |
+| 🟡 | **5** | **Contenido Vivo (Noticias por tema)** | Worker en Python (GCP) que cura y trocea noticias diarias por tema en cápsulas de 40–70 palabras vía Cloud CDN. | Baja | Muy Alto | Medio | Hábito diario continuo | **Fase 2 (V1.1)** | **2 – 3 semanas** |
+| 🟡 | **6** | **Micro-sesiones + *Ghost* Asíncrono** | Retos de 60–90 s compitiendo contra tu propio *ghost* o marcas grabadas (sin problema de salas vacías). | Baja | Alto | Bajo-Medio | Retención desde usuario #1 | **Fase 2 (V1.1)** | **1.5 – 2 semanas** |
+| 🟡 | **7** | **Certificación & Badge LinkedIn** | Constancia verificable (**Open Badges 3.0**), URL pública y validación antifraude por telemetría IKI en GCP. | Baja | **Muy Alto** | Medio | **Crecimiento orgánico y monetización** | **Fase 2 (V1.1)** | **2 – 3 semanas** |
+| 🟠 | **8** | **Adaptive Arcade (*WordTris / CodeTris*)** | Mecánicas tipo Tetris (SRS) / *survival* en Canvas/WebGL alimentadas por tus bigramas y teclas débiles (BigQuery/Python). | Muy Baja | Muy Alto | Medio-Alto | Diferenciador defendible | **Fase 3 (V2)** | **4 – 6 semanas** |
+| 🟠 | **9** | **Desktop Companion Pasivo** | App ligera local-first (estilo *Bongo Cat* + *TypingMeter*) empaquetada con Tauri + núcleo Rust/WASM. | Media-Baja | Medio-Alto | Medio-Alto | Expansión de plataforma | **Fase 3 (V2)** | **3 – 4 semanas** |
+| 🔵 | **10** | **B2B / EdTech Técnico** | Multi-tenancy, RBAC y paneles en GCP (BigQuery) para bootcamps, universidades y equipos de ingeniería. | Media | Alto | Alto | **Escala comercial B2B** | **Fase 4 (Escala)** | **5 – 6 semanas** |
+| 🔵 | **11** | *(Opcional)* **Idiomas Tecleando** | Practicar inglés/otros idiomas combinando noticias, frases y correos bilingües con seguimiento de vocabulario. | Baja | Alto | Medio | Expansión de mercado | **Fase 4 (Escala)** | **2 – 3 semanas** |
+| 🔴 | **—** | **Océano Rojo (Evitar)** | Otro test minimalista genérico (*Monkeytype*) o curso escolar clásico (*TypingClub*). | Muy Alta | Bajo | Alta | Sin diferenciación | **Descartado** | **N/A (No invertir)** |
+
+#### Resumen de Tiempos Acumulados por Fase
+* 🟢 **Fase 1 — MVP Funcional (Ítems 1–4):** **7.5 – 11 semanas** (~2 a 2.5 meses).
+* 🟡 **Fase 2 — Retención, Noticias y LinkedIn (Ítems 5–7):** **5.5 – 8 semanas** (~1.5 a 2 meses).
+* 🟠 **Fase 3 — Arcade & Desktop (Ítems 8–9):** **7 – 10 semanas** (~2 meses).
+* 🔵 **Fase 4 — Escala B2B / Idiomas (Ítems 10–11):** **7 – 9 semanas**.
+
+### 7.3 Criterios de Orden de Implementación
+
+| Criterio | Pregunta filtro | Aplicación al roadmap |
+| :--- | :--- | :--- |
+| **1. Dependencia arquitectónica** | ¿Otros módulos dependen de esto para existir? | El **#1 (ANSI/ISO/JIS + ASCII/Unicode + Scaffold)** es obligatorio al inicio para no reescribir el motor después. |
+| **2. Reutilización del mismo motor** | ¿Aporta valor sin crear otro runtime? | **#2, #3 y #4** (Progresión, Código y JSON/AI Agents) corren sobre el mismo `typing-engine`. |
+| **3. Retención temprana (Hábito)** | ¿Hace que el usuario vuelva mañana? | **#2 (Progresión real)**, **#5 (Noticias diarias)** y **#6 (*Ghost*)** evitan el abandono tras el mes 1. |
+| **4. Adquisición orgánica (*Growth Loop*)** | ¿Trae usuarios nuevos sin pagar anuncios? | **#7 (Badge LinkedIn verificable)** convierte cada constancia en tráfico orgánico gratuito. |
+| **5. Integridad y antifraude** | ¿Se puede confiar en la credencial emitida? | La telemetría IKI (tiempo entre pulsaciones) validada en GCP evita *copy-paste* y bots en los badges. |
+| **6. Complejidad de runtime / ventas** | ¿Requiere otro engine gráfico o ventas B2B largas? | **#8 (Canvas/Tetris)**, **#9 (Tauri Desktop)** y **#10 (B2B)** se ejecutan tras validar tracción del núcleo. |
+
+### 7.4 Progresión de Contenidos por Tracks (Superando el "Muro del Mes 1")
+
+| Etapa | Duración estimada | Dinámica del contenido | Qué entrena técnicamente |
+| :--- | :--- | :--- | :--- |
+| **Etapa 1: Desbloqueo** | Días 1–7 | Calentamiento corto (2 min de `fff jjj`) → salto inmediato a micro-frases reales con las teclas ya aprendidas. | Fila guía, memoria muscular base y asignación de dedos por columna física (**ANSI/ISO**). |
+| **Etapa 2: Puente Incremental** | Semanas 2–4 | Frases de aprendizaje positivo + micro-narraciones con incremento gradual de longitud, mayúsculas y tildes. | Fluidez continua, ritmo de espacio, `Shift` y **Unicode NFC** (`á, é, í, ó, ú, ñ`). |
+| **Etapa 3: Mundo Real (Mix diario)** | Mes 2 en adelante | Playlist configurable: **Noticias por tema + Correos profesionales + Poesía/Narrativa + Código / JSON / AI Agents**. | Vocabulario real, `Enter` rítmico, puntuación (`¿? ¡! ; : —`), `@`, símbolos ASCII (`{} [] () -> ::`) y formato. |
+| **Etapa 4: Maestría, Certificación y Juego** | Continuo | Inyección adaptativa de bigramas débiles + *Ghost* + **Certificación LinkedIn** + Modo Arcade (*WordTris/CodeTris*). | Velocidad sostenida (WPM neto), consistencia de cadencia (IKI) y presión arcade. |
 
 ---
 

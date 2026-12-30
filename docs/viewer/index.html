@@ -113,8 +113,10 @@
     }
 
     details.cat-group {
-      margin-bottom: 8px;
+      --cat-color: var(--accent);
+      margin-bottom: 10px;
       border: 1px solid var(--border);
+      border-left: 4px solid var(--cat-color);
       border-radius: 8px;
       background: rgba(128, 128, 128, 0.03);
       overflow: hidden;
@@ -123,24 +125,32 @@
     details.cat-group summary {
       list-style: none;
       cursor: pointer;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text);
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: var(--cat-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: rgba(128, 128, 128, 0.05);
+      background: rgba(128, 128, 128, 0.09);
+      border-bottom: 1px solid transparent;
+    }
+
+    details.cat-group[open] summary {
+      border-bottom-color: var(--border);
     }
 
     details.cat-group summary::-webkit-details-marker { display: none; }
 
     details.cat-group summary .cat-arrow {
-      font-size: 10px;
-      color: var(--text-muted);
+      font-size: 9px;
+      color: var(--cat-color);
       transition: transform 0.15s ease;
-      margin-right: 4px;
+      margin-right: 6px;
+      display: inline-block;
     }
 
     details.cat-group[open] summary .cat-arrow {
@@ -149,16 +159,57 @@
 
     .cat-count {
       font-size: 10px;
+      font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--cat-color);
+      background: rgba(128, 128, 128, 0.16);
+      border: 1px solid var(--cat-color);
       padding: 1px 6px;
       border-radius: 999px;
       flex-shrink: 0;
     }
 
     .cat-items {
-      padding: 6px;
+      padding: 8px 8px 6px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .diagram-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .diagram-item:hover {
+      background: var(--btn-bg);
+      border-color: var(--cat-color);
+    }
+
+    .diagram-item.active {
+      background: var(--accent-soft);
+      border-color: var(--cat-color);
+      box-shadow: inset 3px 0 0 var(--cat-color);
+    }
+
+    .diagram-item .item-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .diagram-item.active .item-title {
+      font-weight: 700;
     }
 
     .toolbar-left {
@@ -696,14 +747,16 @@
       } catch (_) {}
     }
 
-    const CATEGORY_ORDER = [
-      "1. Contexto y Escenarios (C4 L1)",
-      "2. Aplicación y Runtime (C4 L2–L3)",
-      "3. Flujos Operativos y Procesos",
-      "4. Arquitectura de Datos (ERD & Dataflow)",
-      "5. Infraestructura Cloud y CI/CD (GCP)",
-      "6. Seguridad y Gobierno (STRIDE)"
-    ];
+    const CATEGORY_COLORS = {
+      "1. Contexto y Escenarios (C4 L1)": "#58a6ff",
+      "2. Aplicación y Runtime (C4 L2–L3)": "#a371f7",
+      "3. Flujos Operativos y Procesos": "#3fb950",
+      "4. Arquitectura de Datos (ERD & Dataflow)": "#39c5cf",
+      "5. Infraestructura Cloud y CI/CD (GCP)": "#d29922",
+      "6. Seguridad y Gobierno (STRIDE)": "#f85149"
+    };
+
+    const CATEGORY_ORDER = Object.keys(CATEGORY_COLORS);
 
     function renderSidebar() {
       els.list.innerHTML = "";
@@ -727,6 +780,7 @@
 
         const detailsEl = document.createElement("details");
         detailsEl.className = "cat-group";
+        detailsEl.style.setProperty("--cat-color", CATEGORY_COLORS[cat] || "#58a6ff");
         if (containsActive) detailsEl.open = true;
 
         const summary = document.createElement("summary");

@@ -58,6 +58,16 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
+      transition: width 0.18s ease, min-width 0.18s ease, opacity 0.15s ease;
+      overflow: hidden;
+    }
+
+    body.sidebar-collapsed aside {
+      width: 0;
+      min-width: 0;
+      border-right: none;
+      opacity: 0;
+      pointer-events: none;
     }
 
     .brand {
@@ -102,17 +112,60 @@
       padding: 10px;
     }
 
-    .doc-group {
-      margin-bottom: 14px;
+    details.cat-group {
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(128, 128, 128, 0.03);
+      overflow: hidden;
     }
 
-    .doc-group-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+    details.cat-group summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(128, 128, 128, 0.05);
+    }
+
+    details.cat-group summary::-webkit-details-marker { display: none; }
+
+    details.cat-group summary .cat-arrow {
+      font-size: 10px;
       color: var(--text-muted);
-      padding: 6px 8px;
-      font-weight: 600;
+      transition: transform 0.15s ease;
+      margin-right: 4px;
+    }
+
+    details.cat-group[open] summary .cat-arrow {
+      transform: rotate(90deg);
+    }
+
+    .cat-count {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .cat-items {
+      padding: 6px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .diagram-item {
@@ -333,13 +386,16 @@
 
   <main>
     <header class="toolbar">
-      <div class="current-info">
-        <div class="current-title-row">
-          <span id="currentTitle" class="current-title">Cargando diagramas...</span>
-          <span id="currentVersion" class="version-pill" style="display:none"></span>
-          <span id="currentStatus" class="status-pill" style="display:none"></span>
+      <div class="toolbar-left">
+        <button class="ctrl" id="btnToggleSidebar" title="Mostrar/Ocultar barra lateral">☰</button>
+        <div class="current-info">
+          <div class="current-title-row">
+            <span id="currentTitle" class="current-title">Cargando diagramas...</span>
+            <span id="currentVersion" class="version-pill" style="display:none"></span>
+            <span id="currentStatus" class="status-pill" style="display:none"></span>
+          </div>
+          <span id="currentSource" class="current-source"></span>
         </div>
-        <span id="currentSource" class="current-source"></span>
       </div>
       <div class="controls">
         <button class="ctrl" id="btnZoomOut" title="Alejar (-)">−</button>
@@ -640,23 +696,48 @@
       } catch (_) {}
     }
 
+    const CATEGORY_ORDER = [
+      "1. Contexto y Escenarios (C4 L1)",
+      "2. Aplicación y Runtime (C4 L2–L3)",
+      "3. Flujos Operativos y Procesos",
+      "4. Arquitectura de Datos (ERD & Dataflow)",
+      "5. Infraestructura Cloud y CI/CD (GCP)",
+      "6. Seguridad y Gobierno (STRIDE)"
+    ];
+
     function renderSidebar() {
       els.list.innerHTML = "";
       const groups = new Map();
 
       state.diagrams.forEach((d, idx) => {
-        if (!groups.has(d.docLabel)) groups.set(d.docLabel, []);
-        groups.get(d.docLabel).push({ ...d, idx });
+        const cat = d.category || "3. Flujos Operativos y Procesos";
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push({ ...d, idx });
       });
 
-      for (const [docLabel, items] of groups.entries()) {
-        const groupEl = document.createElement("div");
-        groupEl.className = "doc-group";
+      const sortedCats = [...groups.keys()].sort((a, b) => {
+        const ia = CATEGORY_ORDER.indexOf(a);
+        const ib = CATEGORY_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
 
-        const header = document.createElement("div");
-        header.className = "doc-group-title";
-        header.textContent = docLabel;
-        groupEl.appendChild(header);
+      for (const cat of sortedCats) {
+        const items = groups.get(cat);
+        const containsActive = items.some((it) => it.idx === state.activeIndex);
+
+        const detailsEl = document.createElement("details");
+        detailsEl.className = "cat-group";
+        if (containsActive) detailsEl.open = true;
+
+        const summary = document.createElement("summary");
+        summary.innerHTML = `
+          <span><span class="cat-arrow">▶</span>${escapeHtml(cat)}</span>
+          <span class="cat-count">${items.length}</span>
+        `;
+        detailsEl.appendChild(summary);
+
+        const itemsWrap = document.createElement("div");
+        itemsWrap.className = "cat-items";
 
         for (const item of items) {
           const btn = document.createElement("button");
@@ -667,9 +748,11 @@
             <span class="item-meta">${escapeHtml(item.version)} · ${escapeHtml(item.type)}</span>
           `;
           btn.addEventListener("click", () => selectDiagram(item.idx));
-          groupEl.appendChild(btn);
+          itemsWrap.appendChild(btn);
         }
-        els.list.appendChild(groupEl);
+
+        detailsEl.appendChild(itemsWrap);
+        els.list.appendChild(detailsEl);
       }
     }
 
@@ -679,7 +762,12 @@
       if (!d) return;
 
       document.querySelectorAll(".diagram-item").forEach((el) => {
-        el.classList.toggle("active", Number(el.dataset.idx) === index);
+        const isActive = Number(el.dataset.idx) === index;
+        el.classList.toggle("active", isActive);
+        if (isActive) {
+          const parentDetails = el.closest("details.cat-group");
+          if (parentDetails) parentDetails.open = true;
+        }
       });
 
       els.title.textContent = `#${index + 1} — ${d.title}`;
@@ -818,6 +906,11 @@
       state.tx = 24;
       state.ty = 24;
       applyTransform();
+    });
+
+    document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+      document.body.classList.toggle("sidebar-collapsed");
+      setTimeout(() => fitToViewport(), 200);
     });
 
     const btnLayout = document.getElementById("btnLayout");

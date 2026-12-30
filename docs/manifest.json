@@ -1,8 +1,8 @@
 {
-  "fingerprint": "f217af1a36695b7c",
-  "generatedAt": "2026-12-30T21:05:01.001073+00:00",
-  "totalDocs": 20,
-  "totalDiagrams": 14,
+  "fingerprint": "54d8ff5bbca7dc04",
+  "generatedAt": "2026-12-30T21:30:28.271139+00:00",
+  "totalDocs": 21,
+  "totalDiagrams": 15,
   "docs": [
     {
       "path": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
@@ -53,6 +53,15 @@
       "path": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
       "label": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 1
+    },
+    {
+      "path": "docs/arquitectura/diagramas/dataflow-progreso-usuario.md",
+      "folder": "arquitectura/diagramas",
+      "label": "(#13) — Dataflow de Variables y Progreso del Usuario (Ejercicio → Dashboard → Base de Datos)",
       "version": "v1.0.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
@@ -188,6 +197,7 @@
   "diagrams": [
     {
       "index": 0,
+      "category": "1. Contexto y Escenarios (C4 L1)",
       "docLabel": "(#0) — C4 Nivel 1: Contexto del Sistema (System Context)",
       "docPath": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
       "folder": "arquitectura/diagramas",
@@ -200,6 +210,7 @@
     },
     {
       "index": 1,
+      "category": "3. Flujos Operativos y Procesos",
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
@@ -212,6 +223,7 @@
     },
     {
       "index": 2,
+      "category": "5. Infraestructura Cloud y CI/CD (GCP)",
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
@@ -224,6 +236,7 @@
     },
     {
       "index": 3,
+      "category": "3. Flujos Operativos y Procesos",
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -236,6 +249,7 @@
     },
     {
       "index": 4,
+      "category": "3. Flujos Operativos y Procesos",
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -248,6 +262,7 @@
     },
     {
       "index": 5,
+      "category": "3. Flujos Operativos y Procesos",
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -260,6 +275,7 @@
     },
     {
       "index": 6,
+      "category": "2. Aplicación y Runtime (C4 L2–L3)",
       "docLabel": "Foundations & Capstone: Arquitectura por Capas y Stack Polistack en GCP",
       "docPath": "docs/arquitectura/diagramas/foundations-arquitectura-gcp.md",
       "folder": "arquitectura/diagramas",
@@ -272,6 +288,7 @@
     },
     {
       "index": 7,
+      "category": "1. Contexto y Escenarios (C4 L1)",
       "docLabel": "User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)",
       "docPath": "docs/arquitectura/diagramas/user-happy-path.md",
       "folder": "arquitectura/diagramas",
@@ -284,6 +301,7 @@
     },
     {
       "index": 8,
+      "category": "3. Flujos Operativos y Procesos",
       "docLabel": "User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)",
       "docPath": "docs/arquitectura/diagramas/user-happy-path.md",
       "folder": "arquitectura/diagramas",
@@ -296,6 +314,7 @@
     },
     {
       "index": 9,
+      "category": "4. Arquitectura de Datos (ERD & Dataflow)",
       "docLabel": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
       "docPath": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
@@ -308,6 +327,20 @@
     },
     {
       "index": 10,
+      "category": "4. Arquitectura de Datos (ERD & Dataflow)",
+      "docLabel": "(#13) — Dataflow de Variables y Progreso del Usuario (Ejercicio → Dashboard → Base de Datos)",
+      "docPath": "docs/arquitectura/diagramas/dataflow-progreso-usuario.md",
+      "folder": "arquitectura/diagramas",
+      "version": "v1.0.0",
+      "docStatus": "Baseline",
+      "updatedAt": "2026-12-30",
+      "title": "1. Diagrama Dataflow: Ejercicio jjj → Variables en Vivo → Dashboard → Bases de Datos",
+      "type": "flowchart",
+      "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% 1. EJERCICIO ACTIVO (PULSACION DE TECLA)\n    %% =========================================================\n    subgraph Step1[\"1. Entrada del Ejercicio (ej. cápsula: 'jjj kkk')\"]\n        K1[\"Tecla pulsada: 'j'\\nphysicalCode: 'KeyJ'\\ntimestampMs: performance.now()\"]\n    end\n\n    %% =========================================================\n    %% 2. MUTACION DE VARIABLES EN MEMORIA (< 16 ms)\n    %% =========================================================\n    subgraph Step2[\"2. Estado en Memoria — TypingEngine (O(1) | 0 Red)\"]\n        V1[\"Validación vs targetGraphemes[caretIndex]\\ncharStates[i] = 1 (CORRECTO) o 2 (ERROR)\\ncaretIndex = caretIndex + 1\"]\n        V2[\"Cálculo en Vivo de Métricas\\navancePct = (caretIndex / graphemeCount) * 100\\naccuracyPct = (aciertos / totalPulsaciones) * 100\\ngrossWpm / netWpm / ikiMs = t_now - t_prev\"]\n        V3[\"Buffer de Telemetría\\nkeystrokes.push(KeystrokeEvent)\\nConteo local por physicalCode y bigrama\"]\n        V1 --> V2 --> V3\n    end\n\n    %% =========================================================\n    %% 3. ACTUALIZACION INMEDIATA EN UI Y DASHBOARD LOCAL\n    %% =========================================================\n    subgraph Step3[\"3. Vista en Tiempo Real (SolidJS + IndexedDB)\"]\n        U1[\"Board & HUD en Vivo\\nBarra de avance %, WPM actual,\\nPrecisión %, Racha y Caret\"]\n        U2[\"Resumen al Terminar Cápsula\\nMapa de calor de teclas lentas (IKI)\\ny avance acumulado del Track\"]\n        IDB[(\"IndexedDB (Offline / Guest)\\nGuarda TYPING_SESSION local\\ny cola pendiente de sincronización\")]\n    end\n\n    %% =========================================================\n    %% 4. PERSISTENCIA Y ANALITICA EN GCP (ASINCRONO)\n    %% =========================================================\n    subgraph Step4[\"4. Pipeline de Datos en GCP (POST /v1/sessions)\"]\n        API[\"services/api-go (Cloud Run)\\nRecalcula WPM/Precisión server-side\\nValida integrity_score (IKI)\"]\n        SQL[(\"Cloud SQL (PostgreSQL)\\nINSERT TYPING_SESSION\\nUPDATE progreso de Track del USER\")]\n        PS[[\"Cloud Pub/Sub\\nTópico: keystrokes-raw\"]]\n        BQ[(\"BigQuery\\nINSERT KEYSTROKE_EVENT_BQ\\n(Particionado por fecha)\")]\n        PY[\"services/analytics-py (Cloud Run Job)\\nAgrega avg_iki_ms y error_rate por bigrama\\nActualiza WEAK_KEY_PROFILE en Cloud SQL\"]\n    end\n\n    %% =========================================================\n    %% 5. RETROALIMENTACION AL PERFIL Y DASHBOARD\n    %% =========================================================\n    subgraph Step5[\"5. Dashboard del Perfil del Usuario\"]\n        DASH[\"Dashboard Personalizado\\n• Historial de WPM y Precisión por fecha\\n• % de avance por Track (Progresivo / Código / AI)\\n• Top teclas/bigramas débiles a reforzar\\n• Elegibilidad para Badge LinkedIn\"]\n    end\n\n    K1 --> V1\n    V2 --> U1\n    V3 -- \"caretIndex == graphemeCount\" --> U2\n    U2 --> IDB\n    IDB -- \"Sync asíncrono (con red)\" --> API\n    API --> SQL\n    API --> PS --> BQ --> PY --> SQL\n    SQL -- \"GET perfil y métricas\" --> DASH\n    U2 -. \"Actualización optimista inmediata\" .-> DASH"
+    },
+    {
+      "index": 11,
+      "category": "2. Aplicación y Runtime (C4 L2–L3)",
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
@@ -319,7 +352,8 @@
       "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TB\n    %% =========================================================\n    %% ADAPTADORES DE ENTRADA (DRIVING ADAPTERS)\n    %% =========================================================\n    subgraph Driving[\"Adaptadores de Entrada (Driving Adapters — apps/web)\"]\n        DOMInput[\"DomInputAdapter\\nEscucha keydown, composition, paste\\nNormaliza eventos DOM -> KeyInputDTO\"]\n        UIController[\"BoardUIController (SolidJS)\\nSelecciona track, perfil ANSI/ISO\\ny dispara comandos de sesión\"]\n        TestHarness[\"Unit / TDD Test Runner (Vitest)\\nPruebas puras sin navegador\"]\n    end\n\n    %% =========================================================\n    %% NUCLEO HEXAGONAL (DOMINIO PURO - 0 DOM / 0 RED)\n    %% =========================================================\n    subgraph Core[\"Núcleo Hexagonal Puro (TS FSM en Fase 1 -> Rust/WASM en Fase 3)\"]\n        subgraph InPorts[\"Puertos de Entrada (Inbound Ports)\"]\n            SessionPort[\"SessionControllerPort\\nloadSession() | processKeyInput()\\nhandleBackspace() | pause() | finalizeSession()\"]\n        end\n\n        subgraph Domain[\"Dominio & Casos de Uso (packages/typing-engine)\"]\n            FSM[\"SessionStateMachine\\nIDLE -> READY -> TYPING <-> COMPOSING -> COMPLETED\"]\n            Validator[\"GraphemeValidator\\nNFC / ASCII 32-126 / Dead Keys\\nPolíticas: flow | strict | diacritic-tolerant\"]\n            Metrics[\"MetricsCalculator\\nWPM Bruto/Neto, Precisión, IKI, Bigramas\"]\n            Integrity[\"IntegrityEvaluator\\nDetección local de paste y anomalías IKI\"]\n        end\n\n        subgraph Layouts[\"Dominio de Teclados (packages/keyboard-layouts)\"]\n            PhysMap[\"PhysicalLayoutRegistry\\nGeometrías ANSI | ISO (IntlBackslash) | JIS\"]\n            LogicMap[\"LogicalLayoutMapper\\nES-LA, ES-ES, EN-US, Colemak + Mapa de dedos\"]\n        end\n\n        subgraph OutPorts[\"Puertos de Salida (Outbound Ports)\"]\n            ClockPort[\"ClockPort\\nnowMs(): number\"]\n            ContentPort[\"ContentRepositoryPort\\ngetCapsule(id): ContentCapsule\"]\n            TelemetryPort[\"TelemetrySinkPort\\nemitKeystroke(evt) | flushSession(summary)\"]\n            RenderPort[\"BoardPresenterPort\\napplyDiff(CaretDiffDTO)\"]\n        end\n\n        SessionPort --> FSM\n        FSM --> Validator\n        FSM --> Metrics\n        FSM --> Integrity\n        Validator --> Layouts\n        FSM --> ClockPort\n        FSM --> ContentPort\n        FSM --> TelemetryPort\n        FSM --> RenderPort\n    end\n\n    %% =========================================================\n    %% ADAPTADORES DE SALIDA (DRIVEN ADAPTERS)\n    %% =========================================================\n    subgraph Driven[\"Adaptadores de Salida (Driven Adapters — apps/web)\"]\n        BrowserClock[\"BrowserClockAdapter\\nperformance.now()\"]\n        SolidPresenter[\"SolidBoardPresenter\\nMutación granular DOM + translate3d(caret)\"]\n        IDBAdapter[\"IndexedDbStorageAdapter\\nCache cápsulas + Guest + Cola offline\"]\n        HttpAdapter[\"HttpSyncAdapter\\nPOST /v1/sessions -> api-go (Cloud Run)\"]\n    end\n\n    DOMInput --> SessionPort\n    UIController --> SessionPort\n    TestHarness --> SessionPort\n\n    ClockPort -. \"implementado por\" .- BrowserClock\n    RenderPort -. \"implementado por\" .- SolidPresenter\n    ContentPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"sync asíncrono\" .- HttpAdapter"
     },
     {
-      "index": 11,
+      "index": 12,
+      "category": "2. Aplicación y Runtime (C4 L2–L3)",
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
@@ -331,7 +365,8 @@
       "code": "classDiagram\n    class SessionControllerPort {\n        <<interface>>\n        +loadSession(capsule: ContentCapsule, profile: KeyboardProfile, policy: ErrorPolicy) TypingSessionState\n        +processKeyInput(input: KeyInputDTO) InputResultDTO\n        +handleBackspace(deleteWord: boolean) InputResultDTO\n        +pause() void\n        +resume() void\n        +finalizeSession() SessionSummaryDTO\n    }\n\n    class KeyInputDTO {\n        +string physicalCode\n        +string key\n        +boolean isComposing\n        +boolean isDeadKey\n        +boolean isPaste\n        +number timestampMs\n    }\n\n    class InputResultDTO {\n        +number prevCaretIndex\n        +number nextCaretIndex\n        +number mutatedIndex\n        +uint8 newCharState\n        +boolean triggerShake\n        +SessionMetricsDTO liveMetrics\n        +KeystrokeEvent event\n    }\n\n    class KeyboardLayoutPort {\n        <<interface>>\n        +getPhysicalGeometry(standard: PhysicalStandard) KeyGeometry[]\n        +resolveFingerForCode(code: string, standard: PhysicalStandard) FingerId\n        +getLayoutLabels(layoutId: string) Map~string, KeyLabel~\n    }\n\n    class TelemetrySinkPort {\n        <<interface>>\n        +recordKeystroke(event: KeystrokeEvent) void\n        +enqueueSessionSync(summary: SessionSummaryDTO, batch: KeystrokeEvent[]) Promise~void~\n    }\n\n    SessionControllerPort ..> KeyInputDTO : recibe\n    SessionControllerPort ..> InputResultDTO : retorna\n    SessionControllerPort --> KeyboardLayoutPort : consulta\n    SessionControllerPort --> TelemetrySinkPort : emite"
     },
     {
-      "index": 12,
+      "index": 13,
+      "category": "5. Infraestructura Cloud y CI/CD (GCP)",
       "docLabel": "(#11) — Pipeline CI/CD, IaC y Despliegue Multi-Entorno en GCP",
       "docPath": "docs/arquitectura/diagramas/cicd-despliegue-gcp.md",
       "folder": "arquitectura/diagramas",
@@ -343,7 +378,8 @@
       "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart LR\n    %% =========================================================\n    %% 1. CONTROL DE VERSIONES (GITHUB)\n    %% =========================================================\n    subgraph Repo[\"1. Control de Versiones (GitHub)\"]\n        PR[\"Pull Request\\n(feature/* -> main)\"]\n        Main[\"Rama main\\n(Protected + SemVer Tags)\"]\n    end\n\n    %% =========================================================\n    %% 2. INTEGRACION CONTINUA (CI — GITHUB ACTIONS / CLOUD BUILD)\n    %% =========================================================\n    subgraph CI[\"2. Integración Continua (Quality Gates SWEBOK)\"]\n        Lint[\"Lint & Typecheck\\nTS / Go vet / Ruff (Py)\"]\n        Unit[\"Tests Unitarios & TDD\\ntyping-engine (100% casos borde)\\nkeyboard-layouts | api-go | analytics-py\"]\n        Contract[\"Pruebas de Contrato\\nOpenAPI v1 + JSON Schema\"]\n        SecScan[\"Escaneo de Seguridad\\nSAST + Dependencias + Secret Scan\"]\n        Build[\"Build de Artefactos\\nWeb SPA/WASM + Docker (api-go, analytics-py)\"]\n\n        Lint --> Unit --> Contract --> SecScan --> Build\n    end\n\n    %% =========================================================\n    %% 3. REGISTRO E INFRAESTRUCTURA COMO CODIGO (IaC)\n    %% =========================================================\n    subgraph Reg[\"3. Artefactos e IaC (GCP)\"]\n        AR[(\"Artifact Registry\\nImágenes Docker inmutables por SHA\")]\n        TF[\"Terraform (infra/gcp)\\nCloud Run, Cloud SQL, Pub/Sub,\\nBigQuery, CDN, IAM, Secret Manager\"]\n        SM[\"Secret Manager\\nJWT keys, DB creds, Badge Ed25519\"]\n    end\n\n    %% =========================================================\n    %% 4. ENTORNOS EN GCP (DEV -> STAGING -> PROD)\n    %% =========================================================\n    subgraph Envs[\"4. Despliegue Progresivo en GCP\"]\n        Dev[\"Entorno DEV\\nAuto-deploy en merge a main\\nCloud Run min-instances=0\"]\n        Stg[\"Entorno STAGING\\nPruebas E2E (Playwright < 16 ms)\\n+ Migraciones Cloud SQL\"]\n        Prod[\"Entorno PROD\\nAprobación manual / Tag vX.Y.Z\\nCanary 10% -> 100% en Cloud Run\\nCloud CDN invalidation\"]\n        Obs[\"Observabilidad & Rollback\\nCloud Monitoring SLOs\\nRollback automático si error > 1%\"]\n\n        Dev --> Stg --> Prod --> Obs\n    end\n\n    PR --> Lint\n    Main --> Lint\n    Build --> AR\n    TF --> Envs\n    SM -. \"inyecta secretos en runtime\" .-> Envs\n    AR --> Dev"
     },
     {
-      "index": 13,
+      "index": 14,
+      "category": "6. Seguridad y Gobierno (STRIDE)",
       "docLabel": "(#12) — Modelo de Seguridad y Antifraude IKI (Threat Model STRIDE para Open Badges 3.0)",
       "docPath": "docs/arquitectura/diagramas/seguridad-antifraude-iki.md",
       "folder": "arquitectura/diagramas",

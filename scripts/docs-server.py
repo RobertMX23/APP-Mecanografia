@@ -27,6 +27,7 @@ VERSION_RE = re.compile(r"\*\*(?:Versi[oó]n|Version):\*\*\s*`?([^`\r\n]+)`?", r
 STATUS_RE = re.compile(r"\*\*(?:Estado|Status):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 UPDATED_RE = re.compile(r"\*\*(?:[UÚ]ltima actualizaci[oó]n|Date):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 AUTHORS_RE = re.compile(r"\*\*(?:Autores|Authors):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
+CATEGORY_RE = re.compile(r"\*\*(?:Categor[ií]a|Category):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 HEADING_RE = re.compile(r"^#{1,4}\s+(.+)$")
 H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 
@@ -50,6 +51,7 @@ def extract_doc_meta(markdown: str, fallback_label: str) -> dict[str, str]:
     v_match = VERSION_RE.search(markdown)
     s_match = STATUS_RE.search(markdown)
     u_match = UPDATED_RE.search(markdown)
+    c_match = CATEGORY_RE.search(markdown)
 
     raw_label = h1_match.group(1).strip() if h1_match else fallback_label
     # Acortar prefijos repetitivos para tarjetas limpias
@@ -61,7 +63,29 @@ def extract_doc_meta(markdown: str, fallback_label: str) -> dict[str, str]:
         "version": v_match.group(1).strip() if v_match else "v0.0.0",
         "status": s_match.group(1).strip() if s_match else "Draft",
         "updatedAt": u_match.group(1).strip() if u_match else "",
+        "category": c_match.group(1).strip() if c_match else "",
     }
+
+
+def classify_diagram_category(rel_path: str, title: str, diag_type: str, explicit_category: str) -> str:
+    """Clasifica cada diagrama en una de las 6 categorías arquitectónicas estándar."""
+    if explicit_category:
+        return explicit_category
+
+    t = title.lower()
+    p = rel_path.lower()
+
+    if "contexto-sistema" in p or "happy-path" in p and "secuencia" not in t:
+        return "1. Contexto y Escenarios (C4 L1)"
+    if "seguridad" in p or "antifraude" in p or "stride" in t:
+        return "6. Seguridad y Gobierno (STRIDE)"
+    if "cicd" in p or "despliegue" in p or ("arquitectura polistack" in t and "gcp" in t):
+        return "5. Infraestructura Cloud y CI/CD (GCP)"
+    if "modelo-datos" in p or "dataflow" in p or diag_type == "erDiagram":
+        return "4. Arquitectura de Datos (ERD & Dataflow)"
+    if "foundations" in p or "core-hexagonal" in p or diag_type == "classDiagram":
+        return "2. Aplicación y Runtime (C4 L2–L3)"
+    return "3. Flujos Operativos y Procesos"
 
 
 def extract_mermaid_blocks(markdown: str, default_title: str) -> list[dict[str, str]]:
@@ -112,9 +136,10 @@ def sort_key_for_doc(rel_path: str) -> tuple[int, str]:
         "docs/arquitectura/diagramas/foundations-arquitectura-gcp.md": 3,
         "docs/arquitectura/diagramas/user-happy-path.md": 4,
         "docs/arquitectura/diagramas/modelo-datos-erd.md": 5,
-        "docs/arquitectura/diagramas/core-hexagonal-c4.md": 6,
-        "docs/arquitectura/diagramas/cicd-despliegue-gcp.md": 7,
-        "docs/arquitectura/diagramas/seguridad-antifraude-iki.md": 8,
+        "docs/arquitectura/diagramas/dataflow-progreso-usuario.md": 6,
+        "docs/arquitectura/diagramas/core-hexagonal-c4.md": 7,
+        "docs/arquitectura/diagramas/cicd-despliegue-gcp.md": 8,
+        "docs/arquitectura/diagramas/seguridad-antifraude-iki.md": 9,
     }
     return (priority.get(rel_path, 50), rel_path)
 
@@ -153,9 +178,13 @@ def build_manifest() -> dict[str, Any]:
         )
 
         for block in blocks:
+            category = classify_diagram_category(
+                rel_path, block["title"], block["type"], meta["category"]
+            )
             diagrams_list.append(
                 {
                     "index": len(diagrams_list),
+                    "category": category,
                     "docLabel": meta["label"],
                     "docPath": rel_path,
                     "folder": "." if rel_folder == "." else rel_folder,

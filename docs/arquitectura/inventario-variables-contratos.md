@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.1`  
+**Versión:** `v1.0.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -46,6 +46,8 @@
 
 ## 3. Entidades y Campos Persistentes (Cloud SQL, BigQuery, IndexedDB)
 
+> **Convención de nombres:** Entidad de dominio en **Singular** (`User`, `TypingSession`); tabla física en PostgreSQL (`contracts/sql/001_init.sql`) en **Plural `snake_case`** (`users`, `typing_sessions`).
+
 | Entidad | Campo | Tipo | Almacenamiento | Descripción |
 | :--- | :--- | :--- | :--- | :--- |
 | `USER` | `user_id` | `UUID (PK)` | Cloud SQL | Identificador único del usuario autenticado. |
@@ -64,6 +66,7 @@
 | `GHOST_TRACK` | `timeline_blob_uri` | `string` | Cloud Storage / SQL | URI del JSON compacto con timestamps para reproducir el *Ghost Caret*. |
 | `SKILL_BADGE` | `open_badge_v3_payload` | `json` | Cloud SQL | Credencial estándar **Open Badges 3.0** para LinkedIn. |
 | `SKILL_BADGE` | `signature_hash` | `string` | Cloud SQL | Firma criptográfica **Ed25519** verificable públicamente. |
+| `CERTIFICATION_CHALLENGE` | `challenge_id` | `UUID (PK)` | Cloud SQL (`certification_challenges`) | Nonce de un solo uso con `expires_at` y `consumed_at` para certificar (`ADR-0005`). |
 | `WEAK_KEY_PROFILE` | `bigram_key` | `string` | BigQuery → Cloud SQL | Par de teclas/símbolos problemático (ej. `"qu"`, `"{}"`, `"ñ+a"`). |
 | `WEAK_KEY_PROFILE` | `avg_iki_ms` | `float` | BigQuery → Cloud SQL | Latencia promedio del usuario en ese bigrama. |
 
@@ -77,6 +80,7 @@
 | `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `{ user_id, merged_count, profile }` |
 | `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` (persiste SQL + publica Pub/Sub) |
 | `GET` | `/v1/ghosts/{capsuleId}` | JWT / Pública | `capsuleId` | `GhostTrack` (`net_wpm`, `timeline_blob_uri`) |
+| `POST` | `/v1/certifications/challenges` | JWT requerido | `{ track_type, profile_id }` | `201 Created` (`challenge_id`, `capsule_id`, `expires_at`) |
 | `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`, LinkedIn URL) |
 | `GET` | `/v1/badges/{badgeId}/verify` | Pública | `badgeId` | Verificación Ed25519 + métricas públicas del `SkillBadge` |
 
@@ -105,3 +109,4 @@
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Inventario canónico Contract-First: Enums, DTOs del Core, Entidades SQL/BQ/IDB, Endpoints API v1 y Variables GCP. |
 | `v1.0.1` | 2026-12-30 | Baseline | Agregados campos `avancePct` (Dataflow `#13`) y `challenge_id` (`ADR-0005` / STRIDE `#12`). |
+| `v1.0.2` | 2026-12-30 | Baseline | Agregada convención singular/plural, entidad `CERTIFICATION_CHALLENGE` y endpoint `POST /v1/certifications/challenges` tras auditoría de ADRs. |

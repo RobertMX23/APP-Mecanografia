@@ -1,7 +1,7 @@
 # ADR-0005: Certificación Verificable (Open Badges 3.0) y Antifraude por Telemetría IKI
 
 * **Status:** `Accepted`
-* **Version:** `v1.0.0`
+* **Version:** `v1.0.1`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-30`
 
@@ -20,9 +20,9 @@ Uno de los principales océanos azules y motor de crecimiento orgánico (*Growth
 2. **Proctoring invasivo por cámara web:**
    * *Pros:* Alto nivel de disuasión.
    * *Cons:* Fricción extrema, problemas de privacidad y alto costo operativo.
-3. **Zero-Trust Server-Side + Auditoría Estadística IKI + Firma Criptográfica Ed25519 (Open Badges 3.0):**
-   * *Pros:* Cero fricción para usuarios honestos; `api-go` recalcula WPM desde `KeystrokeBatch` con un `challenge_id` de un solo uso, `analytics-py` evalúa varianza fisiológica IKI (`integrity_score >= 0.85`) y la credencial se firma con llave privada **Ed25519** en **GCP Secret Manager**.
-   * *Cons:* Requiere calibrar umbrales estadísticos IKI para evitar falsos positivos en mecanógrafos élite (150+ WPM).
+3. **Zero-Trust Server-Side Síncrono en `api-go` + Auditoría Profunda Batch en `analytics-py` + Firma Ed25519 (Open Badges 3.0):**
+   * *Pros:* Cero fricción para usuarios honestos; `api-go` emite un `challenge_id` único (`POST /v1/certifications/challenges`, tabla `certification_challenges`), recalcula WPM y ejecuta la validación determinista IKI (`integrity_score >= 0.85`) **síncronamente en `< 50 ms`** para emitir el badge firmado con llave **Ed25519** (Secret Manager), mientras `analytics-py` (Cloud Run Job, `ADR-0003`) audita patrones profundos en BigQuery y recalibra umbrales offline.
+   * *Cons:* Requiere mantener sincronizados los umbrales de varianza IKI entre `analytics-py` y `api-go`.
 
 ## Decision
 Adoptamos la **Opción 3** conforme al modelo de amenazas definido en `seguridad-antifraude-iki.md`.

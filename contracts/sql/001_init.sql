@@ -1,6 +1,7 @@
 -- APP-Mecanografia — Migración Inicial PostgreSQL (Cloud SQL)
--- Versión de contrato: v1.0.0 (Contract-First — Fuente de verdad para ERD #9)
--- Nota: KEYSTROKE_EVENT_BQ vive en BigQuery vía Cloud Pub/Sub (ADR-0004).
+-- Versión de contrato: v1.0.1 (Contract-First — Fuente de verdad para ERD #9)
+-- Convención: Entidad de dominio = Singular (User) | Tabla SQL = Plural snake_case (users).
+-- Nota: KEYSTROKE_EVENT_BQ vive en BigQuery vía Cloud Pub/Sub en Fase 2 (ADR-0004).
 
 CREATE TABLE users (
     user_id UUID PRIMARY KEY,
@@ -54,6 +55,15 @@ CREATE TABLE ghost_tracks (
     session_id UUID NOT NULL REFERENCES typing_sessions(session_id) ON DELETE CASCADE,
     net_wpm REAL NOT NULL,
     timeline_blob_uri TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE certification_challenges (
+    challenge_id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    capsule_id UUID NOT NULL REFERENCES content_capsules(capsule_id),
+    expires_at TIMESTAMPTZ NOT NULL,
+    consumed_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

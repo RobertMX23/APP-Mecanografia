@@ -59,14 +59,21 @@ paths:
         "200":
           description: Metadatos y URI del timeline JSON del Ghost Caret
 
+  /v1/certifications/challenges:
+    post:
+      summary: Emite un challenge_id de un solo uso con TTL y asigna la cápsula de certificación (ADR-0005)
+      responses:
+        "201":
+          description: Challenge emitido (challenge_id, capsule_id, expires_at)
+
   /v1/certifications/verify:
     post:
-      summary: Recalcula WPM/IKI server-side y emite Open Badge 3.0 firmado con Ed25519
+      summary: Consume challenge_id, recalcula WPM/IKI síncronamente en api-go y emite Open Badge 3.0 (Ed25519)
       responses:
         "201":
           description: SkillBadge emitido y verificable públicamente
         "422":
-          description: Sesión rechazada por integrity_score < 0.85 o anomalía IKI
+          description: Sesión rechazada por integrity_score < 0.85, challenge inválido o anomalía IKI
 
   /v1/badges/{badgeId}/verify:
     get:

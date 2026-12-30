@@ -1,7 +1,7 @@
 # Entregable Técnico (#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.1`  
+**Versión:** `v1.0.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -24,6 +24,8 @@ erDiagram
     USERS ||--o{ GHOST_TRACKS : "user_id"
     CONTENT_CAPSULES ||--o{ GHOST_TRACKS : "capsule_id"
     TYPING_SESSIONS ||--o{ GHOST_TRACKS : "session_id"
+    USERS ||--o{ CERTIFICATION_CHALLENGES : "user_id"
+    CONTENT_CAPSULES ||--o{ CERTIFICATION_CHALLENGES : "capsule_id"
     USERS ||--o{ SKILL_BADGES : "user_id"
     TYPING_SESSIONS ||--o{ SKILL_BADGES : "session_id"
     USERS ||--o{ WEAK_KEY_PROFILES : "user_id"
@@ -81,6 +83,15 @@ erDiagram
         uuid session_id FK
         float net_wpm
         text timeline_blob_uri
+        timestamp created_at
+    }
+
+    CERTIFICATION_CHALLENGES {
+        uuid challenge_id PK
+        uuid user_id FK
+        uuid capsule_id FK
+        timestamp expires_at
+        timestamp consumed_at
         timestamp created_at
     }
 
@@ -156,3 +167,4 @@ erDiagram
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Modelo ERD polistack inicial (IndexedDB, Cloud SQL, Redis, BigQuery, CDN) y contratos REST v1 de `api-go`. |
 | `v1.0.1` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
+| `v1.0.2` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |

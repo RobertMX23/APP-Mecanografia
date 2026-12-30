@@ -1,7 +1,7 @@
 {
-  "fingerprint": "61e068442eab8265",
-  "generatedAt": "2026-12-30T22:37:17.031608+00:00",
-  "totalDocs": 22,
+  "fingerprint": "68b8df706553cd03",
+  "generatedAt": "2026-12-30T22:41:29.720657+00:00",
+  "totalDocs": 23,
   "totalDiagrams": 15,
   "docs": [
     {
@@ -145,6 +145,15 @@
       "label": "ADR-0006: Estructura de Monorepo Polistack y Gobernanza Contract-First (`contracts/`, `packages/`, `apps/`, `services/`)",
       "version": "v1.0.0",
       "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/auditoria-atam-stress-test.md",
+      "folder": "arquitectura",
+      "label": "Reporte de Auditoría (#3) — Stress Test ATAM, Trazabilidad Cruzada y Prueba de Reemplazo",
+      "version": "v1.0.0",
+      "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },

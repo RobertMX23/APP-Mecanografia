@@ -1,0 +1,103 @@
+# Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
+
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Última actualización:** `2026-12-30`  
+**Propósito:** Fuente única de verdad (*Single Source of Truth*) para todas las variables de dominio, enums, campos de entidades, DTOs, puertos hexagonales, endpoints REST y variables de entorno en GCP.
+
+---
+
+## 1. Tipos Enumerados de Dominio (Enums)
+
+| Variable / Tipo | Valores permitidos | Capa / Uso | Descripción |
+| :--- | :--- | :--- | :--- |
+| `PhysicalStandard` | `"ANSI" \| "ISO" \| "JIS"` | Core / Layouts / SQL | Estándar físico del teclado (geometría de `Enter`, `ShiftLeft`, `IntlBackslash`). |
+| `CharsetMode` | `"ascii" \| "unicode"` | Core / Cápsulas | `ascii` (imprimibles 32–126 para código/JSON) o `unicode` (UTF-8 NFC multiidioma). |
+| `ErrorPolicy` | `"flow" \| "strict" \| "diacritic-tolerant"` | `typing-engine` | Política de manejo de error y avance del `caretIndex`. |
+| `TrackType` | `"fundamentos" \| "positivo" \| "poesia" \| "narrativa" \| "correo" \| "noticias" \| "codigo" \| "ai_agents" \| "certificacion"` | Contenido / API | Track temático de aprendizaje y reglas de formato (`Enter`, sintaxis). |
+| `SessionStatus` | `"IDLE" \| "LOADING" \| "READY" \| "TYPING" \| "COMPOSING" \| "PAUSED" \| "COMPLETED" \| "SYNCING" \| "INVALIDATED"` | `SessionStateMachine` | Estado actual del ciclo de vida de una sesión en el cliente. |
+| `CharStateCode` | `0 (PENDIENTE) \| 1 (CORRECTO) \| 2 (ERROR) \| 3 (CORREGIDO)` | `Uint8Array` en Core | Estado compacto por grafema para renderizado granular `< 16 ms`. |
+
+---
+
+## 2. Variables de Estado de Sesión y DTOs del Núcleo (Hexagonal Core)
+
+| Nombre | Tipo | Contenedor / DTO | Propósito |
+| :--- | :--- | :--- | :--- |
+| `physicalCode` | `string` | `KeyInputDTO` / `KeystrokeEvent` | Código físico del teclado (`KeyboardEvent.code`, ej. `"KeyA"`, `"IntlBackslash"`). |
+| `key` | `string` | `KeyInputDTO` | Carácter lógico producido por el SO antes de normalización NFC. |
+| `isComposing` | `boolean` | `KeyInputDTO` | Indica si hay composición IME activa (evita falsos errores). |
+| `isDeadKey` | `boolean` | `KeyInputDTO` | Indica si `event.key === "Dead"` (acento o diacrítico pendiente). |
+| `isPaste` | `boolean` | `KeyInputDTO` | Señal antifraude; bloqueado en Modo Certificación. |
+| `timestampMs` | `number` | `KeyInputDTO` / `KeystrokeEvent` | Marca temporal de alta resolución (`performance.now()`). |
+| `ikiMs` | `number` | `KeystrokeEvent` | *Inter-Key Interval* (`t_now - t_prev`), base para bigramas lentos y antifraude. |
+| `caretIndex` | `number` | `TypingSessionState` | Posición actual del cursor en el arreglo `targetGraphemes`. |
+| `targetGraphemes` | `string[]` | `TypingSessionState` | Texto objetivo normalizado a Unicode NFC y segmentado por grafemas. |
+| `charStates` | `Uint8Array` | `TypingSessionState` | Arreglo tipado de estados (`0..3`) de cada carácter para mutación O(1). |
+| `prevCaretIndex` | `number` | `InputResultDTO` | Índice del caret antes de procesar la tecla (para diff visual). |
+| `nextCaretIndex` | `number` | `InputResultDTO` | Índice del caret después de procesar la tecla (`translate3d`). |
+| `triggerShake` | `boolean` | `InputResultDTO` | Indica al Board si debe disparar feedback visual de bloqueo (modo `strict`). |
+
+---
+
+## 3. Entidades y Campos Persistentes (Cloud SQL, BigQuery, IndexedDB)
+
+| Entidad | Campo | Tipo | Almacenamiento | Descripción |
+| :--- | :--- | :--- | :--- | :--- |
+| `USER` | `user_id` | `UUID (PK)` | Cloud SQL | Identificador único del usuario autenticado. |
+| `USER` | `auth_provider` | `string` | Cloud SQL | Proveedor OAuth (`google`, `github`, `email`). |
+| `KEYBOARD_PROFILE` | `profile_id` | `UUID (PK)` | Cloud SQL / IndexedDB | Perfil de teclado asociado al usuario o invitado. |
+| `KEYBOARD_PROFILE` | `layout_id` | `string` | Cloud SQL / IndexedDB | Distribución lógica (`es-LA-qwerty`, `es-ES-qwerty`, `en-US-qwerty`, `colemak`). |
+| `CONTENT_CAPSULE` | `capsule_id` | `UUID (PK)` | Cloud SQL / CDN / IDB | Identificador de la cápsula de texto. |
+| `CONTENT_CAPSULE` | `raw_text_nfc` | `text` | Cloud SQL / CDN / IDB | Texto normalizado a Unicode NFC listo para segmentar. |
+| `CONTENT_CAPSULE` | `validate_newlines` | `boolean` | Cloud SQL / CDN / IDB | Activa validación estricta de `Enter` (poesía, correos, código, JSON). |
+| `TYPING_SESSION` | `session_id` | `UUID (PK)` | Cloud SQL / IndexedDB | Identificador único de cada sesión completada. |
+| `TYPING_SESSION` | `guest_id` | `string` | IndexedDB / Cloud SQL | Identificador temporal de modo invitado para fusión tras login (`merge-guest`). |
+| `TYPING_SESSION` | `gross_wpm` | `float` | Cloud SQL | Velocidad bruta: `(caracteres / 5) / minutos`. |
+| `TYPING_SESSION` | `net_wpm` | `float` | Cloud SQL / Redis | Velocidad neta descontando errores no corregidos. |
+| `TYPING_SESSION` | `accuracy_pct` | `float` | Cloud SQL | Porcentaje de precisión (`0.0` a `100.0`). |
+| `TYPING_SESSION` | `integrity_score` | `float` | Cloud SQL / BigQuery | Puntaje antifraude IKI (`0.0` a `1.0`, umbral certificación `>= 0.85`). |
+| `GHOST_TRACK` | `timeline_blob_uri` | `string` | Cloud Storage / SQL | URI del JSON compacto con timestamps para reproducir el *Ghost Caret*. |
+| `SKILL_BADGE` | `open_badge_v3_payload` | `json` | Cloud SQL | Credencial estándar **Open Badges 3.0** para LinkedIn. |
+| `SKILL_BADGE` | `signature_hash` | `string` | Cloud SQL | Firma criptográfica **Ed25519** verificable públicamente. |
+| `WEAK_KEY_PROFILE` | `bigram_key` | `string` | BigQuery → Cloud SQL | Par de teclas/símbolos problemático (ej. `"qu"`, `"{}"`, `"ñ+a"`). |
+| `WEAK_KEY_PROFILE` | `avg_iki_ms` | `float` | BigQuery → Cloud SQL | Latencia promedio del usuario en ese bigrama. |
+
+---
+
+## 4. Contratos de Endpoints API (`services/api-go` — OpenAPI v1)
+
+| Método | Ruta | Auth | Request / Query clave | Response principal |
+| :---: | :--- | :---: | :--- | :--- |
+| `GET` | `/v1/capsules` | Pública (CDN) | `?track=&lang=&difficulty=` | Lista de `ContentCapsule[]` cacheadas |
+| `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `{ user_id, merged_count, profile }` |
+| `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` (persiste SQL + publica Pub/Sub) |
+| `GET` | `/v1/ghosts/{capsuleId}` | JWT / Pública | `capsuleId` | `GhostTrack` (`net_wpm`, `timeline_blob_uri`) |
+| `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`, LinkedIn URL) |
+| `GET` | `/v1/badges/{badgeId}/verify` | Pública | `badgeId` | Verificación Ed25519 + métricas públicas del `SkillBadge` |
+
+---
+
+## 5. Variables de Entorno y Secretos de Infraestructura (GCP Polistack)
+
+| Variable | Servicio | Origen en GCP | Descripción |
+| :--- | :--- | :--- | :--- |
+| `APP_ENV` | Todos | Cloud Run Env | Entorno activo (`dev`, `staging`, `prod`). |
+| `GCP_PROJECT_ID` | `api-go`, `analytics-py` | Cloud Run Env | ID del proyecto en Google Cloud Platform. |
+| `CLOUD_SQL_DSN` | `api-go`, `analytics-py` | **Secret Manager** | Cadena de conexión segura a Cloud SQL PostgreSQL. |
+| `REDIS_URL` | `api-go` | **Secret Manager** | Endpoint de Memorystore Redis (leaderboards y caché). |
+| `PUBSUB_TOPIC_KEYSTROKES` | `api-go` | Cloud Run Env | Nombre del tópico Pub/Sub para ingesta asíncrona de pulsaciones. |
+| `BQ_DATASET_TELEMETRY` | `analytics-py` | Cloud Run Env | Dataset de BigQuery donde viven `keystroke_events`. |
+| `IDENTITY_PLATFORM_AUDIENCE` | `api-go` | Cloud Run Env | Audiencia esperada para validar tokens JWT de OAuth. |
+| `BADGE_ED25519_PRIVATE_KEY` | `api-go` | **Secret Manager** | Llave privada Ed25519 para firmar credenciales **Open Badges 3.0**. |
+| `CDN_PUBLIC_BASE_URL` | `apps/web`, `analytics-py` | Cloud Run / Vite Env | URL base de Cloud CDN para cápsulas de texto y *ghosts*. |
+| `MIN_INTEGRITY_SCORE` | `api-go`, `analytics-py` | Cloud Run Env | Umbral mínimo antifraude IKI para emitir badge (default `0.85`). |
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Baseline | Inventario canónico Contract-First: Enums, DTOs del Core, Entidades SQL/BQ/IDB, Endpoints API v1 y Variables GCP. |

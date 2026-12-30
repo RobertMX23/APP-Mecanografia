@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APP-Mecanografia — Inventario de Variables y Contratos</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --code-bg: #21262d;
+      --row-hover: rgba(88, 166, 255, 0.06);
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.1);
+      --code-bg: #eff1f3;
+      --row-hover: rgba(9, 105, 218, 0.05);
+      --btn-bg: #f3f4f6;
+      --btn-hover: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .back-link:hover { background: var(--btn-hover); }
+
+    h1 { font-size: 16px; font-weight: 700; }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input.search {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 13px;
+      width: 260px;
+      outline: none;
+    }
+
+    input.search:focus { border-color: var(--accent); }
+
+    button.ctrl {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.ctrl:hover { background: var(--btn-hover); }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 24px 60px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: rgba(128, 128, 128, 0.05);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--row-hover); }
+
+    code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .empty {
+      padding: 40px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="back-link" href="../index.html">← Hub</a>
+      <h1>Inventario de Variables y Contratos (Contract-First)</h1>
+      <span id="versionPill" class="pill">v1.0.0</span>
+    </div>
+    <div class="header-right">
+      <input id="searchInput" class="search" type="search" placeholder="Filtrar variable, entidad, endpoint..." />
+      <a class="back-link" href="../viewer/index.html">Visor de Diagramas →</a>
+      <button id="btnTheme" class="ctrl">Tema</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="tabs" class="tabs"></div>
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const SOURCE_MD = "../arquitectura/inventario-variables-contratos.md";
+
+    const state = {
+      sections: [],
+      activeTab: "ALL",
+      query: "",
+      theme: "dark"
+    };
+
+    function formatCell(raw) {
+      let html = raw
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\\\|/g, "|");
+      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      html = html.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      return html;
+    }
+
+    function splitRow(line) {
+      // Split markdown table row while respecting escaped pipes \|
+      const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+      const cells = [];
+      let current = "";
+      for (let i = 0; i < trimmed.length; i++) {
+        if (trimmed[i] === "\\" && trimmed[i + 1] === "|") {
+          current += "\\|";
+          i++;
+        } else if (trimmed[i] === "|") {
+          cells.push(current.trim());
+          current = "";
+        } else {
+          current += trimmed[i];
+        }
+      }
+      cells.push(current.trim());
+      return cells;
+    }
+
+    function parseMarkdownTables(md) {
+      const versionMatch = md.match(/\*\*Versi[oó]n:\*\*\s*`?([^`\r\n]+)`?/i);
+      if (versionMatch) {
+        document.getElementById("versionPill").textContent = versionMatch[1].trim();
+      }
+
+      const lines = md.split(/\r?\n/);
+      const sections = [];
+      let currentTitle = "General";
+      let i = 0;
+
+      while (i < lines.length) {
+        const heading = lines[i].match(/^##\s+(.+)$/);
+        if (heading) {
+          currentTitle = heading[1].trim();
+          i++;
+          continue;
+        }
+
+        if (lines[i].trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+          const headers = splitRow(lines[i]);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            rows.push(splitRow(lines[i]));
+            i++;
+          }
+          if (!/historial de cambios/i.test(currentTitle)) {
+            sections.push({ title: currentTitle, headers, rows });
+          }
+          continue;
+        }
+        i++;
+      }
+      return sections;
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.className = `tab${state.activeTab === "ALL" ? " active" : ""}`;
+      allBtn.textContent = "Todas las categorías";
+      allBtn.addEventListener("click", () => {
+        state.activeTab = "ALL";
+        renderTabs();
+        renderSections();
+      });
+      tabsEl.appendChild(allBtn);
+
+      state.sections.forEach((sec, idx) => {
+        const btn = document.createElement("button");
+        const key = String(idx);
+        btn.className = `tab${state.activeTab === key ? " active" : ""}`;
+        btn.textContent = sec.title.replace(/^\d+\.\s*/, "");
+        btn.addEventListener("click", () => {
+          state.activeTab = key;
+          renderTabs();
+          renderSections();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderSections() {
+      const contentEl = document.getElementById("content");
+      contentEl.innerHTML = "";
+      const q = state.query.trim().toLowerCase();
+      let renderedCount = 0;
+
+      state.sections.forEach((sec, idx) => {
+        if (state.activeTab !== "ALL" && state.activeTab !== String(idx)) return;
+
+        const filteredRows = q
+          ? sec.rows.filter((r) => r.some((cell) => cell.toLowerCase().includes(q)))
+          : sec.rows;
+
+        if (filteredRows.length === 0) return;
+        renderedCount++;
+
+        const card = document.createElement("section");
+        card.className = "section-card";
+        card.innerHTML = `
+          <div class="section-header">
+            <h2>${formatCell(sec.title)}</h2>
+            <span class="count-badge">${filteredRows.length} registros</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>${sec.headers.map((h) => `<th>${formatCell(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${filteredRows.map((row) => `<tr>${row.map((c) => `<td>${formatCell(c)}</td>`).join("")}</tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        contentEl.appendChild(card);
+      });
+
+      if (renderedCount === 0) {
+        contentEl.innerHTML = `<div class="empty">No se encontraron variables o contratos que coincidan con "<strong>${formatCell(state.query)}</strong>".</div>`;
+      }
+    }
+
+    async function init() {
+      try {
+        const res = await fetch(`${SOURCE_MD}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        state.sections = parseMarkdownTables(md);
+        renderTabs();
+        renderSections();
+      } catch (err) {
+        document.getElementById("content").innerHTML = `<div class="empty">Error cargando inventario: ${err.message}</div>`;
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderSections();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+    });
+
+    init();
+  </script>
+</body>
+</html>

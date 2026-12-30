@@ -65,6 +65,25 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .brand-nav {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .nav-pill:hover { background: var(--btn-hover); }
+
     .brand h1 {
       font-size: 15px;
       font-weight: 700;
@@ -299,6 +318,10 @@
 <body>
   <aside>
     <div class="brand">
+      <div class="brand-nav">
+        <a class="nav-pill" href="../index.html">← Hub</a>
+        <a class="nav-pill" href="../inventario/index.html">Inventario →</a>
+      </div>
       <h1>APP-Mecanografia</h1>
       <p>Visor interactivo de arquitectura (Pan &amp; Zoom)</p>
     </div>
@@ -488,6 +511,10 @@
       }
 
       state.diagrams = all;
+      const urlParam = new URLSearchParams(window.location.search).get("diagram");
+      if (urlParam !== null && !Number.isNaN(Number(urlParam))) {
+        state.activeIndex = Math.max(0, Math.min(Number(urlParam), all.length - 1));
+      }
       renderSidebar();
       const targetIdx = Math.min(state.activeIndex, all.length - 1);
       await selectDiagram(targetIdx);

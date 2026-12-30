@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APP-Mecanografia — Hub de Arquitectura e Ingeniería</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-card: #161b22;
+      --bg-card-hover: #1c222b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --green: #3fb950;
+      --green-soft: rgba(63, 185, 80, 0.14);
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f3f4f6;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.1);
+      --green: #1a7f37;
+      --green-soft: rgba(26, 127, 55, 0.12);
+      --btn-bg: #f3f4f6;
+      --btn-hover: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 700; }
+    .brand p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+
+    button.ctrl {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.ctrl:hover { background: var(--btn-hover); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Main Portals */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .portal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .portal-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .portal-card h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .portal-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .portal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: opacity 0.15s ease;
+    }
+
+    .cta-btn:hover { opacity: 0.9; }
+
+    /* Section lists */
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .item-card {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .item-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .item-num {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .item-ver {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .item-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>APP-Mecanografia — Hub de Arquitectura e Ingeniería</h1>
+      <p>Portal interno Contract-First · Polistack GCP · C4 + 4+1 + SWEBOK</p>
+    </div>
+    <div class="header-actions">
+      <span class="pill">Baseline v1.0.0</span>
+      <button id="btnTheme" class="ctrl">Tema</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="portal-grid">
+      <article class="portal-card">
+        <div>
+          <h2>Visor de Diagramas (Pan &amp; Zoom)</h2>
+          <p>Explora los 13 diagramas de arquitectura en formato vectorial SVG con zoom por cursor, arrastre libre por subgrafos, badges de versión SemVer y exportación SVG.</p>
+          <div class="portal-meta">
+            <span class="tag">13 diagramas</span>
+            <span class="tag">C4 + 4+1 + STRIDE</span>
+            <span class="tag">Sincronizado con .md</span>
+          </div>
+        </div>
+        <a class="cta-btn" href="./viewer/index.html">Entrar al Visor de Diagramas →</a>
+      </article>
+
+      <article class="portal-card">
+        <div>
+          <h2>Inventario de Variables y Contratos</h2>
+          <p>Consulta y filtra en vivo todos los Enums de dominio, DTOs del núcleo hexagonal, entidades de Cloud SQL / BigQuery / IndexedDB, endpoints REST v1 y variables de entorno GCP.</p>
+          <div class="portal-meta">
+            <span class="tag">Contract-First</span>
+            <span class="tag">Búsqueda en vivo</span>
+            <span class="tag">5 categorías</span>
+          </div>
+        </div>
+        <a class="cta-btn" href="./inventario/index.html">Entrar al Inventario de Variables →</a>
+      </article>
+    </section>
+
+    <div class="section-title">
+      Acceso Directo a Diagramas
+      <span>Clic en cualquiera para abrirlo directamente en el visor Pan &amp; Zoom</span>
+    </div>
+    <section class="list-grid">
+      <a class="item-card" href="./viewer/index.html?diagram=0">
+        <div class="item-top"><span class="item-num">#1</span><span class="item-ver">v1.2.0 · flowchart</span></div>
+        <div class="item-name">Flujo en Tiempo Real (Resumen)</div>
+        <div class="item-desc">Vista ejecutiva del ciclo Input → Board → TypingEngine → GCP.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=1">
+        <div class="item-top"><span class="item-num">#2</span><span class="item-ver">v1.2.0 · flowchart</span></div>
+        <div class="item-name">Arquitectura Polistack en GCP</div>
+        <div class="item-desc">Separación cliente local-first y servicios cloud (Go, Python, BigQuery).</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=2">
+        <div class="item-top"><span class="item-num">#3</span><span class="item-ver">v1.0.0 · flowchart</span></div>
+        <div class="item-name">Flujo Técnico Extendido (5 Fases)</div>
+        <div class="item-desc">ANSI/ISO/JIS, NFC/ASCII, Dead Keys, Backspace, Caret y Telemetría IKI.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=3">
+        <div class="item-top"><span class="item-num">#4</span><span class="item-ver">v1.0.0 · sequence</span></div>
+        <div class="item-name">Secuencia del Ciclo Crítico (&lt; 16 ms)</div>
+        <div class="item-desc">Frontera de latencia síncrona en cliente vs. sync asíncrono a Cloud Run.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=4">
+        <div class="item-top"><span class="item-num">#5</span><span class="item-ver">v1.0.0 · state</span></div>
+        <div class="item-name">Máquina de Estados del TypingEngine</div>
+        <div class="item-desc">Estados IDLE, READY, TYPING, COMPOSING, COMPLETED e INVALIDATED.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=5">
+        <div class="item-top"><span class="item-num">#6</span><span class="item-ver">v1.0.0 · flowchart</span></div>
+        <div class="item-name">Foundations / Capstone (5 Capas GCP)</div>
+        <div class="item-desc">Plano maestro de capas: Cliente, Core Hexagonal, Edge, Servicios y Datos.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=6">
+        <div class="item-top"><span class="item-num">#7</span><span class="item-ver">v1.0.0 · flowchart</span></div>
+        <div class="item-name">User Happy Path (Landing → LinkedIn)</div>
+        <div class="item-desc">Try-before-Login, Guest Merge, Dashboard diario y Badge verificable.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=7">
+        <div class="item-top"><span class="item-num">#8</span><span class="item-ver">v1.0.0 · sequence</span></div>
+        <div class="item-name">Secuencia Guest Merge &amp; Badge</div>
+        <div class="item-desc">Migración IndexedDB → Cloud SQL y emisión de Open Badges 3.0.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=8">
+        <div class="item-top"><span class="item-num">#9</span><span class="item-ver">v1.0.0 · erDiagram</span></div>
+        <div class="item-name">Modelo de Datos (ERD Polistack)</div>
+        <div class="item-desc">8 entidades canónicas en Cloud SQL, BigQuery, Redis e IndexedDB.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=9">
+        <div class="item-top"><span class="item-num">#10a</span><span class="item-ver">v1.0.0 · C4 L3</span></div>
+        <div class="item-name">Arquitectura Hexagonal del Núcleo</div>
+        <div class="item-desc">Puertos y Adaptadores de typing-engine y keyboard-layouts (0 DOM).</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=10">
+        <div class="item-top"><span class="item-num">#10b</span><span class="item-ver">v1.0.0 · class</span></div>
+        <div class="item-name">Contratos de Puertos y DTOs</div>
+        <div class="item-desc">Interfaces exactas para TDD y portabilidad a Rust/WASM.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=11">
+        <div class="item-top"><span class="item-num">#11</span><span class="item-ver">v1.0.0 · flowchart</span></div>
+        <div class="item-name">Pipeline CI/CD y Despliegue GCP</div>
+        <div class="item-desc">GitHub → Quality Gates SWEBOK → Artifact Registry → Terraform → Canary.</div>
+      </a>
+      <a class="item-card" href="./viewer/index.html?diagram=12">
+        <div class="item-top"><span class="item-num">#12</span><span class="item-ver">v1.0.0 · STRIDE</span></div>
+        <div class="item-name">Seguridad y Antifraude IKI</div>
+        <div class="item-desc">Defensa contra paste/bots, varianza IKI y firma Ed25519 para Badges.</div>
+      </a>
+    </section>
+
+    <div class="section-title">
+      Acceso Directo al Inventario de Variables (Contract-First)
+      <span>Fuente única de verdad sincronizada con Markdown</span>
+    </div>
+    <section class="list-grid">
+      <a class="item-card" href="./inventario/index.html">
+        <div class="item-top"><span class="item-num">Enums</span><span class="item-ver">6 tipos</span></div>
+        <div class="item-name">Tipos Enumerados de Dominio</div>
+        <div class="item-desc">PhysicalStandard, CharsetMode, ErrorPolicy, TrackType, SessionStatus...</div>
+      </a>
+      <a class="item-card" href="./inventario/index.html">
+        <div class="item-top"><span class="item-num">Core DTOs</span><span class="item-ver">13 variables</span></div>
+        <div class="item-name">Variables de Sesión y Puertos</div>
+        <div class="item-desc">physicalCode, key, isDeadKey, ikiMs, caretIndex, charStates...</div>
+      </a>
+      <a class="item-card" href="./inventario/index.html">
+        <div class="item-top"><span class="item-num">Datos</span><span class="item-ver">8 entidades</span></div>
+        <div class="item-name">Campos Cloud SQL / BigQuery / IDB</div>
+        <div class="item-desc">Esquema de USER, CONTENT_CAPSULE, TYPING_SESSION, SKILL_BADGE...</div>
+      </a>
+      <a class="item-card" href="./inventario/index.html">
+        <div class="item-top"><span class="item-num">API + GCP</span><span class="item-ver">6 rutas · 10 envs</span></div>
+        <div class="item-name">Endpoints OpenAPI v1 y Secretos GCP</div>
+        <div class="item-desc">Rutas de api-go y variables de Cloud Run / Secret Manager.</div>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    let theme = "dark";
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      theme = theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+    });
+  </script>
+</body>
+</html>

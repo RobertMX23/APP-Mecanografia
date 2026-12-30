@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Architecture Design)  
 **Propósito:** Definir el plano maestro (*Foundations / Capstone Architecture*) que organiza el sistema en **5 capas desacopladas**, estableciendo qué corre en el cliente (*local-first*, `< 16 ms`) y cómo escala el stack polistack en **Google Cloud Platform (GCP)**.

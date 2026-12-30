@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Principio UX:** *Try-before-Login* (cero fricción). El usuario puede escribir su primera cápsula en menos de 5 segundos al entrar a la Landing Page en modo **Invitado (Guest)** y convertir su progreso a cuenta autenticada justo en el momento de mayor valor (*Aha! Moment*).
 

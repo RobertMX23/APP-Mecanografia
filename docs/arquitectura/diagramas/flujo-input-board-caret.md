@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Software Design)  
 **Presupuesto de latencia del ciclo crítico:** `< 16 ms` P99 (60–120 FPS, *local-first*, cero llamadas de red en el loop de tecla)  

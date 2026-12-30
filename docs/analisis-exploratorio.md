@@ -1,7 +1,9 @@
 # Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
+**Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.2.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`
 
 ## 1. Resumen Ejecutivo

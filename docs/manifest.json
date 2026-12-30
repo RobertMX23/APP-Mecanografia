@@ -1,9 +1,18 @@
 {
-  "fingerprint": "43804be37230fe4e",
-  "generatedAt": "2026-12-30T19:09:53.464918+00:00",
-  "totalDocs": 10,
-  "totalDiagrams": 13,
+  "fingerprint": "64ad698d96cb7da7",
+  "generatedAt": "2026-12-30T20:30:33.164086+00:00",
+  "totalDocs": 17,
+  "totalDiagrams": 14,
   "docs": [
+    {
+      "path": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
+      "folder": "arquitectura/diagramas",
+      "label": "(#0) — C4 Nivel 1: Contexto del Sistema (System Context)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 1
+    },
     {
       "path": "docs/analisis-exploratorio.md",
       "folder": ".",
@@ -77,6 +86,51 @@
       "diagramCount": 1
     },
     {
+      "path": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0001: Motor de Mecanografía Local-First con Arquitectura Hexagonal (TS FSM → Rust/WASM)",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0002: Frontend con Reactividad Granular (TypeScript + SolidJS) y Canvas 2D para Arcade",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/adr/ADR-0003-backend-polistack-go-python-gcp.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0003: Backend Polistack en GCP Cloud Run (Go para Core API + Python para Analítica e IA)",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0004: Estrategia de Persistencia Polistack en GCP (IndexedDB + Cloud SQL + Redis + Pub/Sub → BigQuery + CDN)",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0005: Certificación Verificable (Open Badges 3.0) y Antifraude por Telemetría IKI",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
@@ -86,18 +140,39 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/nfrs-slos.md",
+      "folder": "arquitectura",
+      "label": "Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
       "path": "docs/prompts/analisis-exploratorio.md",
       "folder": "prompts",
       "label": "Prompt — Análisis Exploratorio: APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
-      "version": "v0.0.0",
-      "status": "Draft",
-      "updatedAt": "",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-30",
       "diagramCount": 0
     }
   ],
   "diagrams": [
     {
       "index": 0,
+      "docLabel": "(#0) — C4 Nivel 1: Contexto del Sistema (System Context)",
+      "docPath": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
+      "folder": "arquitectura/diagramas",
+      "version": "v1.0.0",
+      "docStatus": "Baseline",
+      "updatedAt": "2026-12-30",
+      "title": "1. Diagrama C4 Nivel 1 — System Context (flowchart TB)",
+      "type": "flowchart",
+      "code": "flowchart TB\n    %% =========================================================\n    %% ACTORES HUMANOS\n    %% =========================================================\n    subgraph Actors[\"Actores\"]\n        Guest[\"Usuario Invitado / Estudiante\\nPractica sin registro (Try-before-Login)\\nen teclado ANSI / ISO / JIS\"]\n        DevUser[\"Usuario Registrado / Developer\\nTracks: Progresivo, Noticias, Correos,\\nC/C++/Lisp, JSON/AI Agents, Ghost y Arcade\"]\n        Recruiter[\"Reclutador / Público LinkedIn\\nVerifica autenticidad de constancias\\ny badges de velocidad/precisión\"]\n        B2BAdmin[\"Admin B2B / Bootcamp (Fase 4)\\nGestiona grupos y consulta métricas\"]\n    end\n\n    %% =========================================================\n    %% SISTEMA EN FOCO\n    %% =========================================================\n    System[\"APP-Mecanografia\\n[Sistema de Software — Polistack en GCP]\\nMotor de mecanografía local-first (< 16 ms),\\nprogresión adaptativa, modos código/IA/arcade\\ny certificación verificable Open Badges 3.0\"]\n\n    %% =========================================================\n    %% SISTEMAS EXTERNOS\n    %% =========================================================\n    subgraph External[\"Sistemas Externos\"]\n        OAuth[\"Google / GitHub OAuth\\n(vía GCP Identity Platform)\\nAutenticación federada\"]\n        NewsSrc[\"Fuentes de Noticias / Feeds RSS\\nInsumo diario para cápsulas\\npor tema de interés\"]\n        LinkedIn[\"LinkedIn / Open Badges 3.0\\nPublicación y visualización de\\ncredenciales verificables\"]\n    end\n\n    %% Relaciones\n    Guest -- \"Escribe en Landing y Board\\n(IndexedDB local)\" --> System\n    DevUser -- \"Practica, sincroniza progreso\\ny solicita certificación\" --> System\n    Recruiter -- \"Consulta URL pública\\nGET /v1/badges/{id}/verify\" --> System\n    B2BAdmin -- \"Administra equipos y reportes\" --> System\n\n    System -- \"Verifica identidad y emite JWT\" --> OAuth\n    System -- \"Ingesta y cura cápsulas diarias\\n(analytics-py)\" --> NewsSrc\n    System -- \"Genera enlace de publicación\\nOpen Badges 3.0 firmado (Ed25519)\" --> LinkedIn\n    LinkedIn -. \"Tráfico orgánico (Growth Loop)\" .-> Guest"
+    },
+    {
+      "index": 1,
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
@@ -109,7 +184,7 @@
       "code": "flowchart TD\n    A[\"Perfil ANSI/ISO/JIS + Track (Progresivo / Código / AI-Agents)\"] --> B[\"Content Loader (IndexedDB / Cloud CDN) → Normalización NFC/ASCII + Sintaxis\"]\n    C[\"Usuario pulsa tecla (keydown / composition / paste)\"] --> D{\"¿Paste, Dead Key o Backspace?\"}\n    D -- \"Paste (Certificación)\" --> E[\"Bloqueo + Flag antifraude\"]\n    D -- \"Dead Key / IME\" --> F[\"Estado: COMPOSING (sin marcar error)\"]\n    F -- \"compositionend\" --> G[\"Captura dual: code físico + key NFC + timestamp\"]\n    D -- \"Backspace\" --> H[\"handleBackspace (retrocede caretIndex y conserva traza)\"]\n    D -- \"Tecla normal / Enter\" --> G\n    B --> I[\"Typing Engine Core (0 DOM — TS FSM / Rust WASM)\"]\n    G --> I\n    H --> I\n    I --> J{\"¿Coincide con target[caretIndex]?\"}\n    J -- \"Sí\" --> K[\"CORRECTO + caretIndex++ + delimitadores\"]\n    J -- \"No\" --> L[\"Política Flow / Strict / Diacritic-Tolerant\"]\n    K --> M[\"Board UI (< 16 ms): mutación granular + translate3d(caret) + Ghost + Teclado físico\"]\n    L --> M\n    M --> N[\"Buffer IKI antifraude (memoria → IndexedDB)\"]\n    N --> O{\"¿Fin de sesión?\"}\n    O -- \"No\" --> C\n    O -- \"Sí\" --> P[\"Resumen local inmediato + Sync asíncrono a GCP (Cloud Run → Pub/Sub → BigQuery / Badges)\"]"
     },
     {
-      "index": 1,
+      "index": 2,
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
@@ -121,7 +196,7 @@
       "code": "flowchart LR\n    subgraph Client[\"Plano Cliente (Local-First | Latencia < 16 ms)\"]\n        UI[\"Board UI + Teclado Visual ANSI/ISO (TypeScript + SolidJS)\"]\n        Arcade[\"Modo Arcade / Tetris (Canvas 2D / WebGL)\"]\n        Engine[\"Typing Engine (Rust/WASM o TS FSM)\\nValidación, Caret, NFC/ASCII, WPM\"]\n        IDB[(\"IndexedDB\\nCache textos + Cola offline\")]\n        UI <--> Engine\n        Arcade <--> Engine\n        Engine <--> IDB\n    end\n\n    subgraph Edge[\"Borde y Seguridad (GCP)\"]\n        CDN[\"Cloud CDN + Cloud Storage\\n(SPA, WASM, Corpus de textos)\"]\n        Armor[\"Cloud Armor + Load Balancer\"]\n        Auth[\"Identity Platform\\n(Google / GitHub / Email)\"]\n    end\n\n    subgraph Services[\"Plano de Servicios Polistack (Cloud Run)\"]\n        GoAPI[\"Core API & Realtime Service\\n(Go — Sesiones, Rankings, Carreras WS)\"]\n        PyWorker[\"Adaptive & Analytics Worker\\n(Python — N-gramas, Teclas débiles, IA)\"]\n    end\n\n    subgraph Data[\"Plano de Datos y Analítica (GCP)\"]\n        SQL[(\"Cloud SQL PostgreSQL\\nUsuarios, Progreso, Lecciones\")]\n        Redis[(\"Memorystore Redis\\nLeaderboards & Salas en vivo\")]\n        PubSub[[\"Cloud Pub/Sub\\nIngesta asíncrona de keystrokes\"]]\n        BQ[(\"BigQuery\\nAnalítica masiva de pulsaciones y mapas de calor\")]\n    end\n\n    Client -- \"Assets y textos estáticos\" --> CDN\n    Client -- \"Auth JWT\" --> Auth\n    Client -- \"HTTPS / WebSocket\" --> Armor --> GoAPI\n    GoAPI --> SQL\n    GoAPI --> Redis\n    GoAPI -- \"Publica telemetría\" --> PubSub\n    PubSub --> BQ\n    PubSub --> PyWorker\n    PyWorker --> BQ\n    PyWorker -- \"Actualiza perfil adaptativo\" --> SQL"
     },
     {
-      "index": 2,
+      "index": 3,
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -133,7 +208,7 @@
       "code": "flowchart TD\n    %% =========================================================\n    %% FASE 0: INICIALIZACION Y CARGA DE CONTENIDO\n    %% =========================================================\n    subgraph F0[\"Fase 0: Inicialización de Sesión y Perfil\"]\n        P1[\"Perfil de Teclado\\nEstándar físico: ANSI / ISO / JIS\\nLayout lógico: ES-LA, ES-ES, EN-US, Colemak\"]\n        P2[\"Selección de Track y Modo\\nfundamentos | positivo | poesia | correo\\nnoticias | codigo (C/C++/Lisp) | ai_agents (JSON/CLI)\"]\n        P3[\"Content Loader\\nIndexedDB (cache local) / Cloud CDN\"]\n        P4[\"Preprocesador de Cápsula\\n1. Normalización Unicode NFC o filtro ASCII 32-126\\n2. Segmentación en Grapheme Clusters\\n3. Tokenizador de sintaxis y delimitadores\\n4. Reglas del track: validar Enter / Tab / Strict\"]\n        P5[\"Carga opcional de GhostTrack\\n(Timeline IKI de mejor intento previo)\"]\n        P1 --> P4\n        P2 --> P3 --> P4\n        P4 --> P5\n    end\n\n    %% =========================================================\n    %% FASE 1: CAPTURA DE ENTRADA (INPUT ADAPTER - DOM)\n    %% =========================================================\n    subgraph F1[\"Fase 1: Captura de Input (InputAdapter - DOM)\"]\n        I1[\"Evento de Entrada\\nkeydown / compositionstart / compositionupdate / compositionend / paste\"]\n        I2{\"¿Evento paste en modo Certificación?\"}\n        I3[\"Bloquear paste + Registrar flag antifraude\"]\n        I4{\"¿Tecla modificadora pura o atajo del SO?\"}\n        I5[\"Ignorar sin afectar estado ni IKI\"]\n        I6{\"¿Dead Key o IME activo?\\nevent.key == Dead o isComposing == true\"}\n        I7[\"Estado: COMPOSING\\nMuestra preview temporal de diacrítico\\nNo mueve caret ni marca error\"]\n        I8{\"¿Es Backspace?\"}\n        I9[\"Detectar deleteWord\\n(Ctrl+Backspace / Alt+Backspace)\"]\n        I10{\"¿Es Enter o Tab?\"}\n        I11[\"Mapear a salto de línea o indentación\\nsegún reglas del track activo\"]\n        I12[\"Extraer tupla normalizada\\ncode físico + key NFC + performance.now()\"]\n\n        I1 --> I2\n        I2 -- \"Sí\" --> I3\n        I2 -- \"No\" --> I4\n        I4 -- \"Sí\" --> I5\n        I4 -- \"No\" --> I6\n        I6 -- \"Sí\" --> I7\n        I7 -- \"compositionend\" --> I12\n        I6 -- \"No\" --> I8\n        I8 -- \"Sí\" --> I9\n        I8 -- \"No\" --> I10\n        I10 -- \"Sí\" --> I11 --> I12\n        I10 -- \"No\" --> I12\n    end\n\n    P5 --> I1\n\n    %% =========================================================\n    %% FASE 2: TYPING ENGINE CORE (0 DOM - TS FSM -> RUST/WASM)\n    %% =========================================================\n    subgraph F2[\"Fase 2: Typing Engine Core (Puro, 0 DOM — TS FSM / Rust WASM)\"]\n        E1[\"Calcular IKI = t_now - t_prev\\nIniciar cronómetro en primera tecla válida\"]\n        E2[\"handleBackspace(state, deleteWord)\\nRetrocede caretIndex y revierte charStates\\nMantiene trazabilidad de error corregido\"]\n        E3{\"Comparar keyNFC vs targetGraphemes[caretIndex]\"}\n        E4[\"charStates[i] = CORRECTO (1)\\ncaretIndex++\\nIncrementa racha y actualiza delimitadores\"]\n        E5{\"Política de error activa\"}\n        E6[\"Modo FLOW\\ncharStates[i] = ERROR (2)\\ncaretIndex++\"]\n        E7[\"Modo STRICT\\ncharStates[i] = ERROR (2)\\nMantiene caretIndex + emite señal shake\"]\n        E8[\"Modo DIACRITIC-TOLERANT (opcional)\\nValida letra base y marca advertencia de tilde\"]\n        E9[\"Actualizar Métricas en Vivo\\nWPM Bruto / WPM Neto / Precisión / Mapa IKI por tecla y bigrama\"]\n\n        I9 --> E2 --> E9\n        I12 --> E1 --> E3\n        E3 -- \"Coincide\" --> E4 --> E9\n        E3 -- \"No coincide\" --> E5\n        E5 -- \"Flow\" --> E6 --> E9\n        E5 -- \"Strict\" --> E7 --> E9\n        E5 -- \"Diacritic-Tolerant\" --> E8 --> E9\n    end\n\n    %% =========================================================\n    %% FASE 3: RENDERIZADO ULTRA-BAJA LATENCIA (< 16 ms)\n    %% =========================================================\n    subgraph F3[\"Fase 3: Board UI & Renderizado (< 16 ms / 60-120 FPS)\"]\n        R1[\"Actualización Granular del Carácter\\nSolo muta el nodo afectado (sin re-render global)\"]\n        R2[\"Movimiento Fluido del Caret\\nCSS transform: translate3d(x, y, 0)\"]\n        R3[\"Actualización de Ghost Caret\\n(Sincronizado por requestAnimationFrame)\"]\n        R4[\"Teclado Visual ANSI/ISO/JIS\\nIlumina tecla física vía KeyboardEvent.code\\ny dedo ergonómico correspondiente\"]\n        R5[\"HUD de Métricas y Sintaxis\\nWPM, Precisión, racha y balance de delimitadores\"]\n        E9 --> R1\n        E9 --> R2\n        E9 --> R3\n        E9 --> R4\n        E9 --> R5\n    end\n\n    %% =========================================================\n    %% FASE 4: TELEMETRIA, ANTIFRAUDE Y SINCRONIZACION GCP\n    %% =========================================================\n    subgraph F4[\"Fase 4: Telemetría, Antifraude y Sync Asíncrono (GCP)\"]\n        T1[\"Buffer Local en Memoria\\n(KeystrokeEvent: t, code, expected, actual, IKI)\"]\n        T2{\"¿caretIndex == targetGraphemes.length?\"}\n        T3[\"Estado: COMPLETED\\nCalcula resumen local inmediato + Firma de cadencia IKI\"]\n        T4[\"Persistencia Offline-First\\nGuardar sesión y cola de sync en IndexedDB\"]\n        T5[\"Sync Worker Asíncrono\\nPOST /v1/sessions -> API Go (Cloud Run)\"]\n        T6[\"Pipeline GCP\\nCloud SQL (progreso) + Pub/Sub -> BigQuery (bigramas)\\n+ Validación antifraude para Open Badges 3.0 (LinkedIn)\"]\n\n        E9 --> T1 --> T2\n        T2 -- \"No\" --> I1\n        T2 -- \"Sí\" --> T3 --> T4 --> T5 --> T6\n    end"
     },
     {
-      "index": 3,
+      "index": 4,
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -145,7 +220,7 @@
       "code": "sequenceDiagram\n    autonumber\n    participant User as Teclado / SO\n    participant Input as InputAdapter (DOM)\n    participant Engine as TypingEngine (TS/WASM)\n    participant Board as BoardRenderer (SolidJS)\n    participant Buffer as TelemetryBuffer / IDB\n    participant GCP as API Go (Cloud Run)\n\n    Note over User,Board: Presupuesto total del frame: < 16 ms (60-120 FPS)\n    User->>Input: keydown (code=\"KeyE\", key=\"é\", t=1204.2ms)\n    Input->>Input: Verifica !isComposing, !paste, normaliza NFC\n    Input->>Engine: processKeyInput(code, keyNFC, t)\n    Engine->>Engine: Valida target[caretIndex], calcula IKI, actualiza Uint8Array\n    Engine-->>Board: Diff mínimo (index, newState, nextCaretPos, code)\n    Engine-->>Buffer: push(KeystrokeEvent) [O(1) en memoria]\n    Board->>Board: Muta carácter + translate3d(caret) + resalta tecla física\n    Note over Board: Frame pintado en ~2-6 ms\n\n    opt Solo al finalizar la sesión (fuera del loop crítico)\n        Engine->>Buffer: finalizeSession() + resumen IKI antifraude\n        Buffer->>Buffer: Guarda en IndexedDB (offline-first)\n        Buffer->>GCP: POST /v1/sessions (asíncrono con retry)\n        GCP-->>Buffer: 202 Accepted (progreso guardado + estado de badge)\n    end"
     },
     {
-      "index": 4,
+      "index": 5,
       "docLabel": "Flujo Extendido: Input → Board → Validación, Caret y Telemetría",
       "docPath": "docs/arquitectura/diagramas/flujo-input-board-caret.md",
       "folder": "arquitectura/diagramas",
@@ -157,7 +232,7 @@
       "code": "stateDiagram-v2\n    [*] --> IDLE\n    IDLE --> LOADING: selectTrack(trackId, keyboardProfile)\n    LOADING --> READY: capsuleNormalized & segmented\n    READY --> TYPING: firstValidKeystroke (t0)\n\n    TYPING --> COMPOSING: Dead key / compositionstart\n    COMPOSING --> TYPING: compositionend (carácter NFC consolidado)\n\n    TYPING --> PAUSED: window blur / pause()\n    PAUSED --> TYPING: resume() / keydown\n\n    TYPING --> INVALIDATED: paste / anomalía crítica en modo Certificación\n    INVALIDATED --> READY: restartSession()\n\n    TYPING --> COMPLETED: caretIndex == length\n    COMPLETED --> SYNCING: enqueueSync(IndexedDB -> GCP)\n    SYNCING --> IDLE: reset / nextCapsule\n    COMPLETED --> READY: retrySameCapsule()"
     },
     {
-      "index": 5,
+      "index": 6,
       "docLabel": "Foundations & Capstone: Arquitectura por Capas y Stack Polistack en GCP",
       "docPath": "docs/arquitectura/diagramas/foundations-arquitectura-gcp.md",
       "folder": "arquitectura/diagramas",
@@ -169,7 +244,7 @@
       "code": "flowchart TB\n    %% =========================================================\n    %% CAPA 1: PRESENTACION & CLIENTE LOCAL-FIRST\n    %% =========================================================\n    subgraph L1[\"Capa 1: Cliente & Presentación (Local-First | < 16 ms)\"]\n        direction LR\n        Landing[\"Landing Page\\n(Try-before-Login / SEO)\"]\n        BoardUI[\"Board UI + Caret\\n(TypeScript + SolidJS)\"]\n        VKey[\"Teclado Visual\\n(ANSI / ISO / JIS)\"]\n        ArcadeUI[\"Modo Arcade\\n(Canvas 2D / WebGL)\"]\n        IDB[(\"IndexedDB\\nGuest + Offline Sync Queue\")]\n    end\n\n    %% =========================================================\n    %% CAPA 2: NUCLEO DE DOMINIO PORTABLE (HEXAGONAL CORE)\n    %% =========================================================\n    subgraph L2[\"Capa 2: Núcleo de Dominio Portable (0 DOM, 0 Red — TS FSM -> Rust/WASM)\"]\n        direction LR\n        KLayouts[\"packages/keyboard-layouts\\n(ANSI, ISO, JIS + Mapas ES/EN/Colemak)\"]\n        TEngine[\"packages/typing-engine\\n(NFC/ASCII, Dead Keys, Caret, WPM, IKI)\"]\n        Syntax[\"Tokenizador & Reglas de Track\\n(Poesía, Correos, C/C++/Lisp, JSON/AI)\"]\n        GhostCore[\"Ghost & Anti-Cheat Sampler\\n(Timeline IKI + Integridad)\"]\n    end\n\n    %% =========================================================\n    %% CAPA 3: BORDE, SEGURIDAD Y ENTREGA (GCP EDGE)\n    %% =========================================================\n    subgraph L3[\"Capa 3: Edge, Seguridad y Entrega (GCP)\"]\n        direction LR\n        DNS[\"Cloud DNS + HTTPS Load Balancer\"]\n        Armor[\"Cloud Armor\\n(WAF / Rate Limiting / Anti-Bot)\"]\n        CDN[\"Cloud CDN + Cloud Storage\\n(SPA, WASM, Cápsulas de texto cacheadas)\"]\n        Auth[\"Identity Platform\\n(Google / GitHub / Email + JWT)\"]\n    end\n\n    %% =========================================================\n    %% CAPA 4: SERVICIOS POLISTACK (GCP CLOUD RUN)\n    %% =========================================================\n    subgraph L4[\"Capa 4: Servicios Polistack (GCP Cloud Run — Escala a 0 en MVP)\"]\n        direction LR\n        GoAPI[\"services/api-go (Go)\\nSesiones, Usuarios, Tracks, Ghost,\\nEmisión Open Badges 3.0, WebSockets\"]\n        PyJobs[\"services/analytics-py (Python)\\nMotor Adaptativo (Bigramas/Teclas débiles),\\nCurador de Noticias, Validador Antifraude IKI\"]\n    end\n\n    %% =========================================================\n    %% CAPA 5: DATOS, MENSAJERIA Y OBSERVABILIDAD (GCP)\n    %% =========================================================\n    subgraph L5[\"Capa 5: Datos, Mensajería y Observabilidad (GCP)\"]\n        direction LR\n        SQL[(\"Cloud SQL (PostgreSQL)\\nUsuarios, Perfiles, Progreso, Badges\")]\n        Redis[(\"Memorystore (Redis)\\nLeaderboards, Caché caliente, Salas\")]\n        PubSub[[\"Cloud Pub/Sub\\nIngesta asíncrona de KeystrokeBatch\"]]\n        BQ[(\"BigQuery\\nAnalítica masiva, Mapas de calor, IKI\")]\n        Obs[\"Cloud Logging / Monitoring / Trace\\n(SLOs, Alertas, Costos)\"]\n    end\n\n    %% Conexiones entre capas\n    Landing --> CDN\n    BoardUI <--> TEngine\n    VKey <--> KLayouts\n    ArcadeUI <--> TEngine\n    BoardUI <--> Syntax\n    BoardUI <--> GhostCore\n    TEngine <--> IDB\n\n    L1 -- \"Assets y textos estáticos\" --> DNS --> CDN\n    L1 -- \"Autenticación OAuth / JWT\" --> Auth\n    L1 -- \"HTTPS / WS (Sync asíncrono)\" --> DNS --> Armor --> GoAPI\n\n    GoAPI --> SQL\n    GoAPI --> Redis\n    GoAPI -- \"Publica telemetría\" --> PubSub\n    PubSub --> BQ\n    PubSub --> PyJobs\n    PyJobs --> BQ\n    PyJobs -- \"Actualiza perfil adaptativo y cápsulas\" --> SQL\n    PyJobs -- \"Publica noticias cacheadas\" --> CDN\n\n    GoAPI -.-> Obs\n    PyJobs -.-> Obs"
     },
     {
-      "index": 6,
+      "index": 7,
       "docLabel": "User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)",
       "docPath": "docs/arquitectura/diagramas/user-happy-path.md",
       "folder": "arquitectura/diagramas",
@@ -181,7 +256,7 @@
       "code": "flowchart TD\n    %% =========================================================\n    %% 1. LANDING PAGE Y ENTRADA SIN FRICCION\n    %% =========================================================\n    subgraph S1[\"1. Descubrimiento — Landing Page (Cloud CDN)\"]\n        U1[\"Usuario entra a Landing Page\"]\n        U2[\"Propuesta clara + Mini-Board interactivo en vivo\\n(Empieza a escribir sin crear cuenta)\"]\n        U3{\"¿El usuario elige iniciar sesión ya o probar primero?\"}\n        U1 --> U2 --> U3\n    end\n\n    %% =========================================================\n    %% 2. CONFIGURACION RAPIDA EN MODO GUEST\n    %% =========================================================\n    subgraph S2[\"2. Onboarding Instantáneo (Guest Mode — Local-First)\"]\n        G1[\"Detección / confirmación en 1 clic:\\nTeclado físico (ANSI / ISO / JIS) + Idioma (ES / EN)\"]\n        G2[\"Selección de Track inicial:\\nProgresivo | Noticias/Correos | Código (C/C++/Lisp) | JSON/AI Agents\"]\n        G3[\"Carga de 1ra Cápsula desde CDN/IndexedDB\"]\n        G1 --> G2 --> G3\n    end\n\n    %% =========================================================\n    %% 3. EXPERIENCIA CORE EN EL BOARD (< 16 ms)\n    %% =========================================================\n    subgraph S3[\"3. Sesión de Práctica en el Board (< 16 ms)\"]\n        B1[\"Typing Engine (TS/WASM)\\nValidación en tiempo real + Caret fluido + Teclado visual\"]\n        B2[\"Completa la cápsula (30-60 seg)\"]\n        B3[\"Momento ¡Ajá! — Resumen Inmediato\\nWPM Neto, Precisión, Teclas lentas (IKI) y Mapa de calor\"]\n        B1 --> B2 --> B3\n    end\n\n    %% =========================================================\n    %% 4. CONVERSION SUAVE A LOGIN / CUENTA\n    %% =========================================================\n    subgraph S4[\"4. Login y Fusión de Progreso (Identity Platform + API Go)\"]\n        A1{\"¿Desea guardar progreso, activar Ghost o certificar?\"}\n        A2[\"Continúa practicando en Modo Guest\\n(Guardado local en IndexedDB)\"]\n        A3[\"Login en 1 clic\\n(Google / GitHub / Email — Identity Platform)\"]\n        A4[\"Fusión automática (Merge)\\nSesiones Guest de IndexedDB -> Cloud SQL (API Go)\"]\n        A1 -- \"Ahora no\" --> A2 --> G2\n        A1 -- \"Sí, guardar / continuar\" --> A3 --> A4\n    end\n\n    %% =========================================================\n    %% 5. RETENCION DIARIA Y CRECIMIENTO ORGANICO\n    %% =========================================================\n    subgraph S5[\"5. Dashboard, Hábito Diario y Certificación LinkedIn\"]\n        D1[\"Dashboard Personalizado\\nProgreso por Tracks + Playlist diaria (Noticias, Correos, Poesía, Código)\"]\n        D2[\"Práctica Adaptativa + Reto contra Ghost propio\\n(Bigramas débiles generados por analytics-py)\"]\n        D3{\"¿Alcanza hito de velocidad y precisión?\"}\n        D4[\"Sesión en Modo Certificación\\n(Paste bloqueado + Telemetría antifraude IKI)\"]\n        D5[\"Validación en GCP -> Emisión de Badge Open Badges 3.0\\n+ URL pública de verificación\"]\n        D6[\"Publicar en LinkedIn (1 clic)\\n-> Atrae nuevos usuarios orgánicos a la Landing\"]\n\n        D1 --> D2 --> D3\n        D3 -- \"Aún entrenando\" --> D1\n        D3 -- \"Sí, certificar habilidad\" --> D4 --> D5 --> D6\n        D6 -. \"Growth Loop orgánico\" .-> U1\n    end\n\n    U3 -- \"Probar ahora (Happy Path principal)\" --> G1\n    U3 -- \"Ya tengo cuenta (Login directo)\" --> A3\n    G3 --> B1\n    B3 --> A1\n    A4 --> D1"
     },
     {
-      "index": 7,
+      "index": 8,
       "docLabel": "User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)",
       "docPath": "docs/arquitectura/diagramas/user-happy-path.md",
       "folder": "arquitectura/diagramas",
@@ -193,7 +268,7 @@
       "code": "sequenceDiagram\n    autonumber\n    participant User as Usuario\n    participant Web as App Web (SolidJS + IDB)\n    participant Auth as GCP Identity Platform\n    participant API as API Go (Cloud Run)\n    participant DB as Cloud SQL / Pub/Sub\n    participant LI as LinkedIn / URL Pública\n\n    User->>Web: Entra a Landing y completa 1ra cápsula (Guest)\n    Web->>Web: Guarda sesión + keystrokes en IndexedDB (guestId)\n    Web-->>User: Muestra WPM Neto, Precisión y CTA \"Guardar progreso\"\n\n    User->>Auth: Clic en \"Continuar con Google / GitHub\"\n    Auth-->>Web: Devuelve JWT verificado\n    Web->>API: POST /v1/auth/merge-guest (JWT + sesiones de IndexedDB)\n    API->>DB: Crea/recupera perfil + migra historial Guest + publica Pub/Sub\n    API-->>Web: 200 OK (Perfil + Track recomendado + Ghost inicial)\n    Web-->>User: Abre Dashboard personalizado con su historial intacto\n\n    Note over User,LI: Fase 2 — Validación de Habilidad (LinkedIn Badge)\n    User->>Web: Completa sesión en Modo Certificación (sin paste)\n    Web->>API: POST /v1/certifications/verify (JWT + KeystrokeBatch IKI)\n    API->>DB: Valida cadencia antifraude + emite Open Badge 3.0 firmado\n    API-->>Web: 201 Created (badgeId + publicVerifyUrl + LinkedIn Share URL)\n    User->>LI: Publica Badge verificable en su perfil de LinkedIn"
     },
     {
-      "index": 8,
+      "index": 9,
       "docLabel": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
       "docPath": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
@@ -205,7 +280,7 @@
       "code": "erDiagram\n    USER ||--o{ KEYBOARD_PROFILE : \"configura\"\n    USER ||--o{ TYPING_SESSION : \"ejecuta\"\n    USER ||--o{ GHOST_TRACK : \"graba\"\n    USER ||--o{ SKILL_BADGE : \"obtiene\"\n    USER ||--o{ WEAK_KEY_PROFILE : \"tiene\"\n\n    KEYBOARD_PROFILE ||--o{ TYPING_SESSION : \"usado_en\"\n    CONTENT_CAPSULE ||--o{ TYPING_SESSION : \"practicada_en\"\n    CONTENT_CAPSULE ||--o{ GHOST_TRACK : \"pertenece_a\"\n\n    TYPING_SESSION ||--o{ KEYSTROKE_EVENT_BQ : \"genera_en_BigQuery\"\n    TYPING_SESSION ||--o| GHOST_TRACK : \"origina\"\n    TYPING_SESSION ||--o| SKILL_BADGE : \"certifica\"\n\n    USER {\n        uuid user_id PK\n        string auth_provider \"google | github | email\"\n        string email UK\n        string display_name\n        timestamp created_at\n    }\n\n    KEYBOARD_PROFILE {\n        uuid profile_id PK\n        uuid user_id FK\n        string physical_standard \"ANSI | ISO | JIS\"\n        string layout_id \"es-LA-qwerty | es-ES-qwerty | en-US-qwerty | colemak\"\n        string charset_mode \"ascii | unicode\"\n        boolean is_default\n    }\n\n    CONTENT_CAPSULE {\n        uuid capsule_id PK\n        string track_type \"fundamentos | positivo | poesia | correo | noticias | codigo | ai_agents\"\n        string language \"es | en | bilingual\"\n        string charset_mode \"ascii | unicode\"\n        int difficulty_level \"1..10\"\n        boolean validate_newlines\n        text raw_text_nfc\n        int grapheme_count\n        string source_type \"curated | news_pipeline | adaptive\"\n        timestamp published_at\n    }\n\n    TYPING_SESSION {\n        uuid session_id PK\n        uuid user_id FK \"nullable en Guest Mode\"\n        string guest_id \"IndexedDB local ID\"\n        uuid profile_id FK\n        uuid capsule_id FK\n        string error_policy \"flow | strict | diacritic-tolerant\"\n        float gross_wpm\n        float net_wpm\n        float accuracy_pct\n        float integrity_score \"0.0..1.0 antifraude IKI\"\n        boolean is_certifiable\n        timestamp completed_at\n    }\n\n    KEYSTROKE_EVENT_BQ {\n        uuid session_id FK \"Particionado por fecha en BigQuery\"\n        int seq_idx\n        float timestamp_ms\n        float iki_ms \"Inter-Key Interval\"\n        string physical_code \"KeyboardEvent.code\"\n        string expected_char \"NFC\"\n        string actual_char \"NFC\"\n        boolean is_correct\n        boolean is_dead_key_composed\n        int caret_index\n    }\n\n    GHOST_TRACK {\n        uuid ghost_id PK\n        uuid user_id FK\n        uuid capsule_id FK\n        uuid session_id FK\n        float net_wpm\n        string timeline_blob_uri \"Cloud Storage / JSON compacto\"\n        timestamp created_at\n    }\n\n    SKILL_BADGE {\n        uuid badge_id PK\n        uuid user_id FK\n        uuid session_id FK\n        string track_type\n        string physical_standard \"ANSI | ISO | JIS\"\n        float net_wpm\n        float accuracy_pct\n        json open_badge_v3_payload \"Open Badges 3.0\"\n        string signature_hash \"Ed25519 / HMAC\"\n        string public_verify_url\n        timestamp issued_at\n    }\n\n    WEAK_KEY_PROFILE {\n        uuid user_id FK\n        string bigram_key \"ej. 'qu', '{}', 'ñ+a'\"\n        float avg_iki_ms\n        float error_rate\n        timestamp updated_at\n    }"
     },
     {
-      "index": 9,
+      "index": 10,
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
@@ -217,7 +292,7 @@
       "code": "flowchart TB\n    %% =========================================================\n    %% ADAPTADORES DE ENTRADA (DRIVING ADAPTERS)\n    %% =========================================================\n    subgraph Driving[\"Adaptadores de Entrada (Driving Adapters — apps/web)\"]\n        DOMInput[\"DomInputAdapter\\nEscucha keydown, composition, paste\\nNormaliza eventos DOM -> KeyInputDTO\"]\n        UIController[\"BoardUIController (SolidJS)\\nSelecciona track, perfil ANSI/ISO\\ny dispara comandos de sesión\"]\n        TestHarness[\"Unit / TDD Test Runner (Vitest)\\nPruebas puras sin navegador\"]\n    end\n\n    %% =========================================================\n    %% NUCLEO HEXAGONAL (DOMINIO PURO - 0 DOM / 0 RED)\n    %% =========================================================\n    subgraph Core[\"Núcleo Hexagonal Puro (TS FSM en Fase 1 -> Rust/WASM en Fase 3)\"]\n        subgraph InPorts[\"Puertos de Entrada (Inbound Ports)\"]\n            SessionPort[\"SessionControllerPort\\nloadSession() | processKeyInput()\\nhandleBackspace() | pause() | finalizeSession()\"]\n        end\n\n        subgraph Domain[\"Dominio & Casos de Uso (packages/typing-engine)\"]\n            FSM[\"SessionStateMachine\\nIDLE -> READY -> TYPING <-> COMPOSING -> COMPLETED\"]\n            Validator[\"GraphemeValidator\\nNFC / ASCII 32-126 / Dead Keys\\nPolíticas: flow | strict | diacritic-tolerant\"]\n            Metrics[\"MetricsCalculator\\nWPM Bruto/Neto, Precisión, IKI, Bigramas\"]\n            Integrity[\"IntegrityEvaluator\\nDetección local de paste y anomalías IKI\"]\n        end\n\n        subgraph Layouts[\"Dominio de Teclados (packages/keyboard-layouts)\"]\n            PhysMap[\"PhysicalLayoutRegistry\\nGeometrías ANSI | ISO (IntlBackslash) | JIS\"]\n            LogicMap[\"LogicalLayoutMapper\\nES-LA, ES-ES, EN-US, Colemak + Mapa de dedos\"]\n        end\n\n        subgraph OutPorts[\"Puertos de Salida (Outbound Ports)\"]\n            ClockPort[\"ClockPort\\nnowMs(): number\"]\n            ContentPort[\"ContentRepositoryPort\\ngetCapsule(id): ContentCapsule\"]\n            TelemetryPort[\"TelemetrySinkPort\\nemitKeystroke(evt) | flushSession(summary)\"]\n            RenderPort[\"BoardPresenterPort\\napplyDiff(CaretDiffDTO)\"]\n        end\n\n        SessionPort --> FSM\n        FSM --> Validator\n        FSM --> Metrics\n        FSM --> Integrity\n        Validator --> Layouts\n        FSM --> ClockPort\n        FSM --> ContentPort\n        FSM --> TelemetryPort\n        FSM --> RenderPort\n    end\n\n    %% =========================================================\n    %% ADAPTADORES DE SALIDA (DRIVEN ADAPTERS)\n    %% =========================================================\n    subgraph Driven[\"Adaptadores de Salida (Driven Adapters — apps/web)\"]\n        BrowserClock[\"BrowserClockAdapter\\nperformance.now()\"]\n        SolidPresenter[\"SolidBoardPresenter\\nMutación granular DOM + translate3d(caret)\"]\n        IDBAdapter[\"IndexedDbStorageAdapter\\nCache cápsulas + Guest + Cola offline\"]\n        HttpAdapter[\"HttpSyncAdapter\\nPOST /v1/sessions -> api-go (Cloud Run)\"]\n    end\n\n    DOMInput --> SessionPort\n    UIController --> SessionPort\n    TestHarness --> SessionPort\n\n    ClockPort -. \"implementado por\" .- BrowserClock\n    RenderPort -. \"implementado por\" .- SolidPresenter\n    ContentPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"implementado por\" .- IDBAdapter\n    TelemetryPort -. \"sync asíncrono\" .- HttpAdapter"
     },
     {
-      "index": 10,
+      "index": 11,
       "docLabel": "(#10) — C4 Nivel 3: Arquitectura Hexagonal del Núcleo (`typing-engine` + `keyboard-layouts`)",
       "docPath": "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "folder": "arquitectura/diagramas",
@@ -229,7 +304,7 @@
       "code": "classDiagram\n    class SessionControllerPort {\n        <<interface>>\n        +loadSession(capsule: ContentCapsule, profile: KeyboardProfile, policy: ErrorPolicy) TypingSessionState\n        +processKeyInput(input: KeyInputDTO) InputResultDTO\n        +handleBackspace(deleteWord: boolean) InputResultDTO\n        +pause() void\n        +resume() void\n        +finalizeSession() SessionSummaryDTO\n    }\n\n    class KeyInputDTO {\n        +string physicalCode\n        +string key\n        +boolean isComposing\n        +boolean isDeadKey\n        +boolean isPaste\n        +number timestampMs\n    }\n\n    class InputResultDTO {\n        +number prevCaretIndex\n        +number nextCaretIndex\n        +number mutatedIndex\n        +uint8 newCharState\n        +boolean triggerShake\n        +SessionMetricsDTO liveMetrics\n        +KeystrokeEvent event\n    }\n\n    class KeyboardLayoutPort {\n        <<interface>>\n        +getPhysicalGeometry(standard: PhysicalStandard) KeyGeometry[]\n        +resolveFingerForCode(code: string, standard: PhysicalStandard) FingerId\n        +getLayoutLabels(layoutId: string) Map~string, KeyLabel~\n    }\n\n    class TelemetrySinkPort {\n        <<interface>>\n        +recordKeystroke(event: KeystrokeEvent) void\n        +enqueueSessionSync(summary: SessionSummaryDTO, batch: KeystrokeEvent[]) Promise~void~\n    }\n\n    SessionControllerPort ..> KeyInputDTO : recibe\n    SessionControllerPort ..> InputResultDTO : retorna\n    SessionControllerPort --> KeyboardLayoutPort : consulta\n    SessionControllerPort --> TelemetrySinkPort : emite"
     },
     {
-      "index": 11,
+      "index": 12,
       "docLabel": "(#11) — Pipeline CI/CD, IaC y Despliegue Multi-Entorno en GCP",
       "docPath": "docs/arquitectura/diagramas/cicd-despliegue-gcp.md",
       "folder": "arquitectura/diagramas",
@@ -241,7 +316,7 @@
       "code": "flowchart LR\n    %% =========================================================\n    %% 1. CONTROL DE VERSIONES (GITHUB)\n    %% =========================================================\n    subgraph Repo[\"1. Control de Versiones (GitHub)\"]\n        PR[\"Pull Request\\n(feature/* -> main)\"]\n        Main[\"Rama main\\n(Protected + SemVer Tags)\"]\n    end\n\n    %% =========================================================\n    %% 2. INTEGRACION CONTINUA (CI — GITHUB ACTIONS / CLOUD BUILD)\n    %% =========================================================\n    subgraph CI[\"2. Integración Continua (Quality Gates SWEBOK)\"]\n        Lint[\"Lint & Typecheck\\nTS / Go vet / Ruff (Py)\"]\n        Unit[\"Tests Unitarios & TDD\\ntyping-engine (100% casos borde)\\nkeyboard-layouts | api-go | analytics-py\"]\n        Contract[\"Pruebas de Contrato\\nOpenAPI v1 + JSON Schema\"]\n        SecScan[\"Escaneo de Seguridad\\nSAST + Dependencias + Secret Scan\"]\n        Build[\"Build de Artefactos\\nWeb SPA/WASM + Docker (api-go, analytics-py)\"]\n\n        Lint --> Unit --> Contract --> SecScan --> Build\n    end\n\n    %% =========================================================\n    %% 3. REGISTRO E INFRAESTRUCTURA COMO CODIGO (IaC)\n    %% =========================================================\n    subgraph Reg[\"3. Artefactos e IaC (GCP)\"]\n        AR[(\"Artifact Registry\\nImágenes Docker inmutables por SHA\")]\n        TF[\"Terraform (infra/gcp)\\nCloud Run, Cloud SQL, Pub/Sub,\\nBigQuery, CDN, IAM, Secret Manager\"]\n        SM[\"Secret Manager\\nJWT keys, DB creds, Badge Ed25519\"]\n    end\n\n    %% =========================================================\n    %% 4. ENTORNOS EN GCP (DEV -> STAGING -> PROD)\n    %% =========================================================\n    subgraph Envs[\"4. Despliegue Progresivo en GCP\"]\n        Dev[\"Entorno DEV\\nAuto-deploy en merge a main\\nCloud Run min-instances=0\"]\n        Stg[\"Entorno STAGING\\nPruebas E2E (Playwright < 16 ms)\\n+ Migraciones Cloud SQL\"]\n        Prod[\"Entorno PROD\\nAprobación manual / Tag vX.Y.Z\\nCanary 10% -> 100% en Cloud Run\\nCloud CDN invalidation\"]\n        Obs[\"Observabilidad & Rollback\\nCloud Monitoring SLOs\\nRollback automático si error > 1%\"]\n\n        Dev --> Stg --> Prod --> Obs\n    end\n\n    PR --> Lint\n    Main --> Lint\n    Build --> AR\n    TF --> Envs\n    SM -. \"inyecta secretos en runtime\" .-> Envs\n    AR --> Dev"
     },
     {
-      "index": 12,
+      "index": 13,
       "docLabel": "(#12) — Modelo de Seguridad y Antifraude IKI (Threat Model STRIDE para Open Badges 3.0)",
       "docPath": "docs/arquitectura/diagramas/seguridad-antifraude-iki.md",
       "folder": "arquitectura/diagramas",

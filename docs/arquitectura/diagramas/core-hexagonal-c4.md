@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Component & Clean Architecture Design)  
 **Regla de oro:** El núcleo de dominio (`packages/typing-engine` y `packages/keyboard-layouts`) tiene **cero dependencias de navegador (`window`, `document`, `fetch`)**. Todos los adaptadores dependen hacia adentro mediante contratos de puertos (*Dependency Inversion Principle*).

@@ -1,5 +1,11 @@
 # Prompt — Análisis Exploratorio: APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
+**Última actualización:** `2026-12-30`
+
 ```markdown
 # ROLE
 Actúa como un **Principal Software Architect & Product Engineer** especializado en aplicaciones web/desktop de ultra baja latencia (input-critical apps), sistemas distribuidos en **Google Cloud Platform (GCP)**, arquitecturas **polistack (políglotas)** y experiencia de usuario (UX) para plataformas de aprendizaje y mecanografía moderna.

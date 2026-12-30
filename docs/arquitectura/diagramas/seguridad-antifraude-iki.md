@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Software Security & Quality)  
 **Propósito:** Blindar la credibilidad de los **Badges verificables para LinkedIn** (`SkillBadge`) y de los rankings, mitigando fraude de entrada (*copy-paste*, bots, macros de hardware/software y manipulación de API) sin introducir latencia en el loop `< 16 ms`.

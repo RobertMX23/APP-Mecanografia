@@ -23,9 +23,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
 MANIFEST_OUTPUT = DOCS_DIR / "manifest.json"
 
-VERSION_RE = re.compile(r"\*\*Versi[oó]n:\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
-STATUS_RE = re.compile(r"\*\*Estado:\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
-UPDATED_RE = re.compile(r"\*\*[UÚ]ltima actualizaci[oó]n:\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
+VERSION_RE = re.compile(r"\*\*(?:Versi[oó]n|Version):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
+STATUS_RE = re.compile(r"\*\*(?:Estado|Status):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
+UPDATED_RE = re.compile(r"\*\*(?:[UÚ]ltima actualizaci[oó]n|Date):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
+AUTHORS_RE = re.compile(r"\*\*(?:Autores|Authors):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 HEADING_RE = re.compile(r"^#{1,4}\s+(.+)$")
 H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 
@@ -101,6 +102,7 @@ def extract_mermaid_blocks(markdown: str, default_title: str) -> list[dict[str, 
 def sort_key_for_doc(rel_path: str) -> tuple[int, str]:
     """Ordena los documentos de arquitectura en una secuencia lógica."""
     priority = {
+        "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md": 0,
         "docs/analisis-exploratorio.md": 1,
         "docs/arquitectura/diagramas/flujo-input-board-caret.md": 2,
         "docs/arquitectura/diagramas/foundations-arquitectura-gcp.md": 3,

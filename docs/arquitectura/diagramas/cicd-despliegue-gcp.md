@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Configuration Management & Deployment View)  
 **Objetivo:** Definir el flujo automatizado, reproducible y seguro desde un commit en GitHub hasta producción en **Google Cloud Platform (GCP)** para el monorepo polistack (`TypeScript`, `Go`, `Python`, futuro `Rust/WASM`).

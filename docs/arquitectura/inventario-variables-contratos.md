@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Propósito:** Fuente única de verdad (*Single Source of Truth*) para todas las variables de dominio, enums, campos de entidades, DTOs, puertos hexagonales, endpoints REST y variables de entorno en GCP.
 

@@ -3,6 +3,7 @@
 **Proyecto:** `APP-Mecanografia`  
 **Versión:** `v1.0.0`  
 **Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Data & Interface Design)  
 **Consistencia Contract-First:** Todas las entidades, tipos enumerados y endpoints aquí definidos coinciden 1:1 con `flujo-input-board-caret.md`, `foundations-arquitectura-gcp.md`, `user-happy-path.md` y `core-hexagonal-c4.md`.

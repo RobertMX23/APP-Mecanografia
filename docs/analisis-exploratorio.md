@@ -1,5 +1,9 @@
 # Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
+**Versión:** `v1.2.0`  
+**Estado:** `Baseline`  
+**Última actualización:** `2026-12-30`
+
 ## 1. Resumen Ejecutivo
 
 El mercado actual de mecanografía está fragmentado en dos extremos que rara vez se unen bien:
@@ -296,3 +300,13 @@ app-MECANOGRAFIA/
 2. **Sprint 2 — Board & Caret (< 16 ms):** Construir la interfaz del tablero, carga de textos locales (español + fragmentos de C/C++/Lisp), cursor fluido y teclado visual sincronizado por `KeyboardEvent.code`.
 3. **Sprint 3 — Persistencia & GCP Base:** Conectar la API en Go (Cloud Run) para guardar resultados de sesión, historial de WPM/precisión y mapa de teclas débiles.
 4. **Sprint 4 — Innovación:** Incorporar el generador adaptativo de bigramas y el primer prototipo del modo arcade (*WordTris*).
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Draft | Análisis exploratorio inicial, benchmark Steam/Microsoft/Google/Indie y arquitectura GCP base. |
+| `v1.1.0` | 2026-12-30 | En revisión | Tabla final de 11 Océanos Azules + Océano Rojo con semáforo, tiempos SWEBOK/GCP y progresión de contenidos. |
+| `v1.2.0` | 2026-12-30 | Baseline | Actualización del diagrama de flujo en tiempo real y enlace al entregable técnico extendido. |

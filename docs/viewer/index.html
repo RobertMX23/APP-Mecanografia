@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APP-Mecanografia — Visor Interactivo de Diagramas</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-sidebar: #161b22;
+      --bg-toolbar: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --grid-dot: rgba(255, 255, 255, 0.08);
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+      --error-bg: rgba(248, 81, 73, 0.15);
+      --error-text: #ff7b72;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-sidebar: #ffffff;
+      --bg-toolbar: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.1);
+      --grid-dot: rgba(0, 0, 0, 0.09);
+      --btn-bg: #f3f4f6;
+      --btn-hover: #e5e7eb;
+      --error-bg: rgba(207, 34, 46, 0.1);
+      --error-text: #cf222e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 320px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .diagram-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .doc-group {
+      margin-bottom: 14px;
+    }
+
+    .doc-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+
+    .diagram-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .diagram-item:hover {
+      background: var(--btn-bg);
+    }
+
+    .diagram-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .diagram-item .item-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .diagram-item .item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Main area */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+    }
+
+    header.toolbar {
+      height: 54px;
+      background: var(--bg-toolbar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .current-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .current-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .current-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .version-pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .current-source {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    button.ctrl {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    button.ctrl:hover {
+      background: var(--btn-hover);
+    }
+
+    .zoom-badge {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      min-width: 52px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Canvas */
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+    }
+
+    .viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      padding: 40px;
+    }
+
+    .stage svg {
+      display: block;
+      max-width: none !important;
+      height: auto;
+    }
+
+    .status-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 16px 22px;
+      border-radius: 10px;
+      background: var(--bg-sidebar);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 480px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .status-banner.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-text);
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <h1>APP-Mecanografia</h1>
+      <p>Visor interactivo de arquitectura (Pan &amp; Zoom)</p>
+    </div>
+    <div id="diagramList" class="diagram-list"></div>
+    <div class="sidebar-footer">
+      <strong>Controles:</strong> Arrastra para moverte · Rueda para zoom · <code>+</code>/<code>-</code> · <code>0</code> ajustar · Flechas para desplazar
+    </div>
+  </aside>
+
+  <main>
+    <header class="toolbar">
+      <div class="current-info">
+        <div class="current-title-row">
+          <span id="currentTitle" class="current-title">Cargando diagramas...</span>
+          <span id="currentVersion" class="version-pill" style="display:none"></span>
+          <span id="currentStatus" class="status-pill" style="display:none"></span>
+        </div>
+        <span id="currentSource" class="current-source"></span>
+      </div>
+      <div class="controls">
+        <button class="ctrl" id="btnZoomOut" title="Alejar (-)">−</button>
+        <span id="zoomBadge" class="zoom-badge">100%</span>
+        <button class="ctrl" id="btnZoomIn" title="Acercar (+)">+</button>
+        <button class="ctrl" id="btnFit" title="Ajustar a pantalla (0)">Ajustar</button>
+        <button class="ctrl" id="btnReset" title="Tamaño real 100%">100%</button>
+        <button class="ctrl" id="btnTheme" title="Cambiar tema">Tema</button>
+        <button class="ctrl" id="btnReload" title="Recargar archivos .md">Recargar</button>
+        <button class="ctrl" id="btnExport" title="Descargar SVG">SVG</button>
+      </div>
+    </header>
+
+    <div id="viewport" class="viewport">
+      <div id="stage" class="stage"></div>
+      <div id="statusBanner" class="status-banner">Cargando documentos Markdown desde <code>/docs/</code>...</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+    // Documentos fuente del repositorio (se leen en vivo para estar siempre sincronizados)
+    const DOC_SOURCES = [
+      {
+        label: "Análisis Exploratorio",
+        path: "../../docs/analisis-exploratorio.md"
+      },
+      {
+        label: "Flujo Input → Board → Caret",
+        path: "../../docs/arquitectura/diagramas/flujo-input-board-caret.md"
+      },
+      {
+        label: "Foundations & Stack GCP",
+        path: "../../docs/arquitectura/diagramas/foundations-arquitectura-gcp.md"
+      },
+      {
+        label: "User Happy Path",
+        path: "../../docs/arquitectura/diagramas/user-happy-path.md"
+      }
+    ];
+
+    const state = {
+      diagrams: [],
+      activeIndex: 0,
+      theme: "dark",
+      scale: 1,
+      tx: 0,
+      ty: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      renderCounter: 0
+    };
+
+    const els = {
+      list: document.getElementById("diagramList"),
+      viewport: document.getElementById("viewport"),
+      stage: document.getElementById("stage"),
+      status: document.getElementById("statusBanner"),
+      title: document.getElementById("currentTitle"),
+      version: document.getElementById("currentVersion"),
+      statusPill: document.getElementById("currentStatus"),
+      source: document.getElementById("currentSource"),
+      zoomBadge: document.getElementById("zoomBadge")
+    };
+
+    function initMermaid() {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: state.theme === "dark" ? "dark" : "default",
+        securityLevel: "loose",
+        flowchart: { htmlLabels: true, curve: "basis" },
+        sequence: { useMaxWidth: false },
+        state: { useMaxWidth: false }
+      });
+    }
+
+    function extractDocMeta(markdown) {
+      const versionMatch = markdown.match(/\*\*Versi[oó]n:\*\*\s*`?([^`\r\n]+)`?/i);
+      const statusMatch = markdown.match(/\*\*Estado:\*\*\s*`?([^`\r\n]+)`?/i);
+      const updatedMatch = markdown.match(/\*\*[UÚ]ltima actualizaci[oó]n:\*\*\s*`?([^`\r\n]+)`?/i);
+      return {
+        version: versionMatch ? versionMatch[1].trim() : "v0.0.0",
+        status: statusMatch ? statusMatch[1].trim() : "Draft",
+        updatedAt: updatedMatch ? updatedMatch[1].trim() : ""
+      };
+    }
+
+    function extractMermaidBlocks(markdown, source) {
+      const meta = extractDocMeta(markdown);
+      const lines = markdown.split(/\r?\n/);
+      const blocks = [];
+      let lastHeading = source.label;
+      let inBlock = false;
+      let buffer = [];
+
+      for (const line of lines) {
+        if (!inBlock) {
+          const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+          if (headingMatch) {
+            lastHeading = headingMatch[1].replace(/[*`]/g, "").trim();
+          }
+          if (/^```mermaid\s*$/i.test(line.trim())) {
+            inBlock = true;
+            buffer = [];
+          }
+        } else {
+          if (/^```\s*$/.test(line.trim())) {
+            const code = buffer.join("\n").trim();
+            const firstLine = (code.split("\n")[0] || "").trim();
+            blocks.push({
+              docLabel: source.label,
+              docPath: source.path.replace("../../", ""),
+              version: meta.version,
+              docStatus: meta.status,
+              updatedAt: meta.updatedAt,
+              title: lastHeading,
+              type: firstLine.split(/\s+/)[0] || "mermaid",
+              code
+            });
+            inBlock = false;
+            buffer = [];
+          } else {
+            buffer.push(line);
+          }
+        }
+      }
+      return blocks;
+    }
+
+    async function loadAllDiagrams() {
+      showStatus("Leyendo archivos Markdown en vivo...");
+      const all = [];
+
+      for (const src of DOC_SOURCES) {
+        try {
+          const res = await fetch(`${src.path}?t=${Date.now()}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const md = await res.text();
+          all.push(...extractMermaidBlocks(md, src));
+        } catch (err) {
+          console.error(`Error cargando ${src.path}:`, err);
+        }
+      }
+
+      if (all.length === 0) {
+        showStatus(
+          "No se pudieron cargar los archivos Markdown. Asegúrate de abrir este visor vía HTTP desde la raíz del repositorio (ej. python -m http.server 8080 → http://localhost:8080/docs/viewer/).",
+          true
+        );
+        return;
+      }
+
+      state.diagrams = all;
+      renderSidebar();
+      const targetIdx = Math.min(state.activeIndex, all.length - 1);
+      await selectDiagram(targetIdx);
+    }
+
+    function renderSidebar() {
+      els.list.innerHTML = "";
+      const groups = new Map();
+
+      state.diagrams.forEach((d, idx) => {
+        if (!groups.has(d.docLabel)) groups.set(d.docLabel, []);
+        groups.get(d.docLabel).push({ ...d, idx });
+      });
+
+      for (const [docLabel, items] of groups.entries()) {
+        const groupEl = document.createElement("div");
+        groupEl.className = "doc-group";
+
+        const header = document.createElement("div");
+        header.className = "doc-group-title";
+        header.textContent = docLabel;
+        groupEl.appendChild(header);
+
+        for (const item of items) {
+          const btn = document.createElement("button");
+          btn.className = `diagram-item${item.idx === state.activeIndex ? " active" : ""}`;
+          btn.dataset.idx = String(item.idx);
+          btn.innerHTML = `
+            <span class="item-title">#${item.idx + 1} · ${escapeHtml(item.title)}</span>
+            <span class="item-meta">${escapeHtml(item.version)} · ${escapeHtml(item.type)}</span>
+          `;
+          btn.addEventListener("click", () => selectDiagram(item.idx));
+          groupEl.appendChild(btn);
+        }
+        els.list.appendChild(groupEl);
+      }
+    }
+
+    async function selectDiagram(index) {
+      state.activeIndex = index;
+      const d = state.diagrams[index];
+      if (!d) return;
+
+      document.querySelectorAll(".diagram-item").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.idx) === index);
+      });
+
+      els.title.textContent = `#${index + 1} — ${d.title}`;
+      els.version.textContent = d.version;
+      els.version.style.display = "inline-block";
+      els.statusPill.textContent = d.updatedAt ? `${d.docStatus} · ${d.updatedAt}` : d.docStatus;
+      els.statusPill.style.display = "inline-block";
+      els.source.textContent = `${d.docPath} (${d.type})`;
+      showStatus("Renderizando SVG...");
+      els.stage.innerHTML = "";
+
+      try {
+        initMermaid();
+        const id = `mermaid-svg-${++state.renderCounter}`;
+        const { svg } = await mermaid.render(id, d.code);
+        els.stage.innerHTML = svg;
+
+        // Asegurar dimensiones explícitas para pan & zoom fluido
+        const svgEl = els.stage.querySelector("svg");
+        if (svgEl) {
+          svgEl.removeAttribute("style");
+          const vb = svgEl.viewBox?.baseVal;
+          if (vb && vb.width > 0 && vb.height > 0) {
+            svgEl.setAttribute("width", String(vb.width));
+            svgEl.setAttribute("height", String(vb.height));
+          }
+        }
+
+        hideStatus();
+        requestAnimationFrame(() => fitToViewport());
+      } catch (err) {
+        console.error(err);
+        showStatus(`Error al renderizar el diagrama: ${err.message}`, true);
+      }
+    }
+
+    function applyTransform() {
+      els.stage.style.transform = `translate3d(${state.tx}px, ${state.ty}px, 0) scale(${state.scale})`;
+      els.zoomBadge.textContent = `${Math.round(state.scale * 100)}%`;
+    }
+
+    function fitToViewport() {
+      const svgEl = els.stage.querySelector("svg");
+      if (!svgEl) return;
+
+      const vpRect = els.viewport.getBoundingClientRect();
+      const bbox = svgEl.getBBox ? svgEl.getBBox() : { width: svgEl.clientWidth, height: svgEl.clientHeight };
+      const contentW = (svgEl.width?.baseVal?.value || bbox.width || 800) + 80;
+      const contentH = (svgEl.height?.baseVal?.value || bbox.height || 600) + 80;
+
+      const scaleX = vpRect.width / contentW;
+      const scaleY = vpRect.height / contentH;
+      state.scale = Math.max(0.15, Math.min(1.2, Math.min(scaleX, scaleY) * 0.94));
+      state.tx = (vpRect.width - contentW * state.scale) / 2;
+      state.ty = (vpRect.height - contentH * state.scale) / 2;
+      applyTransform();
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const rect = els.viewport.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+
+      const prevScale = state.scale;
+      const nextScale = Math.max(0.12, Math.min(5, prevScale * factor));
+      const ratio = nextScale / prevScale;
+
+      state.tx = px - (px - state.tx) * ratio;
+      state.ty = py - (py - state.ty) * ratio;
+      state.scale = nextScale;
+      applyTransform();
+    }
+
+    function zoomCenter(factor) {
+      const rect = els.viewport.getBoundingClientRect();
+      zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function showStatus(msg, isError = false) {
+      els.status.innerHTML = msg;
+      els.status.classList.toggle("error", isError);
+      els.status.style.display = "block";
+    }
+
+    function hideStatus() {
+      els.status.style.display = "none";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Eventos de Pan & Zoom
+    els.viewport.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      state.dragging = true;
+      state.startX = e.clientX - state.tx;
+      state.startY = e.clientY - state.ty;
+      els.viewport.classList.add("dragging");
+      els.viewport.setPointerCapture(e.pointerId);
+    });
+
+    els.viewport.addEventListener("pointermove", (e) => {
+      if (!state.dragging) return;
+      state.tx = e.clientX - state.startX;
+      state.ty = e.clientY - state.startY;
+      applyTransform();
+    });
+
+    const endDrag = () => {
+      state.dragging = false;
+      els.viewport.classList.remove("dragging");
+    };
+    els.viewport.addEventListener("pointerup", endDrag);
+    els.viewport.addEventListener("pointercancel", endDrag);
+
+    els.viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      zoomAt(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    // Botones de Toolbar
+    document.getElementById("btnZoomIn").addEventListener("click", () => zoomCenter(1.2));
+    document.getElementById("btnZoomOut").addEventListener("click", () => zoomCenter(0.83));
+    document.getElementById("btnFit").addEventListener("click", fitToViewport);
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.scale = 1;
+      state.tx = 24;
+      state.ty = 24;
+      applyTransform();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      selectDiagram(state.activeIndex);
+    });
+
+    document.getElementById("btnReload").addEventListener("click", loadAllDiagrams);
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const svgEl = els.stage.querySelector("svg");
+      if (!svgEl) return;
+      const blob = new Blob([svgEl.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `diagrama-${state.activeIndex + 1}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Atajos de teclado
+    window.addEventListener("keydown", (e) => {
+      const step = 60;
+      if (e.key === "+" || e.key === "=") zoomCenter(1.15);
+      else if (e.key === "-") zoomCenter(0.87);
+      else if (e.key === "0") fitToViewport();
+      else if (e.key === "ArrowUp") { state.ty += step; applyTransform(); }
+      else if (e.key === "ArrowDown") { state.ty -= step; applyTransform(); }
+      else if (e.key === "ArrowLeft") { state.tx += step; applyTransform(); }
+      else if (e.key === "ArrowRight") { state.tx -= step; applyTransform(); }
+    });
+
+    // Inicio
+    loadAllDiagrams();
+  </script>
+</body>
+</html>

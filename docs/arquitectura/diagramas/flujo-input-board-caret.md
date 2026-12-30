@@ -1,6 +1,9 @@
 # Entregable Técnico — Flujo Extendido: Input → Board → Validación, Caret y Telemetría
 
 **Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Software Design)  
 **Presupuesto de latencia del ciclo crítico:** `< 16 ms` P99 (60–120 FPS, *local-first*, cero llamadas de red en el loop de tecla)  
 **Alcance:** Captura de teclado (**ANSI / ISO / JIS**), normalización (**ASCII / Unicode NFC**), carga de *tracks* de contenido (Progresivo, Noticias, Poesía/Correos, Código C/C++/Lisp, AI-Era JSON/Prompts), máquina de estados del `typing-engine`, renderizado del Board/Caret y telemetría antifraude (IKI) hacia GCP.
@@ -189,3 +192,11 @@ stateDiagram-v2
 | **Delimitadores en Código / JSON / AI Agents** | `{ } [ ] ( ) < > " '` | Valida ASCII exacto (32–126) y actualiza estado de emparejamiento visual en el Board. | Avanza `+1` si coincide. | Agrupa errores/IKI bajo categoría `delimiters` para analítica. |
 | **Intento de *Copy-Paste* o bot** | Evento `paste` o IKI < 5 ms sostenido | Bloquea `paste`; en modo **Certificación LinkedIn** invalida el intento y marca sesión como no certificable. | Detiene / invalida certificación. | Emite flag `integrityViolation` para auditoría en GCP. |
 | **Desconexión a internet en medio de sesión** | Sin red (`navigator.onLine === false`) | La sesión termina normalmente sin interrupciones; el resultado queda en cola en **IndexedDB**. | Sin impacto. | `SyncWorker` reintenta automáticamente al recuperar conexión. |
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Baseline | Versión inicial del flujo extendido en 5 fases, secuencia `< 16 ms`, máquina de estados y matriz TDD. |

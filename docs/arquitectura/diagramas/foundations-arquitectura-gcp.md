@@ -1,6 +1,9 @@
 # Entregable Técnico — Foundations & Capstone: Arquitectura por Capas y Stack Polistack en GCP
 
 **Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Última actualización:** `2026-12-30`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Architecture Design)  
 **Propósito:** Definir el plano maestro (*Foundations / Capstone Architecture*) que organiza el sistema en **5 capas desacopladas**, estableciendo qué corre en el cliente (*local-first*, `< 16 ms`) y cómo escala el stack polistack en **Google Cloud Platform (GCP)**.
 
@@ -113,3 +116,11 @@ flowchart TB
 | **Compute** | `api-go` en Cloud Run (`min-instances=0`) | + `analytics-py` en Cloud Run Jobs (cron diario) | `min-instances>=1` en `api-go` + autoescalado multi-región |
 | **Datos** | Cloud SQL (instancia pequeña) + IndexedDB | + Pub/Sub → BigQuery + firma de Badges | + Memorystore Redis para rankings globales / B2B |
 | **CI/CD & IaC** | GitHub Actions / Cloud Build + Terraform base | + Pruebas de contrato API y carga | + Entornos `dev / staging / prod` aislados |
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Baseline | Diseño inicial de las 5 capas del sistema y estrategia de evolución polistack en GCP. |

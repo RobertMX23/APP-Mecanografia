@@ -1,6 +1,9 @@
 # Entregable Técnico — User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)
 
 **Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Última actualización:** `2026-12-30`  
 **Principio UX:** *Try-before-Login* (cero fricción). El usuario puede escribir su primera cápsula en menos de 5 segundos al entrar a la Landing Page en modo **Invitado (Guest)** y convertir su progreso a cuenta autenticada justo en el momento de mayor valor (*Aha! Moment*).
 
 ---
@@ -116,3 +119,11 @@ sequenceDiagram
 2. **Migración sin pérdida de datos (*Guest Merge*):** Las sesiones hechas como invitado en `IndexedDB` se suben y asocian automáticamente a la cuenta al hacer login, evitando la frustración de "empezar de cero".
 3. **Detección transparente de teclado (ANSI/ISO):** En la primera interacción ya validamos si el usuario tiene teclado ISO o ANSI y si escribe en español o inglés, reduciendo errores falsos desde el segundo 1.
 4. **Cierre en *Growth Loop*:** El camino feliz no termina en "terminaste tu lección", sino en un **resultado compartible y verificable** (Badge en LinkedIn) que vuelve a alimentar el tráfico hacia la Landing Page.
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Baseline | Happy path inicial desde Landing Page (Guest Mode → Login Merge → Dashboard → Open Badges 3.0 LinkedIn). |

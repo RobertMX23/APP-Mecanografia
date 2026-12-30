@@ -1,10 +1,11 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md)  
 **Propósito:** Estandarizar la estructura de **Sprints, Épicas, Historias (*Vertical Slices*), Subtareas, Microtareas (DoD)** y el agrupamiento por etiquetas técnicas tomando como base el **universo completo de 42 archivos** del repositorio (`0` archivos huérfanos).
 
 ---
@@ -100,6 +101,95 @@
 | **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
 | **Fase 4 (Escala)** | 🔵 | **Sprints 9+** (`7–9 sem`) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
 
+## 8. Catálogo Maestro Correlacionado de 50 Tareas (`T-01` a `T-50`)
+
+> Cada tarea tiene ID único consecutivo, etiqueta estándar, dependencia previa (`Dep.`) para garantizar continuidad progresiva y referencia directa a su ADR/Contrato/Diagrama.
+
+### Sprint 1 — Cimiento, Contratos, CI y Core Hexagonal (`T-01` a `T-14` · 🟢 Fase 1)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-01` | `[scaffold/chore]` | Crear `.gitignore` (incl. `.devtools/`, `.docs-cache/`, `tmp-diagrams/`) | — | `ADR-0006` | ✅ Hecho |
+| `T-02` | `[scaffold/chore]` | Crear `README.md`, `package.json` workspaces y `tsconfig.base.json` | `T-01` | `ADR-0006` | ✅ Hecho |
+| `T-03` | `[scaffold/chore]` | Crear estructura base de carpetas (`contracts/`, `packages/`, `apps/`, `services/`, `infra/`) | `T-02` | `ADR-0006` | ✅ Hecho |
+| `T-04` | `[contract]` | Crear `contracts/sql/001_init.sql` (8 tablas Cloud SQL + reglas ACID/idempotencia) | `T-03` | `ADR-0004`, `#9 ERD` | ✅ Hecho |
+| `T-05` | `[contract]` | Crear `contracts/openapi/v1.yaml` (8 endpoints `v1.0.1`) y `session-dto.schema.json` | `T-04` | `ADR-0003`, `ADR-0005` | ✅ Hecho |
+| `T-06` | `[scaffold/chore]` `[docs]` | Crear motor `scripts/sync-architecture.py` (SQL → ERD + SemVer) + `AGENTS.md` | `T-04` | `estandar-diagramas.md` | ✅ Hecho |
+| `T-07` | `[scaffold/chore]` `[audit/validate]` | Crear `.github/workflows/ci.yml` (`sync-architecture.py --check`, `tsc`, `vitest`) | `T-06` | `#11 CI/CD`, `ADR-0006` | 🟡 Siguiente |
+| `T-08` | `[contract]` | Definir tipos y `KeyboardLayoutPort` en `packages/keyboard-layouts` (+ `x-architecture`) | `T-05` | `#10b Interfaces`, `ADR-0001` | ⚪ Pendiente |
+| `T-09` | `[feat:core]` | Implementar geometrías físicas **ANSI**, **ISO (`IntlBackslash`)** y **JIS** + mapa de dedos | `T-08` | `ADR-0001`, `#3 Flujo` | ⚪ Pendiente |
+| `T-10` | `[feat:core]` `[test]` | Implementar layouts lógicos (`es-LA`, `es-ES`, `en-US`, `colemak`) + suite TDD `layouts.test.ts` | `T-09` | `ADR-0001` | ⚪ Pendiente |
+| `T-11` | `[contract]` | Definir `SessionControllerPort`, `ClockPort`, `TelemetrySinkPort` y DTOs en `packages/typing-engine` | `T-05` | `#10a/#10b`, `session-dto.schema.json` | ⚪ Pendiente |
+| `T-12` | `[feat:core]` | Implementar `GraphemeValidator` (ASCII 32–126 + Unicode NFC + *dead keys* + `Enter`) | `T-11` | `#3 Flujo`, `ADR-0001` | ⚪ Pendiente |
+| `T-13` | `[feat:core]` | Implementar `SessionStateMachine`, `MetricsCalculator` (WPM/`avancePct`/`ikiMs`) e `IntegrityEvaluator` (`paste` guard) | `T-12` | `#5 Estados`, `#12 STRIDE`, `#13 Dataflow` | ⚪ Pendiente |
+| `T-14` | `[test]` `[audit/validate]` | Suite TDD `typing-engine.test.ts` (9 casos borde con `FakeClock`) + cierre `docs/pm/sprint-01.md` | `T-13` | `#3 Matriz TDD`, `NFR-01` | ⚪ Pendiente |
+
+### Sprint 2 — `content-packs`, Landing *Try-before-Login* y Board `< 16 ms` (`T-15` a `T-24` · 🟢 Fase 1)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-15` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Progresivo (`jjj/kkk` → frases positivas, poesía, correos) + tests NFC | `T-12` | `analisis-exploratorio.md` (Sec. 7.4) | ⚪ Pendiente |
+| `T-16` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Código (**C, C++, Lisp**) y **AI-Era (JSON/Scripts/Prompts)** + tests ASCII | `T-15` | `analisis-exploratorio.md` (Océanos #3 y #4) | ⚪ Pendiente |
+| `T-17` | `[scaffold/chore]` | Scaffold `apps/web` (Vite + TypeScript + SolidJS + `x-architecture`) + *smoke test* build | `T-14` | `ADR-0002`, `ADR-0006` | ⚪ Pendiente |
+| `T-18` | `[feat:core]` | Implementar adaptadores cliente: `DomInputAdapter`, `BrowserClockAdapter` y `IndexedDbStorageAdapter` | `T-17` | `#10a Core Hexagonal`, `NFR-05` | ⚪ Pendiente |
+| `T-19` | `[feat:ui]` | Implementar `TypingBoard.tsx` con mutación granular `O(1)`, caret `translate3d` y resaltado de sintaxis | `T-18` | `ADR-0002`, `#4 Secuencia < 16 ms` | ⚪ Pendiente |
+| `T-20` | `[feat:ui]` | Implementar `VisualKeyboard.tsx` (ANSI/ISO/JIS dinámico sincronizado por `KeyboardEvent.code` + dedo) | `T-10`, `T-19` | `ADR-0001`, `#3 Flujo` | ⚪ Pendiente |
+| `T-21` | `[feat:ui]` | Implementar `Landing.tsx` (*Try-before-Login* sin muro de registro + barra rápida ANSI/ISO y Track) | `T-19`, `T-16` | `#7 User Happy Path v1.1.0` | ⚪ Pendiente |
+| `T-22` | `[feat:ui]` | Implementar `LiveHud.tsx` (`avancePct`, WPM, precisión, racha) y `SessionSummary.tsx` (mapa de calor IKI) | `T-19` | `#13 Dataflow` | ⚪ Pendiente |
+| `T-23` | `[feat:core]` | Persistir sesiones Guest y `KeyboardProfile` en `IndexedDB` con cola *offline* | `T-18`, `T-22` | `ADR-0004`, `NFR-05` | ⚪ Pendiente |
+| `T-24` | `[test]` `[audit/validate]` | Pruebas de componentes UI + verificación de presupuesto `< 16 ms` local + cierre Sprint 2 | `T-23` | `NFR-01`, `NFR-02` | ⚪ Pendiente |
+
+### Sprint 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP (`T-25` a `T-32` · 🟢 Fase 1)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-25` | `[scaffold/chore]` | Scaffold `services/api-go` (`go.mod`, `Dockerfile` distroless, router, healthcheck `/healthz`) | `T-05` | `ADR-0003`, `#11 CI/CD` | ⚪ Pendiente |
+| `T-26` | `[feat:core]` | Implementar repositorio PostgreSQL (`001_init.sql`) y puerto `TelemetryPublisherPort` (modo ligero MVP) | `T-25` | `ADR-0004`, `001_init.sql` | ⚪ Pendiente |
+| `T-27` | `[feat:core]` `[test]` | Implementar middleware JWT (GCP Identity Platform) + `GET /v1/capsules` y `GET /v1/users/me/dashboard` | `T-26` | `openapi/v1.yaml v1.0.1` | ⚪ Pendiente |
+| `T-28` | `[feat:core]` `[test]` | Implementar `POST /v1/auth/merge-guest` (transacción ACID `UPSERT keyboard_profiles` → `ON CONFLICT DO NOTHING`) | `T-27` | `ATAM v1.0.1`, `#8 Secuencia` | ⚪ Pendiente |
+| `T-29` | `[feat:core]` `[test]` | Implementar `POST /v1/sessions` (idempotente por `session_id` UUID) + tests de contrato OpenAPI | `T-28` | `openapi/v1.yaml v1.0.1` | ⚪ Pendiente |
+| `T-30` | `[feat:core]` `[test]` | Implementar `HttpSyncAdapter` en `apps/web` con idempotencia y *exponential backoff + jitter* | `T-23`, `T-29` | `#10a Core Hexagonal v1.0.1` | ⚪ Pendiente |
+| `T-31` | `[scaffold/chore]` | Crear Terraform base en `infra/gcp/` (Cloud Run `min-instances=0`, Cloud SQL, Cloud Storage + CDN, Billing Alert) | `T-25` | `#6 Foundations`, `NFR-09` | ⚪ Pendiente |
+| `T-32` | `[audit/validate]` | Agregar jobs de Go (`golangci-lint`, `go test`) y Terraform (`fmt/validate`) a `.github/workflows/ci.yml` | `T-29`, `T-31` | `#11 CI/CD v1.0.1` | ⚪ Pendiente |
+
+### Sprint 4 — Cierre MVP: E2E `< 16 ms`, *Offline-First*, SLOs y Deploy (`T-33` a `T-37` · 🟢 Fase 1)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-33` | `[test]` | Implementar prueba E2E Playwright de latencia (`NFR-01`: P99 `< 16 ms` a 100 WPM simulados) | `T-24`, `T-30` | `nfrs-slos.md` (`NFR-01`) | ⚪ Pendiente |
+| `T-34` | `[test]` | Implementar prueba E2E *offline-first* (sesión sin red → reconexión → `merge-guest` sin duplicados) | `T-33` | `NFR-05`, `ATAM v1.0.1` | ⚪ Pendiente |
+| `T-35` | `[scaffold/chore]` | Desplegar MVP en entorno GCP `dev` y `staging` (Cloud CDN + Cloud Run + Cloud SQL) | `T-31`, `T-34` | `#11 CI/CD` | ⚪ Pendiente |
+| `T-36` | `[audit/validate]` | Configurar dashboards y alertas de SLOs en Cloud Monitoring (`NFR-02`, `NFR-03`, `NFR-04`, `NFR-10`) | `T-35` | `nfrs-slos.md v1.0.1` | ⚪ Pendiente |
+| `T-37` | `[docs]` `[audit/validate]` | Ejecutar *smoke test* end-to-end en `staging` y publicar tag **`v1.0.0-mvp`** | `T-36` | `docs/pm/sprint-01.md` | ⚪ Pendiente |
+
+### Fase 2 (V1.1) — Analítica Python, Noticias, *Ghost* y Badges LinkedIn (`T-38` a `T-44` · 🟡)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-38` | `[feat:core]` | Activar adaptador **Cloud Pub/Sub → BigQuery** en `TelemetryPublisherPort` (`api-go`) | `T-37` | `ADR-0004`, `#6 Foundations` | ⚪ Pendiente |
+| `T-39` | `[scaffold/chore]` `[feat:core]` | Scaffold `services/analytics-py` (Cloud Run Jobs) + cálculo de `weak_key_profiles` desde BigQuery | `T-38` | `ADR-0003`, `#13 Dataflow` | ⚪ Pendiente |
+| `T-40` | `[feat:core]` `[test]` | Implementar curador diario de noticias por tema (cápsulas 40–70 palabras publicadas a Cloud CDN) | `T-39` | `analisis-exploratorio.md` (Océano #5) | ⚪ Pendiente |
+| `T-41` | `[feat:core]` `[feat:ui]` | Implementar grabación y reproducción de **`GhostTrack`** (`GET /v1/ghosts/{capsuleId}` + *Ghost Caret*) | `T-37` | `#9 ERD`, `#7 Happy Path` | ⚪ Pendiente |
+| `T-42` | `[feat:core]` `[test]` | Implementar `POST /v1/certifications/challenges` y consumo atómico SQL (`409 Conflict`) en `api-go` | `T-37` | `ADR-0005 v1.0.2`, `001_init.sql` | ⚪ Pendiente |
+| `T-43` | `[feat:core]` `[test]` | Implementar `POST /v1/certifications/verify` (IKI síncrono `< 50 ms` + firma Ed25519 Secret Manager) y `GET /v1/badges/{id}/verify` | `T-42` | `ADR-0005`, `#12 STRIDE` | ⚪ Pendiente |
+| `T-44` | `[feat:ui]` `[audit/validate]` | Flujo UI Modo Certificación + botón "Añadir a LinkedIn" + auditoría batch IKI en `analytics-py` | `T-43`, `T-39` | `#7 Happy Path`, `NFR-07` | ⚪ Pendiente |
+
+### Fase 3 (V2) — Modo Arcade *WordTris/CodeTris*, Rust/WASM y Desktop (`T-45` a `T-48` · 🟠)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-45` | `[feat:ui]` `[test]` | Implementar Modo Arcade **WordTris / CodeTris** (Canvas 2D, mecánica SRS + inyección de `weak_key_profiles`) | `T-39` | `ADR-0002`, `analisis-exploratorio.md` | ⚪ Pendiente |
+| `T-46` | `[feat:core]` | Portar el núcleo de `packages/typing-engine` a **Rust → WebAssembly (`wasm-bindgen`)** tras `SessionControllerPort` | `T-14` | `ADR-0001`, `#10a Core Hexagonal` | ⚪ Pendiente |
+| `T-47` | `[test]` `[audit/validate]` | Ejecutar la misma suite TDD de 9 casos borde contra el módulo **Rust/WASM** (paridad 100%) | `T-46` | `ADR-0001`, `#3 Matriz TDD` | ⚪ Pendiente |
+| `T-48` | `[scaffold/chore]` `[feat:ui]` | Empaquetar versión **Desktop Companion (Tauri + WASM)** multiplataforma (Windows/macOS/Linux) | `T-47` | `ADR-0001`, Océano #9 | ⚪ Pendiente |
+
+### Fase 4 (Escala) — B2B / EdTech e Idiomas (`T-49` a `T-50` · 🔵)
+
+| ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
+| :-: | :--- | :--- | :---: | :--- | :---: |
+| `T-49` | `[feat:core]` `[feat:ui]` | Implementar Multi-tenancy, RBAC y paneles analíticos B2B/Bootcamps sobre BigQuery | `T-44` | `#0 C4 L1`, Océano #10 | ⚪ Pendiente |
+| `T-50` | `[feat:core]` `[feat:ui]` | Habilitar Track Bilingüe / Aprendizaje de Idiomas tecleando noticias y frases paralelas | `T-40` | Océano #11 | ⚪ Pendiente |
+
 ---
 
 ## Historial de Cambios
@@ -107,3 +197,4 @@
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Creación del Plan Maestro Estandarizado de Sprints (Scrum + Kanban + Contract-First) cubriendo los 42 archivos del repositorio. |
+| `v1.1.0` | 2026-12-30 | Baseline | Agregado catálogo correlacionado de **50 tareas (`T-01` a `T-50`)** con dependencias progresivas y enlace a `AGENTS.md`. |

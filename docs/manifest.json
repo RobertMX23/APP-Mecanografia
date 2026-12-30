@@ -1,6 +1,6 @@
 {
-  "fingerprint": "c5ceadd141d7c208",
-  "generatedAt": "2026-12-30T22:55:29.942845+00:00",
+  "fingerprint": "85b52df23cc47f7d",
+  "generatedAt": "2026-12-30T22:57:25.323776+00:00",
   "totalDocs": 23,
   "totalDiagrams": 15,
   "docs": [
@@ -17,7 +17,7 @@
       "path": "docs/analisis-exploratorio.md",
       "folder": ".",
       "label": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
-      "version": "v1.4.0",
+      "version": "v1.4.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 2
@@ -161,7 +161,7 @@
       "path": "docs/arquitectura/estandar-diagramas.md",
       "folder": "arquitectura",
       "label": "Estándar Visual y de Formato para Diagramas de Arquitectura",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -188,7 +188,7 @@
       "path": "docs/arquitectura/nfrs-slos.md",
       "folder": "arquitectura",
       "label": "Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -232,7 +232,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.4.0",
+      "version": "v1.4.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "4.1 Diagrama de Flujo en Tiempo Real",
@@ -245,7 +245,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.4.0",
+      "version": "v1.4.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "6. Arquitectura Polistack Escalable en GCP",

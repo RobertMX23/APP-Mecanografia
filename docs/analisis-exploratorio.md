@@ -1,7 +1,7 @@
 # Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.4.0`  
+**Versión:** `v1.4.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`
@@ -14,7 +14,7 @@ El mercado actual de mecanografía está fragmentado en dos extremos que rara ve
 
 ### Decisiones Arquitectónicas Clave
 * **Local-First & Zero-Latency Typing Engine (< 16 ms):** Toda la captura de teclas, normalización Unicode/ASCII, validación en tiempo real y movimiento del *caret* viven 100% en el cliente. Ninguna pulsación depende de la red.
-* **Núcleo portable en Rust → WebAssembly (WASM) + TypeScript:** El motor de validación, métricas (WPM neto/bruto, precisión, cadencia por bigrama) y máquina de estados se escribe en **Rust** compilado a **WASM** (reutilizable en Web, Desktop vía Tauri y futuro CLI/móvil), mientras la capa visual corre en **TypeScript + SolidJS** (o Svelte 5) por su reactividad granular sin re-renderizados de Virtual DOM por cada tecla.
+* **Núcleo portable Hexagonal (TypeScript FSM en Fase 1 → Rust/WASM en Fase 3, `ADR-0001`):** El motor de validación, métricas (WPM neto/bruto, precisión, `avancePct`, cadencia IKI) y máquina de estados nace en **TypeScript puro sin DOM** detrás de `SessionControllerPort` (migrable a **Rust/WASM** en Fase 3 para Web y Desktop Tauri), mientras la capa visual corre en **TypeScript + SolidJS** (`ADR-0002`) por su reactividad granular sin Virtual DOM.
 * **Separación estricta Scancode vs. Carácter:** El motor procesa en paralelo el código físico (`KeyboardEvent.code`) para el teclado visual/mapa de dedos (**ANSI / ISO / JIS**) y el carácter normalizado (`KeyboardEvent.key` + eventos de composición IME/teclas muertas en **Unicode NFC / ASCII**).
 * **Arquitectura Polistack Cloud-Native en GCP:**
   * **Go (Cloud Run):** API principal de baja latencia (sesiones, textos, autenticación, rankings y WebSockets para carreras/*ghosts*).
@@ -337,3 +337,4 @@ app-MECANOGRAFIA/
 | `v1.2.0` | 2026-12-30 | Baseline | Actualización del diagrama de flujo en tiempo real y enlace al entregable técnico extendido. |
 | `v1.3.0` | 2026-12-30 | Baseline | Alineación Contract-First de Sección 8: contratos hexagonales, scaffold con `contracts/` + `.github/` + `content-packs/` (`ADR-0006`) y Sprints corregidos al semáforo (WordTris movido a Fase 3). |
 | `v1.4.0` | 2026-12-30 | Baseline | Incorporación del motor automático *Code → Diagrama* (`scripts/sync-architecture.py`) en Sprint 1 y enlace al plan detallado en `docs/pm/sprint-01.md`. |
+| `v1.4.1` | 2026-12-30 | Baseline | Alineación de Sección 1 (Resumen Ejecutivo) con `ADR-0001` (`TS FSM → Rust/WASM`) y `ADR-0002` (`SolidJS`). |

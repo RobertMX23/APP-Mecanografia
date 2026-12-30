@@ -1,7 +1,7 @@
 # Estándar Visual y de Formato para Diagramas de Arquitectura
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -48,6 +48,8 @@ Todo archivo `.md` en `docs/arquitectura/diagramas/` debe iniciar con:
 * `**Estado:**` `Draft | Baseline | En revisión | Implementado`
 * `**Autores:**` `Roberto_Garcia / Equipo Arquitectura`
 * `**Última actualización:**` `YYYY-MM-DD`
+* `**Categoría:**` una de las **6 categorías estándar** del menú desplegable del visor (`1. Contexto y Escenarios`, `2. Aplicación y Runtime`, `3. Flujos Operativos y Procesos`, `4. Arquitectura de Datos`, `5. Infraestructura Cloud y CI/CD`, `6. Seguridad y Gobierno`).
+* Bloques sincronizados desde código (*Living Documentation*) delimitados con `<!-- AUTO-GENERATED:<ID>:START/END -->` (ver `scripts/sync-architecture.py`).
 * Sección final `## Historial de Cambios`.
 
 ---
@@ -57,3 +59,4 @@ Todo archivo `.md` en `docs/arquitectura/diagramas/` debe iniciar con:
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Definición oficial del estándar visual: layout ELK ortogonal, paleta semántica, tipografía `13px` y regla anti-recorte. |
+| `v1.0.1` | 2026-12-30 | Baseline | Agregado metadato `Categoría` (6 grupos desplegables del visor) y marcadores `AUTO-GENERATED` de *Living Documentation*. |

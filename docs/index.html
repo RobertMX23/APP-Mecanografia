@@ -243,7 +243,7 @@
       <p>Portal interno Contract-First · Polistack GCP · C4 + 4+1 + SWEBOK</p>
     </div>
     <div class="header-actions">
-      <span class="pill">Baseline v1.0.0</span>
+      <span id="livePill" class="pill">Baseline v1.0.0</span>
       <button id="btnTheme" class="ctrl">Tema</button>
     </div>
   </header>
@@ -255,9 +255,9 @@
           <h2>Visor de Diagramas (Pan &amp; Zoom)</h2>
           <p>Explora los 13 diagramas de arquitectura en formato vectorial SVG con zoom por cursor, arrastre libre por subgrafos, badges de versión SemVer y exportación SVG.</p>
           <div class="portal-meta">
-            <span class="tag">13 diagramas</span>
+            <span id="badgeDiagramsCount" class="tag">Cargando diagramas...</span>
             <span class="tag">C4 + 4+1 + STRIDE</span>
-            <span class="tag">Sincronizado con .md</span>
+            <span class="tag">Auto-descubrimiento .md</span>
           </div>
         </div>
         <a class="cta-btn" href="./viewer/index.html">Entrar al Visor de Diagramas →</a>
@@ -279,75 +279,9 @@
 
     <div class="section-title">
       Acceso Directo a Diagramas
-      <span>Clic en cualquiera para abrirlo directamente en el visor Pan &amp; Zoom</span>
+      <span>Auto-descubierto desde <code>/docs/</code> · Clic para abrir en Pan &amp; Zoom</span>
     </div>
-    <section class="list-grid">
-      <a class="item-card" href="./viewer/index.html?diagram=0">
-        <div class="item-top"><span class="item-num">#1</span><span class="item-ver">v1.2.0 · flowchart</span></div>
-        <div class="item-name">Flujo en Tiempo Real (Resumen)</div>
-        <div class="item-desc">Vista ejecutiva del ciclo Input → Board → TypingEngine → GCP.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=1">
-        <div class="item-top"><span class="item-num">#2</span><span class="item-ver">v1.2.0 · flowchart</span></div>
-        <div class="item-name">Arquitectura Polistack en GCP</div>
-        <div class="item-desc">Separación cliente local-first y servicios cloud (Go, Python, BigQuery).</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=2">
-        <div class="item-top"><span class="item-num">#3</span><span class="item-ver">v1.0.0 · flowchart</span></div>
-        <div class="item-name">Flujo Técnico Extendido (5 Fases)</div>
-        <div class="item-desc">ANSI/ISO/JIS, NFC/ASCII, Dead Keys, Backspace, Caret y Telemetría IKI.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=3">
-        <div class="item-top"><span class="item-num">#4</span><span class="item-ver">v1.0.0 · sequence</span></div>
-        <div class="item-name">Secuencia del Ciclo Crítico (&lt; 16 ms)</div>
-        <div class="item-desc">Frontera de latencia síncrona en cliente vs. sync asíncrono a Cloud Run.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=4">
-        <div class="item-top"><span class="item-num">#5</span><span class="item-ver">v1.0.0 · state</span></div>
-        <div class="item-name">Máquina de Estados del TypingEngine</div>
-        <div class="item-desc">Estados IDLE, READY, TYPING, COMPOSING, COMPLETED e INVALIDATED.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=5">
-        <div class="item-top"><span class="item-num">#6</span><span class="item-ver">v1.0.0 · flowchart</span></div>
-        <div class="item-name">Foundations / Capstone (5 Capas GCP)</div>
-        <div class="item-desc">Plano maestro de capas: Cliente, Core Hexagonal, Edge, Servicios y Datos.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=6">
-        <div class="item-top"><span class="item-num">#7</span><span class="item-ver">v1.0.0 · flowchart</span></div>
-        <div class="item-name">User Happy Path (Landing → LinkedIn)</div>
-        <div class="item-desc">Try-before-Login, Guest Merge, Dashboard diario y Badge verificable.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=7">
-        <div class="item-top"><span class="item-num">#8</span><span class="item-ver">v1.0.0 · sequence</span></div>
-        <div class="item-name">Secuencia Guest Merge &amp; Badge</div>
-        <div class="item-desc">Migración IndexedDB → Cloud SQL y emisión de Open Badges 3.0.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=8">
-        <div class="item-top"><span class="item-num">#9</span><span class="item-ver">v1.0.0 · erDiagram</span></div>
-        <div class="item-name">Modelo de Datos (ERD Polistack)</div>
-        <div class="item-desc">8 entidades canónicas en Cloud SQL, BigQuery, Redis e IndexedDB.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=9">
-        <div class="item-top"><span class="item-num">#10a</span><span class="item-ver">v1.0.0 · C4 L3</span></div>
-        <div class="item-name">Arquitectura Hexagonal del Núcleo</div>
-        <div class="item-desc">Puertos y Adaptadores de typing-engine y keyboard-layouts (0 DOM).</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=10">
-        <div class="item-top"><span class="item-num">#10b</span><span class="item-ver">v1.0.0 · class</span></div>
-        <div class="item-name">Contratos de Puertos y DTOs</div>
-        <div class="item-desc">Interfaces exactas para TDD y portabilidad a Rust/WASM.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=11">
-        <div class="item-top"><span class="item-num">#11</span><span class="item-ver">v1.0.0 · flowchart</span></div>
-        <div class="item-name">Pipeline CI/CD y Despliegue GCP</div>
-        <div class="item-desc">GitHub → Quality Gates SWEBOK → Artifact Registry → Terraform → Canary.</div>
-      </a>
-      <a class="item-card" href="./viewer/index.html?diagram=12">
-        <div class="item-top"><span class="item-num">#12</span><span class="item-ver">v1.0.0 · STRIDE</span></div>
-        <div class="item-name">Seguridad y Antifraude IKI</div>
-        <div class="item-desc">Defensa contra paste/bots, varianza IKI y firma Ed25519 para Badges.</div>
-      </a>
-    </section>
+    <section id="diagramsGrid" class="list-grid"></section>
 
     <div class="section-title">
       Acceso Directo al Inventario de Variables (Contract-First)
@@ -379,10 +313,78 @@
 
   <script>
     let theme = "dark";
+    let lastFingerprint = null;
+    let liveMode = false;
+
     document.getElementById("btnTheme").addEventListener("click", () => {
       theme = theme === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", theme);
     });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderDiagrams(manifest) {
+      const grid = document.getElementById("diagramsGrid");
+      const badge = document.getElementById("badgeDiagramsCount");
+      const livePill = document.getElementById("livePill");
+
+      badge.textContent = `${manifest.totalDiagrams} diagramas · ${manifest.totalDocs} docs`;
+      if (liveMode) {
+        livePill.textContent = `● Live Auto-Sync · ${manifest.totalDiagrams} diagramas`;
+      }
+
+      grid.innerHTML = manifest.diagrams.map((d, idx) => `
+        <a class="item-card" href="./viewer/index.html?diagram=${idx}">
+          <div class="item-top">
+            <span class="item-num">#${idx + 1}</span>
+            <span class="item-ver">${escapeHtml(d.version)} · ${escapeHtml(d.type)}</span>
+          </div>
+          <div class="item-name">${escapeHtml(d.title)}</div>
+          <div class="item-desc">${escapeHtml(d.docPath)}</div>
+        </a>
+      `).join("");
+    }
+
+    async function fetchManifest() {
+      try {
+        const res = await fetch(`/api/docs-manifest?t=${Date.now()}`);
+        if (res.ok) {
+          liveMode = true;
+          const manifest = await res.json();
+          lastFingerprint = manifest.fingerprint;
+          renderDiagrams(manifest);
+          return;
+        }
+      } catch (_) {}
+
+      // Fallback estático (GitHub Pages / servidor simple)
+      try {
+        const res = await fetch(`./manifest.json?t=${Date.now()}`);
+        if (res.ok) {
+          const manifest = await res.json();
+          renderDiagrams(manifest);
+        }
+      } catch (err) {
+        console.error("Error cargando manifest:", err);
+      }
+    }
+
+    async function pollChanges() {
+      if (!liveMode) return;
+      try {
+        const res = await fetch(`/api/docs-fingerprint?t=${Date.now()}`);
+        if (!res.ok) return;
+        const { fingerprint } = await res.json();
+        if (fingerprint && fingerprint !== lastFingerprint) {
+          await fetchManifest();
+        }
+      } catch (_) {}
+    }
+
+    fetchManifest();
+    setInterval(pollChanges, 2000);
   </script>
 </body>
 </html>

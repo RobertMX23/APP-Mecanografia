@@ -408,7 +408,9 @@
       dragging: false,
       startX: 0,
       startY: 0,
-      renderCounter: 0
+      renderCounter: 0,
+      fingerprint: null,
+      liveMode: false
     };
 
     const els = {
@@ -487,37 +489,74 @@
       return blocks;
     }
 
-    async function loadAllDiagrams() {
-      showStatus("Leyendo archivos Markdown en vivo...");
-      const all = [];
+    async function loadAllDiagrams(preserveViewport = false) {
+      if (!preserveViewport) showStatus("Auto-descubriendo diagramas desde /docs/...");
 
-      for (const src of DOC_SOURCES) {
-        try {
-          const res = await fetch(`${src.path}?t=${Date.now()}`);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const md = await res.text();
-          all.push(...extractMermaidBlocks(md, src));
-        } catch (err) {
-          console.error(`Error cargando ${src.path}:`, err);
+      let manifest = null;
+      try {
+        const res = await fetch(`/api/docs-manifest?t=${Date.now()}`);
+        if (res.ok) {
+          manifest = await res.json();
+          state.liveMode = true;
+          state.fingerprint = manifest.fingerprint;
         }
+      } catch (_) {}
+
+      if (!manifest) {
+        try {
+          const res = await fetch(`../manifest.json?t=${Date.now()}`);
+          if (res.ok) manifest = await res.json();
+        } catch (_) {}
       }
 
-      if (all.length === 0) {
+      if (manifest && Array.isArray(manifest.diagrams) && manifest.diagrams.length > 0) {
+        state.diagrams = manifest.diagrams;
+      } else {
+        // Fallback manual si no hay API ni manifest.json
+        const all = [];
+        for (const src of DOC_SOURCES) {
+          try {
+            const res = await fetch(`${src.path}?t=${Date.now()}`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const md = await res.text();
+            all.push(...extractMermaidBlocks(md, src));
+          } catch (err) {
+            console.error(`Error cargando ${src.path}:`, err);
+          }
+        }
+        state.diagrams = all;
+      }
+
+      if (state.diagrams.length === 0) {
         showStatus(
-          "No se pudieron cargar los archivos Markdown. Asegúrate de abrir este visor vía HTTP desde la raíz del repositorio (ej. python -m http.server 8080 → http://localhost:8080/docs/viewer/).",
+          "No se pudieron cargar los diagramas. Ejecuta: python scripts/docs-server.py --port 8080 y abre http://localhost:8080/docs/",
           true
         );
         return;
       }
 
-      state.diagrams = all;
-      const urlParam = new URLSearchParams(window.location.search).get("diagram");
-      if (urlParam !== null && !Number.isNaN(Number(urlParam))) {
-        state.activeIndex = Math.max(0, Math.min(Number(urlParam), all.length - 1));
+      if (!preserveViewport) {
+        const urlParam = new URLSearchParams(window.location.search).get("diagram");
+        if (urlParam !== null && !Number.isNaN(Number(urlParam))) {
+          state.activeIndex = Math.max(0, Math.min(Number(urlParam), state.diagrams.length - 1));
+        }
       }
+
       renderSidebar();
-      const targetIdx = Math.min(state.activeIndex, all.length - 1);
-      await selectDiagram(targetIdx);
+      const targetIdx = Math.min(state.activeIndex, state.diagrams.length - 1);
+      await selectDiagram(targetIdx, preserveViewport);
+    }
+
+    async function pollLiveChanges() {
+      if (!state.liveMode) return;
+      try {
+        const res = await fetch(`/api/docs-fingerprint?t=${Date.now()}`);
+        if (!res.ok) return;
+        const { fingerprint } = await res.json();
+        if (fingerprint && fingerprint !== state.fingerprint) {
+          await loadAllDiagrams(true);
+        }
+      } catch (_) {}
     }
 
     function renderSidebar() {
@@ -553,7 +592,7 @@
       }
     }
 
-    async function selectDiagram(index) {
+    async function selectDiagram(index, preserveViewport = false) {
       state.activeIndex = index;
       const d = state.diagrams[index];
       if (!d) return;
@@ -565,10 +604,11 @@
       els.title.textContent = `#${index + 1} — ${d.title}`;
       els.version.textContent = d.version;
       els.version.style.display = "inline-block";
-      els.statusPill.textContent = d.updatedAt ? `${d.docStatus} · ${d.updatedAt}` : d.docStatus;
+      const liveTag = state.liveMode ? " · ● Live" : "";
+      els.statusPill.textContent = (d.updatedAt ? `${d.docStatus} · ${d.updatedAt}` : d.docStatus) + liveTag;
       els.statusPill.style.display = "inline-block";
       els.source.textContent = `${d.docPath} (${d.type})`;
-      showStatus("Renderizando SVG...");
+      if (!preserveViewport) showStatus("Renderizando SVG...");
       els.stage.innerHTML = "";
 
       try {
@@ -589,7 +629,11 @@
         }
 
         hideStatus();
-        requestAnimationFrame(() => fitToViewport());
+        if (preserveViewport) {
+          applyTransform();
+        } else {
+          requestAnimationFrame(() => fitToViewport());
+        }
       } catch (err) {
         console.error(err);
         showStatus(`Error al renderizar el diagrama: ${err.message}`, true);
@@ -725,8 +769,9 @@
       else if (e.key === "ArrowRight") { state.tx -= step; applyTransform(); }
     });
 
-    // Inicio
+    // Inicio + polling ligero cada 2 s para detectar nuevos .md o ediciones
     loadAllDiagrams();
+    setInterval(pollLiveChanges, 2000);
   </script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
-  "fingerprint": "6705af0deb2d4ee5",
-  "generatedAt": "2026-12-30T20:49:05.933526+00:00",
-  "totalDocs": 18,
+  "fingerprint": "98bb510f3b9977da",
+  "generatedAt": "2026-12-30T20:52:17.770874+00:00",
+  "totalDocs": 19,
   "totalDiagrams": 14,
   "docs": [
     {
@@ -136,6 +136,15 @@
       "label": "ADR-0006: Estructura de Monorepo Polistack y Gobernanza Contract-First (`contracts/`, `packages/`, `apps/`, `services/`)",
       "version": "v1.0.0",
       "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/arquitectura/glosario-vocabulario.md",
+      "folder": "arquitectura",
+      "label": "Glosario e Inventario de Vocabulario Técnico",
+      "version": "v1.0.0",
+      "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },

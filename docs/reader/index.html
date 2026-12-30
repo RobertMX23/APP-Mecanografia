@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APP-Mecanografia — Lector de Documentos, ADRs y Glosario</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0d1117;
+      --bg-sidebar: #161b22;
+      --bg-toolbar: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.14);
+      --code-bg: #1f242c;
+      --btn-bg: #21262d;
+      --btn-hover: #30363d;
+      --row-hover: rgba(88, 166, 255, 0.05);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fa;
+      --bg-sidebar: #ffffff;
+      --bg-toolbar: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --text-muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.1);
+      --code-bg: #eff1f3;
+      --btn-bg: #f3f4f6;
+      --btn-hover: #e5e7eb;
+      --row-hover: rgba(9, 105, 218, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    aside {
+      width: 320px;
+      min-width: 260px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .brand {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .nav-pill {
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .nav-pill:hover { background: var(--btn-hover); }
+
+    .brand h1 { font-size: 15px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    .search-box {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-box input:focus { border-color: var(--accent); }
+
+    .doc-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      padding: 8px 8px 4px;
+      font-weight: 600;
+    }
+
+    .doc-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 3px;
+    }
+
+    .doc-item:hover { background: var(--btn-bg); }
+    .doc-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .doc-item-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .doc-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    header.toolbar {
+      height: 54px;
+      background: var(--bg-toolbar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .doc-path {
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    button.ctrl {
+      background: var(--btn-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.ctrl:hover { background: var(--btn-hover); }
+
+    .article-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 40px 80px;
+    }
+
+    article.markdown-body {
+      max-width: 960px;
+      margin: 0 auto;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+
+    .markdown-body h1 {
+      font-size: 26px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .markdown-body h2 {
+      font-size: 19px;
+      margin-top: 28px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .markdown-body h3 {
+      font-size: 16px;
+      margin-top: 22px;
+      margin-bottom: 8px;
+    }
+
+    .markdown-body p { margin-bottom: 12px; }
+    .markdown-body ul, .markdown-body ol { margin: 0 0 14px 22px; }
+    .markdown-body li { margin-bottom: 5px; }
+
+    .markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .markdown-body a { color: var(--accent); text-decoration: none; }
+    .markdown-body a:hover { text-decoration: underline; }
+
+    .markdown-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .markdown-body pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+
+    .markdown-body pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .markdown-body blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 6px 14px;
+      color: var(--text-muted);
+      background: var(--accent-soft);
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 14px;
+    }
+
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 20px;
+      font-size: 13px;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .markdown-body th, .markdown-body td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .markdown-body th {
+      background: var(--bg-sidebar);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .markdown-body tbody tr:hover { background: var(--row-hover); }
+
+    .mermaid-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .mermaid-callout a {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-nav">
+        <a class="nav-pill" href="../index.html">← Hub</a>
+        <a class="nav-pill" href="../viewer/index.html">Diagramas</a>
+        <a class="nav-pill" href="../inventario/index.html">Inventario</a>
+      </div>
+      <h1>Biblioteca de Documentos</h1>
+      <p>ADRs, NFRs, Glosario y Estrategia</p>
+    </div>
+    <div class="search-box">
+      <input id="filterInput" type="search" placeholder="Filtrar documento..." />
+    </div>
+    <div id="docList" class="doc-list"></div>
+  </aside>
+
+  <main>
+    <header class="toolbar">
+      <div class="header-meta">
+        <span id="docPath" class="doc-path">Cargando...</span>
+        <span id="docVersion" class="pill" style="display:none"></span>
+        <span id="docStatus" class="status-pill" style="display:none"></span>
+      </div>
+      <div>
+        <button id="btnTheme" class="ctrl">Tema</button>
+      </div>
+    </header>
+    <div class="article-scroll">
+      <div id="diagramCallout"></div>
+      <article id="articleBody" class="markdown-body">Cargando documento...</article>
+    </div>
+  </main>
+
+  <script type="module">
+    import { marked } from "https://cdn.jsdelivr.net/npm/marked@15/lib/marked.esm.js";
+
+    const state = {
+      docs: [],
+      diagrams: [],
+      activePath: null,
+      filter: "",
+      theme: "dark",
+      fingerprint: null,
+      liveMode: false
+    };
+
+    const FOLDER_LABELS = {
+      "arquitectura/adr": "ADRs (Decisiones Google Cloud)",
+      "arquitectura": "Arquitectura, NFRs, Glosario e Inventario",
+      ".": "Estrategia y Análisis",
+      "prompts": "Prompts",
+      "arquitectura/diagramas": "Documentos con Diagramas"
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById("docList");
+      list.innerHTML = "";
+      const q = state.filter.trim().toLowerCase();
+
+      const groups = new Map();
+      const order = ["arquitectura/adr", "arquitectura", ".", "prompts", "arquitectura/diagramas"];
+
+      for (const doc of state.docs) {
+        if (q && !doc.label.toLowerCase().includes(q) && !doc.path.toLowerCase().includes(q)) continue;
+        if (!groups.has(doc.folder)) groups.set(doc.folder, []);
+        groups.get(doc.folder).push(doc);
+      }
+
+      const sortedFolders = [...groups.keys()].sort((a, b) => {
+        const ia = order.indexOf(a);
+        const ib = order.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+      for (const folder of sortedFolders) {
+        const header = document.createElement("div");
+        header.className = "group-title";
+        header.textContent = FOLDER_LABELS[folder] || folder;
+        list.appendChild(header);
+
+        for (const doc of groups.get(folder)) {
+          const btn = document.createElement("button");
+          btn.className = `doc-item${doc.path === state.activePath ? " active" : ""}`;
+          btn.innerHTML = `
+            <span class="doc-item-title">${escapeHtml(doc.label)}</span>
+            <span class="doc-item-meta">${escapeHtml(doc.version)} · ${escapeHtml(doc.status)}${doc.diagramCount ? ` · ${doc.diagramCount} diag` : ""}</span>
+          `;
+          btn.addEventListener("click", () => selectDoc(doc.path, true));
+          list.appendChild(btn);
+        }
+      }
+    }
+
+    async function selectDoc(docPath, pushUrl = false) {
+      const doc = state.docs.find((d) => d.path === docPath) || state.docs[0];
+      if (!doc) return;
+      state.activePath = doc.path;
+
+      if (pushUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("doc", doc.path);
+        window.history.replaceState({}, "", url);
+      }
+
+      renderSidebar();
+
+      document.getElementById("docPath").textContent = doc.path;
+      const vEl = document.getElementById("docVersion");
+      vEl.textContent = doc.version;
+      vEl.style.display = "inline-block";
+
+      const sEl = document.getElementById("docStatus");
+      const liveTag = state.liveMode ? " · ● Live" : "";
+      sEl.textContent = (doc.updatedAt ? `${doc.status} · ${doc.updatedAt}` : doc.status) + liveTag;
+      sEl.style.display = "inline-block";
+
+      // Si el doc tiene diagramas, ofrecer salto directo al Visor Pan & Zoom
+      const callout = document.getElementById("diagramCallout");
+      const firstDiagIdx = state.diagrams.findIndex((d) => d.docPath === doc.path);
+      if (firstDiagIdx !== -1) {
+        callout.innerHTML = `
+          <div class="mermaid-callout">
+            <span>Este documento contiene <strong>${doc.diagramCount} diagrama(s) Mermaid</strong> interactivos.</span>
+            <a href="../viewer/index.html?diagram=${firstDiagIdx}">Abrir en Visor Pan &amp; Zoom →</a>
+          </div>
+        `;
+      } else {
+        callout.innerHTML = "";
+      }
+
+      try {
+        const res = await fetch(`../../${doc.path}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        document.getElementById("articleBody").innerHTML = marked.parse(md);
+      } catch (err) {
+        document.getElementById("articleBody").innerHTML = `<p>Error cargando <code>${escapeHtml(doc.path)}</code>: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function loadManifest(isRefresh = false) {
+      let manifest = null;
+      try {
+        const res = await fetch(`/api/docs-manifest?t=${Date.now()}`);
+        if (res.ok) {
+          manifest = await res.json();
+          state.liveMode = true;
+          state.fingerprint = manifest.fingerprint;
+        }
+      } catch (_) {}
+
+      if (!manifest) {
+        try {
+          const res = await fetch(`../manifest.json?t=${Date.now()}`);
+          if (res.ok) manifest = await res.json();
+        } catch (_) {}
+      }
+
+      if (!manifest) return;
+      state.docs = manifest.docs || [];
+      state.diagrams = manifest.diagrams || [];
+
+      if (!isRefresh) {
+        const param = new URLSearchParams(window.location.search).get("doc");
+        const initial = param && state.docs.some((d) => d.path === param)
+          ? param
+          : (state.docs.find((d) => d.path.includes("glosario"))?.path || state.docs[0]?.path);
+        await selectDoc(initial, false);
+      } else if (state.activePath) {
+        await selectDoc(state.activePath, false);
+      }
+    }
+
+    async function pollChanges() {
+      if (!state.liveMode) return;
+      try {
+        const res = await fetch(`/api/docs-fingerprint?t=${Date.now()}`);
+        if (!res.ok) return;
+        const { fingerprint } = await res.json();
+        if (fingerprint && fingerprint !== state.fingerprint) {
+          await loadManifest(true);
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("filterInput").addEventListener("input", (e) => {
+      state.filter = e.target.value;
+      renderSidebar();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+    });
+
+    loadManifest();
+    setInterval(pollChanges, 2000);
+  </script>
+</body>
+</html>

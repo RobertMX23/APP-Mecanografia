@@ -275,6 +275,19 @@
         </div>
         <a class="cta-btn" href="./inventario/index.html">Entrar al Inventario de Variables →</a>
       </article>
+
+      <article class="portal-card">
+        <div>
+          <h2>Biblioteca: ADRs, NFRs y Glosario</h2>
+          <p>Lee todos los documentos Markdown formateados en vivo: Decisiones Arquitectónicas (ADR-0001 a ADR-0006), NFRs/SLOs de Google Cloud, Glosario Técnico y Análisis Exploratorio.</p>
+          <div class="portal-meta">
+            <span id="badgeDocsCount" class="tag">Cargando docs...</span>
+            <span class="tag">Plantilla Google Cloud</span>
+            <span class="tag">Live-Reload</span>
+          </div>
+        </div>
+        <a class="cta-btn" href="./reader/index.html">Entrar a la Biblioteca de Docs →</a>
+      </article>
     </section>
 
     <div class="section-title">
@@ -282,6 +295,12 @@
       <span>Auto-descubierto desde <code>/docs/</code> · Clic para abrir en Pan &amp; Zoom</span>
     </div>
     <section id="diagramsGrid" class="list-grid"></section>
+
+    <div class="section-title">
+      Documentos, ADRs, NFRs y Glosario
+      <span>Auto-descubierto desde <code>/docs/</code> · Clic para abrir en el Lector Markdown</span>
+    </div>
+    <section id="docsGrid" class="list-grid"></section>
 
     <div class="section-title">
       Acceso Directo al Inventario de Variables (Contract-First)
@@ -327,12 +346,15 @@
 
     function renderDiagrams(manifest) {
       const grid = document.getElementById("diagramsGrid");
+      const docsGrid = document.getElementById("docsGrid");
       const badge = document.getElementById("badgeDiagramsCount");
+      const badgeDocs = document.getElementById("badgeDocsCount");
       const livePill = document.getElementById("livePill");
 
-      badge.textContent = `${manifest.totalDiagrams} diagramas · ${manifest.totalDocs} docs`;
+      badge.textContent = `${manifest.totalDiagrams} diagramas`;
+      if (badgeDocs) badgeDocs.textContent = `${manifest.totalDocs} documentos`;
       if (liveMode) {
-        livePill.textContent = `● Live Auto-Sync · ${manifest.totalDiagrams} diagramas`;
+        livePill.textContent = `● Live Auto-Sync · ${manifest.totalDocs} docs · ${manifest.totalDiagrams} diagramas`;
       }
 
       grid.innerHTML = manifest.diagrams.map((d, idx) => `
@@ -343,6 +365,18 @@
           </div>
           <div class="item-name">${escapeHtml(d.title)}</div>
           <div class="item-desc">${escapeHtml(d.docPath)}</div>
+        </a>
+      `).join("");
+
+      const textDocs = (manifest.docs || []).filter((d) => d.folder !== "arquitectura/diagramas");
+      docsGrid.innerHTML = textDocs.map((d) => `
+        <a class="item-card" href="./reader/index.html?doc=${encodeURIComponent(d.path)}">
+          <div class="item-top">
+            <span class="item-num">${escapeHtml(d.folder === "arquitectura/adr" ? "ADR" : d.folder === "." ? "Estrategia" : "Doc")}</span>
+            <span class="item-ver">${escapeHtml(d.version)} · ${escapeHtml(d.status)}</span>
+          </div>
+          <div class="item-name">${escapeHtml(d.label)}</div>
+          <div class="item-desc">${escapeHtml(d.path)}</div>
         </a>
       `).join("");
     }

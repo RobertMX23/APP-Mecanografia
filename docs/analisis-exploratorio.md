@@ -1,0 +1,245 @@
+# Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
+
+## 1. Resumen Ejecutivo
+
+El mercado actual de mecanografía está fragmentado en dos extremos que rara vez se unen bien:
+1. **Herramientas minimalistas o educativas** (Monkeytype, Keybr, TypingClub, TypingMaster), muy buenas en métricas o currículo, pero con carencias en localización física/lógica de teclados (ANSI vs. ISO, acentos/teclas muertas) o baja retención lúdica.
+2. **Videojuegos de mecanografía** (Steam e Indie como *Glyphica*, *Epistory*, *The Textorcist*, *ZType*), excelentes en adrenalina y retención, pero diseñados casi exclusivamente para inglés ASCII (US-ANSI) y sin analítica fina ni entrenamiento adaptativo real.
+
+### Decisiones Arquitectónicas Clave
+* **Local-First & Zero-Latency Typing Engine (< 16 ms):** Toda la captura de teclas, normalización Unicode/ASCII, validación en tiempo real y movimiento del *caret* viven 100% en el cliente. Ninguna pulsación depende de la red.
+* **Núcleo portable en Rust → WebAssembly (WASM) + TypeScript:** El motor de validación, métricas (WPM neto/bruto, precisión, cadencia por bigrama) y máquina de estados se escribe en **Rust** compilado a **WASM** (reutilizable en Web, Desktop vía Tauri y futuro CLI/móvil), mientras la capa visual corre en **TypeScript + SolidJS** (o Svelte 5) por su reactividad granular sin re-renderizados de Virtual DOM por cada tecla.
+* **Separación estricta Scancode vs. Carácter:** El motor procesa en paralelo el código físico (`KeyboardEvent.code`) para el teclado visual/mapa de dedos (**ANSI / ISO / JIS**) y el carácter normalizado (`KeyboardEvent.key` + eventos de composición IME/teclas muertas en **Unicode NFC / ASCII**).
+* **Arquitectura Polistack Cloud-Native en GCP:**
+  * **Go (Cloud Run):** API principal de baja latencia (sesiones, textos, autenticación, rankings y WebSockets para carreras/*ghosts*).
+  * **Python (Cloud Run Jobs / Worker):** Pipeline adaptativo y analítica de n-gramas / teclas débiles sobre **BigQuery**.
+  * **Datos e Infraestructura:** **Cloud CDN** para contenido estático y corpus de textos, **Cloud SQL (PostgreSQL)** para datos relacionales, **Memorystore (Redis)** para rankings/salas en vivo y **Pub/Sub → BigQuery** para telemetría asíncrona de pulsaciones.
+
+---
+
+## 2. Benchmark del Ecosistema (Steam, Microsoft, Google e Indie/Web)
+
+| Plataforma | Título / App | Enfoque | Fortalezas clave | Limitaciones / Brechas |
+| :--- | :--- | :--- | :--- | :--- |
+| **Steam** | **Glyphica: Typing Survival** | Roguelike survival (*Vampire Survivors* + typing) | Altísima retención (+90% reseñas positivas), progresión con mejoras, modo relajado. | Enfocado en inglés; sin entrenamiento de postura/dedos ni código. |
+| **Steam** | **Epistory - Typing Chronicles** | Aventura narrativa en mundo origami | Inmersión artística, combate y exploración 100% por teclado, dificultad adaptativa. | Orientado a juego cerrado; no funciona como tutor diario ni soporta programación. |
+| **Steam** | **The Textorcist** | Bullet-hell + escritura de exorcismos | Multitarea intensa (esquivar + escribir), excelente *game feel* y ritmo. | Curva de dificultad extrema; poca utilidad para mecanografía profesional. |
+| **Steam** | **The Typing of The Dead: Overkill** | Arcade shooter de zombis | Velocidad bajo presión, humor, ritmo arcade inmediato. | Motor antiguo, sin soporte moderno multi-layout/diacríticos. |
+| **Steam** | **Bongo Cat** | Compañero de escritorio / gamificación pasiva | Recompensa cualquier pulsación diaria en segundo plano; gran viralidad. | No enseña ni valida precisión. |
+| **Microsoft Store** | **TypingMaster 12 / TypingMagic** | Tutor profesional + minijuegos (*WordTris*, *Bubbles*) | Diagnóstico de teclas débiles (*TypingMeter*), cursos estructurados, soporte offline. | Interfaz fechada, modelo de escritorio clásico sin ecosistema cloud moderno. |
+| **Microsoft Store** | **TypeMaster / Typing Test** | Práctica offline con literatura y *Word Rain* | Distraction-free, práctica offline, *ghost race* básico. | Poca profundidad técnica y personalización limitada. |
+| **Google Play / Chrome** | **Typing Master (Android) / Apps Chrome** | Práctica móvil con teclado Bluetooth/USB | Portabilidad con tablets + leaderboards de Google Play Games. | Latencia Bluetooth y soporte deficiente de layouts internacionales. |
+| **Indie / Web** | **Monkeytype** | Test minimalista open-source | Estándar de oro en UX minimalista, métricas detalladas, temas, modos de código. | No enseña desde cero; poca gamificación; validación en JS sujeta a carga del navegador. |
+| **Indie / Web** | **Keybr** | Tutor algorítmico por n-gramas | Genera palabras fonéticas según tus teclas más lentas; excelente ciencia de aprendizaje. | Estética seca/repetitiva; poca variedad de modos reales (código, narrativa, arcade). |
+| **Indie / Web** | **ZType** | Arcade shoot-'em-up espacial en navegador | Excelente sensación arcade y simplicidad inmediata. | Solo inglés/ASCII; sin métricas profundas ni personalización de layout. |
+| **Indie / Web** | **TypeRacer / Nitro Type** | Carreras multijugador en tiempo real | Fuerte componente social/competitivo y citas reales. | Frecuentemente limitado a ASCII; penalizaciones rígidas en errores; interfaz recargada. |
+| **Indie / Web** | **TypingClub** | Curso escolar gamificado | Cientos de lecciones paso a paso, videos de ergonomía, insignias. | Orientado a principiantes/escuelas; frustrante para usuarios intermedios o programadores. |
+
+---
+
+## 3. Diagnóstico: Errores Históricos y Quejas de Usuarios vs. Solución Propuesta
+
+| Dolor / Error Histórico | Causa Raíz Técnica | Solución Arquitectónica en `APP-Mecanografia` |
+| :--- | :--- | :--- |
+| **Input lag y efecto "ráfaga" (*burst*)** | Frameworks pesados re-renderizan todo el párrafo en cada `keydown`; extensiones o GC del navegador bloquean el hilo principal. | Motor core en **Rust/WASM** + UI con reactividad granular (**SolidJS/Svelte**) o capa Canvas/DOM optimizado por carácter (`transform: translate3d` para el caret), presupuesto estricto **< 16 ms** por frame. |
+| **Ruptura con teclados ISO, Dvorak o Colemak** | Asumir **US-ANSI QWERTY** fijo y mezclar `event.code` con `event.key`. | Separar capa física (**ANSI / ISO / JIS** vía `KeyboardEvent.code`) de capa lógica (layout activo + detección con Keyboard Map API y selector manual persistente). |
+| **Fallo con acentos (`á, é, ñ, ü`) y *dead keys*** | Tratar la tecla muerta como un carácter fallido inmediato antes de completar la composición. | Máquina de estados de entrada que escucha `compositionstart` / `compositionupdate` / `compositionend` y detecta `event.key === "Dead"`, normalizando texto objetivo y entrada a **Unicode NFC**. |
+| **Limitación exclusiva a ASCII** | Motores construidos sobre tablas ASCII de 128 bytes sin soporte de grafemas. | Soporte dual explícito: **modo ASCII estricto** (imprimibles 32–126 para programación en C/C++/Lisp) y **modo Unicode UTF-8 completo** segmentado por *grapheme clusters* (`Intl.Segmenter` / `unicode-segmentation` en Rust). |
+| **Bloqueo frustrante ante un error** | Políticas rígidas que impiden avanzar o destruyen el ritmo al equivocarse en una tilde. | Modos configurables: *Strict* (bloqueo), *Flow* (marca error en rojo y permite seguir o corregir con `Backspace`/`Ctrl+Backspace`) y *Diacritic-Tolerant* opcional. |
+| **WPM inconsistente y métricas opacas** | Mezclar WPM bruto vs. neto sin descontar errores no corregidos ni medir pausas. | Fórmula estándar transparente: $WPM_{\text{bruto}} = \frac{\text{caracteres} / 5}{\text{minutos}}$, $WPM_{\text{neto}} = WPM_{\text{bruto}} - \frac{\text{errores no corregidos}}{\text{minutos}}$, más latencia por tecla (IKI: *Inter-Key Interval*). |
+| **Aburrimiento y abandono** | Ejercicios estáticos (`asdf jklñ`) desconectados de textos reales. | Motor híbrido: lecciones adaptativas por n-gramas + textos reales + modo código + modos arcade gamificados (ej. tipo Tetris/WordTris). |
+| **Sin soporte offline** | Dependencia de APIs síncronas para cargar cada lección o guardar progreso. | PWA / Local-First con **IndexedDB** y sincronización en segundo plano hacia GCP cuando vuelve la conexión. |
+
+---
+
+## 4. Arquitectura del Flujo Inicial (Input → Board → Validación y Caret)
+
+### 4.1 Diagrama de Flujo en Tiempo Real
+
+```mermaid
+flowchart TD
+    A["Usuario pulsa tecla (keydown / composition)"] --> B{"¿Es tecla muerta o IME activo?"}
+    B -- "Sí (Dead / compositionstart)" --> C["Estado: Composing (muestra acento/buffer temporal sin marcar error)"]
+    C --> D["compositionend / segunda tecla"]
+    B -- "No" --> E["Captura dual: code físico (ANSI/ISO/JIS) + key lógico"]
+    D --> E
+    E --> F["Normalización ASCII / Unicode NFC + Filtrado de modificadores"]
+    F --> G["Typing Engine (Rust/WASM)"]
+    H["Content Loader (Cache local / Cloud CDN)"] --> I["Board State (Texto objetivo segmentado en grafemas)"]
+    I --> G
+    G --> J{"¿Coincide con texto[caretIndex]?"}
+    J -- "Sí" --> K["Marca carácter: CORRECTO + Avanza caretIndex"]
+    J -- "No" --> L{"Política de error"}
+    L -- "Flow" --> M["Marca carácter: ERROR + Avanza caretIndex"]
+    L -- "Strict" --> N["Marca error + Shake visual + Mantiene caretIndex"]
+    K --> O["Actualiza Board UI y Caret (< 16 ms) + Resalta tecla física"]
+    M --> O
+    N --> O
+    O --> P["Buffer de Telemetría local (timestamp, code, esperado, recibido, IKI)"]
+    P --> Q{"¿Fin de sesión?"}
+    Q -- "No" --> A
+    Q -- "Sí" --> R["Resumen local inmediato + Envío asíncrono a GCP (Cloud Run → Pub/Sub)"]
+```
+
+### 4.2 Modelo de Datos Mínimo de Sesión
+
+```ts
+type PhysicalStandard = "ANSI" | "ISO" | "JIS";
+type ErrorPolicy = "flow" | "strict";
+type CharsetMode = "ascii" | "unicode";
+
+interface KeyboardProfile {
+  physical: PhysicalStandard;     // ANSI | ISO | JIS
+  layoutId: string;               // ej. "es-LA-qwerty", "es-ES-qwerty", "en-US-qwerty", "en-US-colemak"
+  charsetMode: CharsetMode;       // "ascii" (código) o "unicode" (idiomas)
+}
+
+interface KeystrokeEvent {
+  timestampMs: number;            // performance.now() de alta precisión
+  physicalCode: string;           // ej. "KeyA", "BracketLeft", "IntlBackslash" (clave en ISO)
+  expectedChar: string;           // grafema normalizado NFC
+  actualChar: string;             // grafema ingresado normalizado NFC
+  isCorrect: boolean;
+  isDeadKeyComposed: boolean;
+  caretIndex: number;
+  ikiMs: number;                  // tiempo desde la pulsación anterior
+}
+
+interface TypingSessionState {
+  sessionId: string;
+  targetGraphemes: string[];      // texto objetivo dividido por grafemas Unicode
+  charStates: Uint8Array;         // 0=pendiente, 1=correcto, 2=error, 3=corregido
+  caretIndex: number;
+  isComposing: boolean;
+  errorPolicy: ErrorPolicy;
+  keyboard: KeyboardProfile;
+  startedAtMs: number | null;
+  keystrokes: KeystrokeEvent[];
+}
+```
+
+### 4.3 Reglas para Casos Borde Críticos
+1. **`KeyboardEvent.code` vs. `KeyboardEvent.key`:**
+   * `code` identifica la **posición física** (ej. `IntlBackslash` solo existe en teclados **ISO** junto al Shift izquierdo) y sirve para iluminar la tecla correcta y asignar el dedo correspondiente en el mapa ergonómico.
+   * `key` identifica el **carácter lógico** producido por el sistema operativo y se usa para validar contra `targetGraphemes[caretIndex]`.
+2. **Normalización ASCII / Unicode (NFC):**
+   * Antes de iniciar la sesión, el texto objetivo se normaliza a `NFC` (`str.normalize("NFC")`) y se segmenta en grafemas. Así se evita que una `á` compuesta (`a` + `\u0301`) en macOS falle contra una `á` precompuesta (`\u00E1`) en Windows/Linux.
+3. **Teclas muertas e IME:**
+   * Si `event.key === "Dead"` o `event.isComposing === true`, el motor **no penaliza ni mueve el caret**; espera al carácter final consolidado.
+4. **Política de `Backspace` y `Ctrl+Backspace`:**
+   * `Backspace` retrocede `caretIndex` en 1 (si > 0) y marca el carácter previo como `pendiente` (conservando en telemetría que hubo corrección para distinguir precisión bruta vs. neta).
+   * `Ctrl+Backspace` / `Alt+Backspace` retrocede hasta el inicio de la palabra actual si el usuario cometió un error dentro de ella.
+
+---
+
+## 5. Matriz Comparativa de Tecnologías (Enfoque Polistack)
+
+| Capa | Opción A (Recomendada) | Opción B (Alternativa) | Latencia Input | Complejidad | Portabilidad | Encaje en GCP |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Typing Engine (Core)** | **Rust → WebAssembly (WASM)** | TypeScript puro (FSM) | Excelente (< 1 ms en lógica) | Media | Altísima (Web, Tauri Desktop, CLI, Mobile) | Neutral (corre en cliente; compilable en Cloud Build) |
+| **Frontend / Board UI** | **TypeScript + SolidJS** (o Svelte 5) | React 19 + optimización manual / Canvas | Excelente (< 8–16 ms, sin Virtual DOM diffing) | Baja-Media | Alta (Web + PWA + Tauri) | Excelente (Cloud Storage + Cloud CDN) |
+| **Modo Juego / Arcade** | **Canvas 2D / PixiJS (WebGL)** integrado al mismo Engine WASM | Motor externo (Godot/Unity WebGL) | Excelente (60–120 FPS constantes) | Media | Alta (mismo paquete web ligero) | Excelente (bundles pequeños en CDN) |
+| **Backend API & Tiempo Real** | **Go (Fiber / Chi + WebSockets)** | Node.js (Fastify) / Rust (Axum) | N/A (fuera del loop de tecla; API < 30 ms) | Baja-Media | Alta (binario estático pequeño) | Sobresaliente en **Cloud Run** (arranque en frío ultrarrápido y bajo consumo RAM) |
+| **Analítica & Motor Adaptativo** | **Python (FastAPI / Cloud Run Jobs)** | Go + SQL directo | Asíncrono (batch/streaming) | Baja | Alta | Sobresaliente con **BigQuery, Pub/Sub y Vertex AI** |
+| **Base de Datos** | **Cloud SQL (PostgreSQL) + Memorystore (Redis)** | Firestore puro | Baja (lectura cacheada) | Media | Alta (estándar SQL) | Nativo en GCP; escala limpio de MVP a producción |
+
+> **Nota práctica para MVP:** Puedes arrancar el Typing Engine en **TypeScript puro con arquitectura de máquina de estados desacoplada** (mismo contrato de interfaz) para iterar en días, y migrar el módulo core a **Rust/WASM** en cuanto incorpores modos pesados (Tetris/Arcade o app de escritorio Tauri) sin tocar la UI.
+
+---
+
+## 6. Arquitectura Polistack Escalable en GCP
+
+```mermaid
+flowchart LR
+    subgraph Client["Plano Cliente (Local-First | Latencia < 16 ms)"]
+        UI["Board UI + Teclado Visual ANSI/ISO (TypeScript + SolidJS)"]
+        Arcade["Modo Arcade / Tetris (Canvas 2D / WebGL)"]
+        Engine["Typing Engine (Rust/WASM o TS FSM)\nValidación, Caret, NFC/ASCII, WPM"]
+        IDB[("IndexedDB\nCache textos + Cola offline")]
+        UI <--> Engine
+        Arcade <--> Engine
+        Engine <--> IDB
+    end
+
+    subgraph Edge["Borde y Seguridad (GCP)"]
+        CDN["Cloud CDN + Cloud Storage\n(SPA, WASM, Corpus de textos)"]
+        Armor["Cloud Armor + Load Balancer"]
+        Auth["Identity Platform\n(Google / GitHub / Email)"]
+    end
+
+    subgraph Services["Plano de Servicios Polistack (Cloud Run)"]
+        GoAPI["Core API & Realtime Service\n(Go — Sesiones, Rankings, Carreras WS)"]
+        PyWorker["Adaptive & Analytics Worker\n(Python — N-gramas, Teclas débiles, IA)"]
+    end
+
+    subgraph Data["Plano de Datos y Analítica (GCP)"]
+        SQL[("Cloud SQL PostgreSQL\nUsuarios, Progreso, Lecciones")]
+        Redis[("Memorystore Redis\nLeaderboards & Salas en vivo")]
+        PubSub[["Cloud Pub/Sub\nIngesta asíncrona de keystrokes"]]
+        BQ[("BigQuery\nAnalítica masiva de pulsaciones y mapas de calor")]
+    end
+
+    Client -- "Assets y textos estáticos" --> CDN
+    Client -- "Auth JWT" --> Auth
+    Client -- "HTTPS / WebSocket" --> Armor --> GoAPI
+    GoAPI --> SQL
+    GoAPI --> Redis
+    GoAPI -- "Publica telemetría" --> PubSub
+    PubSub --> BQ
+    PubSub --> PyWorker
+    PyWorker --> BQ
+    PyWorker -- "Actualiza perfil adaptativo" --> SQL
+```
+
+### Estrategia de Costos y Escalabilidad en GCP
+* **Etapa MVP (costo cercano a \$0):** Frontend en Cloud Storage + CDN, API en **Cloud Run** con `min-instances=0` (escala a cero sin tráfico), base de datos pequeña o Firestore en capa gratuita, y telemetría agregada antes de enviar.
+* **Etapa Escala:** Activar `min-instances` en Go Cloud Run para evitar cold starts en carreras multijugador, Memorystore Redis para rankings globales en tiempo real y streaming vía Pub/Sub hacia BigQuery para recalcular ejercicios adaptativos sin impactar la base transaccional.
+
+---
+
+## 7. Propuesta de Innovaciones Priorizadas (Impacto vs. Esfuerzo)
+
+| Prioridad | Innovación | Qué problema resuelve | Impacto | Esfuerzo |
+| :---: | :--- | :--- | :---: | :---: |
+| **P0** | **Soporte nativo ANSI/ISO/JIS + ASCII/Unicode NFC** | Elimina la principal queja de usuarios hispanohablantes y de teclados no estadounidenses. | Muy Alto | Medio |
+| **P0** | **Modo Programación real (C, C++, Lisp, etc.)** | Práctica con símbolos ASCII críticos (`{} [] () -> :: ; * &`), indentación y paréntesis balanceados (ideal para Lisp y C/C++). | Alto | Bajo-Medio |
+| **P1** | **Generador Adaptativo de Bigramas y Teclas Débiles** | Combina lo mejor de Keybr con textos reales: genera ejercicios enfocados en las transiciones exactas donde tu IKI es más lento. | Muy Alto | Medio |
+| **P1** | **Modo Arcade "WordTris / CodeTris" (inspirado en Tetris SRS)** | Resuelve el aburrimiento: bloques con palabras o tokens caen en una matriz; escribirlos correctamente los rota/elimina con combos y niveles de gravedad. | Muy Alto | Medio-Alto |
+| **P2** | **Mapa de Calor Ergonómico + Análisis de Cadencia** | Muestra qué dedo y qué transición falla más, y mide la consistencia del ritmo (no solo el pico de WPM). | Alto | Medio |
+| **P2** | **Carreras *Ghost* Asíncronas y Multijugador en Vivo** | Permite competir contra tu propio mejor intento (*ghost*) desde el día 1 sin necesitar miles de jugadores conectados, escalando luego a salas en vivo. | Alto | Medio-Alto |
+
+---
+
+## 8. Especificación Técnica Inicial del MVP
+
+### 8.1 Contratos Clave del Typing Engine
+* `loadSession(text: string, profile: KeyboardProfile, policy: ErrorPolicy): TypingSessionState` — Normaliza a NFC, segmenta grafemas e inicializa `caretIndex = 0`.
+* `processKeyInput(state, input: { code, key, isComposing, timestampMs }): InputResult` — Resuelve teclas muertas, valida el carácter, actualiza `charStates` y `caretIndex`, y emite el `KeystrokeEvent`.
+* `handleBackspace(state, deleteWord: boolean): InputResult` — Gestiona borrado de carácter o palabra manteniendo trazabilidad de errores corregidos.
+* `computeLiveMetrics(state, nowMs: number): SessionMetrics` — Devuelve `grossWpm`, `netWpm`, `accuracy`, `currentStreak` y mapa de latencia por tecla.
+
+### 8.2 Estructura Base de Carpetas (Monorepo Polistack)
+
+```text
+app-MECANOGRAFIA/
+├── docs/
+│   ├── prompts/
+│   │   └── analisis-exploratorio.md
+│   └── analisis-exploratorio.md
+├── packages/
+│   ├── typing-engine/          # Núcleo puro (TS FSM inicial -> migrable/compilable a Rust/WASM)
+│   └── keyboard-layouts/       # Definiciones ANSI, ISO, JIS + mapas QWERTY ES/EN, Dvorak, Colemak
+├── apps/
+│   └── web/                    # Frontend SPA/PWA (TypeScript + SolidJS/Svelte + Board + Caret)
+├── services/
+│   ├── api-go/                 # Servicio core en Go (Cloud Run: sesiones, textos, auth, rankings)
+│   └── analytics-py/           # Worker en Python (Cloud Run Jobs: n-gramas y BigQuery)
+└── infra/
+    └── gcp/                    # Terraform / Cloud Build / configuración de despliegue en GCP
+```
+
+### 8.3 Hoja de Ruta del MVP (Fase 1)
+1. **Sprint 1 — Core & Teclado:** Implementar `keyboard-layouts` (ANSI US + ISO ES-LA/ES-ES) y `typing-engine` con pruebas unitarias de ASCII, Unicode NFC, teclas muertas y `Backspace`.
+2. **Sprint 2 — Board & Caret (< 16 ms):** Construir la interfaz del tablero, carga de textos locales (español + fragmentos de C/C++/Lisp), cursor fluido y teclado visual sincronizado por `KeyboardEvent.code`.
+3. **Sprint 3 — Persistencia & GCP Base:** Conectar la API en Go (Cloud Run) para guardar resultados de sesión, historial de WPM/precisión y mapa de teclas débiles.
+4. **Sprint 4 — Innovación:** Incorporar el generador adaptativo de bigramas y el primer prototipo del modo arcade (*WordTris*).

@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -37,8 +37,8 @@
 
 | Sprint / Fase Principal | Archivos asignados | % del universo | Estado |
 | :--- | :---: | :---: | :---: |
-| **Sprint 1** *(Scaffold, Contratos Core, CI, `keyboard-layouts`, `typing-engine`)* | **12** | 28.6% | 🟡 En progreso (`1.1–1.3` ✅) |
-| **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ⚪ Planificado |
+| **Sprint 1** *(Scaffold, Contratos Core, CI, `keyboard-layouts`, `typing-engine`)* | **12** | 28.6% | ✅ Completado (`14/14` tareas) |
+| **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | 🟡 Siguiente |
 | **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ⚪ Planificado |
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ⚪ Planificado |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ⚪ Planificado |
@@ -55,9 +55,9 @@
 | **1.1** | `[scaffold/chore]` | Scaffold Monorepo `ADR-0006` + `.gitignore` | ✅ Hecho | `ADR-0006`, `analisis-exploratorio.md` | **Crear:** `.gitignore`, `README.md`, `package.json`, `tsconfig.base.json`, READMEs de módulos | Estructura creada y limpia en `main`. |
 | **1.2** | `[contract]` | Contratos Ejecutables (`SQL`, `OpenAPI`, `Schema`) | ✅ Hecho | `modelo-datos-erd.md`, `inventario-variables-contratos.md`, `auditoria-atam-stress-test.md` | **Crear:** `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml`, `contracts/schemas/session-dto.schema.json` | 8 tablas SQL + BigQuery, 8 endpoints `v1.0.1` y ATAM cerrado. |
 | **1.3** | `[scaffold/chore]` `[docs]` | Motor *Code → Diagrama* + Animación Visor | ✅ Hecho | `estandar-diagramas.md`, `contracts/sql/001_init.sql` | **Crear:** `scripts/sync-architecture.py` · **Editar:** `modelo-datos-erd.md`, `docs/viewer/index.html` | `--sync --bump` regenera ERD y `--check` pasa en verde. |
-| **1.4** | `[scaffold/chore]` `[audit/validate]` | Pipeline CI / Quality Gates SWEBOK | 🟡 Siguiente | `cicd-despliegue-gcp.md` (`#11`), `ADR-0006`, `nfrs-slos.md` | **Crear:** `.github/workflows/ci.yml` · **Editar:** `package.json` (`typecheck`, `test`) | *Smoke test* CI: `sync-architecture.py --check` + `tsc` + `vitest` en verde. |
-| **1.5** | `[contract]` `[feat:core]` `[test]` | `packages/keyboard-layouts` *(ANSI / ISO / JIS)* | ⚪ Pendiente | `ADR-0001`, `core-hexagonal-c4.md`, `inventario-variables-contratos.md` | **Crear:** `packages/keyboard-layouts/{package.json,tsconfig.json,src/*,tests/layouts.test.ts}` | Tests verdes: geometría ANSI/ISO (`IntlBackslash`)/JIS, mapas `es-LA`/`es-ES`/`en-US`/`colemak` y dedos. |
-| **1.6** | `[contract]` `[feat:core]` `[test]` | `packages/typing-engine` *(Hexagonal + TDD)* | ⚪ Pendiente | `ADR-0001`, `core-hexagonal-c4.md`, `flujo-input-board-caret.md` (9 casos borde), `session-dto.schema.json` | **Crear:** `packages/typing-engine/{package.json,tsconfig.json,src/*,tests/typing-engine.test.ts}` · **Editar:** `docs/pm/sprint-01.md` | **0 imports DOM**; 9 casos borde TDD en verde con `FakeClock` (`Dead`, NFC, ASCII, `Backspace`, `Enter`, `paste`, `ikiMs`, `avancePct`). |
+| **1.4** | `[scaffold/chore]` `[audit/validate]` | Pipeline CI / Quality Gates SWEBOK | ✅ Hecho | `cicd-despliegue-gcp.md` (`#11`), `ADR-0006`, `nfrs-slos.md` | **Crear:** `.github/workflows/ci.yml` · **Editar:** `package.json` (`typecheck`, `test`) | *Smoke test* CI: `sync-architecture.py --check` + `tsc` + `vitest` en verde. |
+| **1.5** | `[contract]` `[feat:core]` `[test]` | `packages/keyboard-layouts` *(ANSI / ISO / JIS)* | ✅ Hecho | `ADR-0001`, `core-hexagonal-c4.md`, `inventario-variables-contratos.md` | **Crear:** `packages/keyboard-layouts/{package.json,tsconfig.json,src/*,tests/layouts.test.ts}` | Tests verdes: geometría ANSI/ISO (`IntlBackslash`)/JIS, mapas `es-LA`/`es-ES`/`en-US`/`colemak` y dedos. |
+| **1.6** | `[contract]` `[feat:core]` `[test]` | `packages/typing-engine` *(Hexagonal + TDD)* | ✅ Hecho | `ADR-0001`, `core-hexagonal-c4.md`, `flujo-input-board-caret.md` (9 casos borde), `session-dto.schema.json` | **Crear:** `packages/typing-engine/{package.json,tsconfig.json,src/*,tests/typing-engine.test.ts}` · **Editar:** `docs/pm/sprint-01.md` | **0 imports DOM**; 9 casos borde TDD en verde con `FakeClock` (`Dead`, NFC, ASCII, `Backspace`, `Enter`, `paste`, `ikiMs`, `avancePct`). |
 
 ---
 
@@ -115,20 +115,20 @@
 | `T-04` | `[contract]` | Crear `contracts/sql/001_init.sql` (8 tablas Cloud SQL + reglas ACID/idempotencia) | `T-03` | `ADR-0004`, `#9 ERD` | ✅ Hecho |
 | `T-05` | `[contract]` | Crear `contracts/openapi/v1.yaml` (8 endpoints `v1.0.1`) y `session-dto.schema.json` | `T-04` | `ADR-0003`, `ADR-0005` | ✅ Hecho |
 | `T-06` | `[scaffold/chore]` `[docs]` | Crear motor `scripts/sync-architecture.py` (SQL → ERD + SemVer) + `AGENTS.md` | `T-04` | `estandar-diagramas.md` | ✅ Hecho |
-| `T-07` | `[scaffold/chore]` `[audit/validate]` | Crear `.github/workflows/ci.yml` (`sync-architecture.py --check`, `tsc`, `vitest`) | `T-06` | `#11 CI/CD`, `ADR-0006` | 🟡 Siguiente |
-| `T-08` | `[contract]` | Definir tipos y `KeyboardLayoutPort` en `packages/keyboard-layouts` (+ `x-architecture`) | `T-05` | `#10b Interfaces`, `ADR-0001` | ⚪ Pendiente |
-| `T-09` | `[feat:core]` | Implementar geometrías físicas **ANSI**, **ISO (`IntlBackslash`)** y **JIS** + mapa de dedos | `T-08` | `ADR-0001`, `#3 Flujo` | ⚪ Pendiente |
-| `T-10` | `[feat:core]` `[test]` | Implementar layouts lógicos (`es-LA`, `es-ES`, `en-US`, `colemak`) + suite TDD `layouts.test.ts` | `T-09` | `ADR-0001` | ⚪ Pendiente |
-| `T-11` | `[contract]` | Definir `SessionControllerPort`, `ClockPort`, `TelemetrySinkPort` y DTOs en `packages/typing-engine` | `T-05` | `#10a/#10b`, `session-dto.schema.json` | ⚪ Pendiente |
-| `T-12` | `[feat:core]` | Implementar `GraphemeValidator` (ASCII 32–126 + Unicode NFC + *dead keys* + `Enter`) | `T-11` | `#3 Flujo`, `ADR-0001` | ⚪ Pendiente |
-| `T-13` | `[feat:core]` | Implementar `SessionStateMachine`, `MetricsCalculator` (WPM/`avancePct`/`ikiMs`) e `IntegrityEvaluator` (`paste` guard) | `T-12` | `#5 Estados`, `#12 STRIDE`, `#13 Dataflow` | ⚪ Pendiente |
-| `T-14` | `[test]` `[audit/validate]` | Suite TDD `typing-engine.test.ts` (9 casos borde con `FakeClock`) + cierre `docs/pm/sprint-01.md` | `T-13` | `#3 Matriz TDD`, `NFR-01` | ⚪ Pendiente |
+| `T-07` | `[scaffold/chore]` `[audit/validate]` | Crear `.github/workflows/ci.yml` (`sync-architecture.py --check`, `tsc`, `vitest`) | `T-06` | `#11 CI/CD`, `ADR-0006` | ✅ Hecho |
+| `T-08` | `[contract]` | Definir tipos y `KeyboardLayoutPort` en `packages/keyboard-layouts` (+ `x-architecture`) | `T-05` | `#10b Interfaces`, `ADR-0001` | ✅ Hecho |
+| `T-09` | `[feat:core]` | Implementar geometrías físicas **ANSI**, **ISO (`IntlBackslash`)** y **JIS** + mapa de dedos | `T-08` | `ADR-0001`, `#3 Flujo` | ✅ Hecho |
+| `T-10` | `[feat:core]` `[test]` | Implementar layouts lógicos (`es-LA`, `es-ES`, `en-US`, `colemak`) + suite TDD `layouts.test.ts` | `T-09` | `ADR-0001` | ✅ Hecho |
+| `T-11` | `[contract]` | Definir `SessionControllerPort`, `ClockPort`, `TelemetrySinkPort` y DTOs en `packages/typing-engine` | `T-05` | `#10a/#10b`, `session-dto.schema.json` | ✅ Hecho |
+| `T-12` | `[feat:core]` | Implementar `GraphemeValidator` (ASCII 32–126 + Unicode NFC + *dead keys* + `Enter`) | `T-11` | `#3 Flujo`, `ADR-0001` | ✅ Hecho |
+| `T-13` | `[feat:core]` | Implementar `SessionStateMachine`, `MetricsCalculator` (WPM/`avancePct`/`ikiMs`) e `IntegrityEvaluator` (`paste` guard) | `T-12` | `#5 Estados`, `#12 STRIDE`, `#13 Dataflow` | ✅ Hecho |
+| `T-14` | `[test]` `[audit/validate]` | Suite TDD `typing-engine.test.ts` (9 casos borde con `FakeClock`) + cierre `docs/pm/sprint-01.md` | `T-13` | `#3 Matriz TDD`, `NFR-01` | ✅ Hecho |
 
 ### Sprint 2 — `content-packs`, Landing *Try-before-Login* y Board `< 16 ms` (`T-15` a `T-24` · 🟢 Fase 1)
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-15` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Progresivo (`jjj/kkk` → frases positivas, poesía, correos) + tests NFC | `T-12` | `analisis-exploratorio.md` (Sec. 7.4) | ⚪ Pendiente |
+| `T-15` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Progresivo (`jjj/kkk` → frases positivas, poesía, correos) + tests NFC | `T-12` | `analisis-exploratorio.md` (Sec. 7.4) | 🟡 Siguiente |
 | `T-16` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Código (**C, C++, Lisp**) y **AI-Era (JSON/Scripts/Prompts)** + tests ASCII | `T-15` | `analisis-exploratorio.md` (Océanos #3 y #4) | ⚪ Pendiente |
 | `T-17` | `[scaffold/chore]` | Scaffold `apps/web` (Vite + TypeScript + SolidJS + `x-architecture`) + *smoke test* build | `T-14` | `ADR-0002`, `ADR-0006` | ⚪ Pendiente |
 | `T-18` | `[feat:core]` | Implementar adaptadores cliente: `DomInputAdapter`, `BrowserClockAdapter` y `IndexedDbStorageAdapter` | `T-17` | `#10a Core Hexagonal`, `NFR-05` | ⚪ Pendiente |
@@ -198,3 +198,4 @@
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Creación del Plan Maestro Estandarizado de Sprints (Scrum + Kanban + Contract-First) cubriendo los 42 archivos del repositorio. |
 | `v1.1.0` | 2026-12-30 | Baseline | Agregado catálogo correlacionado de **50 tareas (`T-01` a `T-50`)** con dependencias progresivas y enlace a `AGENTS.md`. |
+| `v1.2.0` | 2026-12-30 | Baseline | Sprint 1 cerrado al 100% (`T-01` a `T-14` ✅ Hecho; `12/12` tests TDD y `tsc --noEmit` en verde). `T-15` marcada como siguiente (Sprint 2). |

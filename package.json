@@ -8,11 +8,18 @@
     "apps/*"
   ],
   "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "docs:dev": "python scripts/docs-server.py --port 8080",
     "docs:manifest": "python scripts/docs-server.py --generate-manifest",
     "arch:sync": "python scripts/sync-architecture.py --sync",
     "arch:check": "python scripts/sync-architecture.py --check",
     "arch:watch": "python scripts/sync-architecture.py --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
   },
   "engines": {
     "node": ">=20.0.0"

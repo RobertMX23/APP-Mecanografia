@@ -1,6 +1,6 @@
 {
-  "fingerprint": "78d3bf89fd1d1069",
-  "generatedAt": "2026-12-30T23:35:30.083330+00:00",
+  "fingerprint": "dc3be7cdd213d0cb",
+  "generatedAt": "2026-12-30T23:42:36.265798+00:00",
   "totalDocs": 24,
   "totalDiagrams": 15,
   "docs": [
@@ -197,7 +197,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -206,8 +206,8 @@
       "path": "docs/pm/sprint-01.md",
       "folder": "pm",
       "label": "Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal",
-      "version": "v1.0.2",
-      "status": "En progreso",
+      "version": "v1.1.0",
+      "status": "Completado",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },

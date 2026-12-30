@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Contexto y Gobierno para Agentes (APP-Mecanografia)
 
-**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.0.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
+**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.1.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
 **Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` + el sprint activo antes de modificar código.
 
 ---
@@ -21,11 +21,12 @@
 2. **Núcleo Hexagonal Puro (`ADR-0001`):** `packages/typing-engine` y `packages/keyboard-layouts` tienen **0 imports del DOM (`window`, `document`, `fetch`)**. Toda dependencia externa entra por puertos (`ClockPort`, `TelemetrySinkPort`, `KeyboardLayoutPort`).
 3. **Presupuesto de Latencia (`NFR-01`):** El loop de tecla (`keydown → paint`) corre 100% *local-first* en **`< 16 ms` P99** (SolidJS mutación granular + `translate3d`, cero red en el loop).
 4. **Estándares de Teclado y Texto:** Separar `KeyboardEvent.code` (físico **ANSI / ISO `IntlBackslash` / JIS**) de `KeyboardEvent.key` normalizado a **Unicode NFC** o **ASCII (32–126)**.
-5. **Integridad y ACID (`ADR-0004`, `ADR-0005`):**
+5. **Estándar de APIs Google AIP-148 (`google.aip.dev/148`):** En recursos JSON/REST de `services/api-go`, usar campos estándar (`display_name` ≤ 63 chars, `title`, `create_time`, `update_time`, `expire_time`, `etag`).
+6. **Integridad y ACID (`ADR-0004`, `ADR-0005`):**
    * En `merge-guest`: `UPSERT keyboard_profiles` antes de `INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING`.
    * En certificación: consumo atómico SQL de `challenge_id` (`409 Conflict` si ya usado/expirado) + validación IKI síncrona `< 50 ms` en `api-go` + firma Ed25519.
-6. **ADRs Inmutables (Google Cloud):** Nunca borrar ni reescribir decisiones históricas; para cambiar una decisión, crear un nuevo ADR y marcar el anterior como `Superseded`.
-7. **Living Documentation:** Tras cualquier cambio en `contracts/sql/001_init.sql` o `docs/`, ejecutar:
+7. **ADRs Inmutables (Google Cloud):** Nunca borrar ni reescribir decisiones históricas; para cambiar una decisión, crear un nuevo ADR y marcar el anterior como `Superseded`.
+8. **Living Documentation:** Tras cualquier cambio en `contracts/sql/001_init.sql` o `docs/`, ejecutar:
    ```powershell
    python scripts/sync-architecture.py --sync --bump
    python scripts/sync-architecture.py --check
@@ -50,9 +51,21 @@
 
 ---
 
-## 5. Comandos de Verificación Local
+## 5. Formato Estándar de Tarea (*Agent-Ready Task Spec*)
+Para ejecutar cualquier tarea `T-XX` con máxima precisión, usar esta ficha compacta:
+* **Rol:** perfil técnico exacto (ej. *Staff TypeScript Engineer — Hexagonal Core & TDD*).
+* **Dependencias:** IDs previos en `✅ Hecho`.
+* **Referencias:** ADRs, NFRs, contratos (`contracts/*`) y diagramas aplicables.
+* **Alcance:** archivos exactos a **Crear** / **Editar**.
+* **Reglas:** Clean Code, 0 DOM en `packages/*`, `"x-architecture"`, `@adr`/`@contract`/`@nfr`, **Google AIP-148** en APIs.
+* **Instrucciones + Verificación (DoD):** pasos concretos y comando verificable en verde (`npm test`, `npm run typecheck`, `sync-architecture.py --check`).
+
+---
+
+## 6. Comandos de Verificación Local
 ```powershell
 python scripts/docs-server.py --port 8080          # Hub + Visor ELK + Inventario + Lector
 python scripts/sync-architecture.py --check        # Verifica sincronía SQL <-> ERD
+npm run typecheck                                  # Verifica tipos estrictos TS
 npm test                                           # Ejecuta suite TDD de packages/*
 ```

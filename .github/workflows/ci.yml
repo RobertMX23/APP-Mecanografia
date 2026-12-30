@@ -1,0 +1,35 @@
+name: CI — Quality Gates SWEBOK (Contract-First)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  living-docs-and-contracts:
+    name: Living Documentation & SQL-ERD Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Verificar sincronía contracts/sql/001_init.sql <-> modelo-datos-erd.md
+        run: python scripts/sync-architecture.py --check
+
+  core-packages-tdd:
+    name: TypeScript Typecheck & TDD (packages/*)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Instalar dependencias del monorepo
+        run: npm ci
+      - name: Verificar tipos estrictos (tsc --noEmit)
+        run: npm run typecheck
+      - name: Ejecutar suite TDD (keyboard-layouts & typing-engine)
+        run: npm test

@@ -14,6 +14,7 @@
 ## 1. Diagrama de Flujo Técnico Extendido (End-to-End)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TD
     %% =========================================================
     %% FASE 0: INICIALIZACION Y CARGA DE CONTENIDO

@@ -13,6 +13,7 @@
 ## 1. Diagrama C4 Nivel 3 — Arquitectura Hexagonal (Puertos y Adaptadores)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TB
     %% =========================================================
     %% ADAPTADORES DE ENTRADA (DRIVING ADAPTERS)

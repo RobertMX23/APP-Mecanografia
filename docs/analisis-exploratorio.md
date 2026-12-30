@@ -65,6 +65,7 @@ El mercado actual de mecanografía está fragmentado en dos extremos que rara ve
 > **Entregable técnico extendido:** Ver la especificación completa (flujo end-to-end por fases, diagrama de secuencia `< 16 ms`, máquina de estados `stateDiagram-v2` y matriz de casos borde para TDD) en [flujo-input-board-caret.md](./arquitectura/diagramas/flujo-input-board-caret.md).
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TD
     A["Perfil ANSI/ISO/JIS + Track (Progresivo / Código / AI-Agents)"] --> B["Content Loader (IndexedDB / Cloud CDN) → Normalización NFC/ASCII + Sintaxis"]
     C["Usuario pulsa tecla (keydown / composition / paste)"] --> D{"¿Paste, Dead Key o Backspace?"}
@@ -156,6 +157,7 @@ interface TypingSessionState {
 ## 6. Arquitectura Polistack Escalable en GCP
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart LR
     subgraph Client["Plano Cliente (Local-First | Latencia < 16 ms)"]
         UI["Board UI + Teclado Visual ANSI/ISO (TypeScript + SolidJS)"]

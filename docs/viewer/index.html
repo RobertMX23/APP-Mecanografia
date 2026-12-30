@@ -347,6 +347,7 @@
         <button class="ctrl" id="btnZoomIn" title="Acercar (+)">+</button>
         <button class="ctrl" id="btnFit" title="Ajustar a pantalla (0)">Ajustar</button>
         <button class="ctrl" id="btnReset" title="Tamaño real 100%">100%</button>
+        <button class="ctrl" id="btnLayout" title="Alternar motor ELK Ortogonal / Dagre">ELK Ortogonal</button>
         <button class="ctrl" id="btnTheme" title="Cambiar tema">Tema</button>
         <button class="ctrl" id="btnReload" title="Recargar archivos .md">Recargar</button>
         <button class="ctrl" id="btnExport" title="Descargar SVG">SVG</button>
@@ -361,6 +362,18 @@
 
   <script type="module">
     import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+    // Registrar motor ELK ortogonal (con fallback seguro si no hay red)
+    let elkAvailable = false;
+    try {
+      const { default: elkLayouts } = await import(
+        "https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.1.7/dist/mermaid-layout-elk.esm.min.mjs"
+      );
+      mermaid.registerLayoutLoaders(elkLayouts);
+      elkAvailable = true;
+    } catch (err) {
+      console.warn("ELK layout no disponible, usando dagre lineal:", err);
+    }
 
     // Documentos fuente del repositorio (se leen en vivo para estar siempre sincronizados)
     const DOC_SOURCES = [
@@ -402,6 +415,7 @@
       diagrams: [],
       activeIndex: 0,
       theme: "dark",
+      layoutMode: elkAvailable ? "elk" : "dagre",
       scale: 1,
       tx: 0,
       ty: 0,
@@ -425,14 +439,81 @@
       zoomBadge: document.getElementById("zoomBadge")
     };
 
+    function getThemeVariables() {
+      if (state.theme === "dark") {
+        return {
+          darkMode: true,
+          background: "#0d1117",
+          primaryColor: "#161b22",
+          primaryTextColor: "#e6edf3",
+          primaryBorderColor: "#58a6ff",
+          secondaryColor: "#1c2128",
+          secondaryTextColor: "#e6edf3",
+          secondaryBorderColor: "#3fb950",
+          tertiaryColor: "#0d1117",
+          tertiaryTextColor: "#e6edf3",
+          tertiaryBorderColor: "#30363d",
+          lineColor: "#8b949e",
+          textColor: "#e6edf3",
+          mainBkg: "#161b22",
+          nodeBorder: "#58a6ff",
+          clusterBkg: "rgba(22, 27, 34, 0.55)",
+          clusterBorder: "#30363d",
+          edgeLabelBackground: "#0d1117",
+          actorBkg: "#161b22",
+          actorBorder: "#58a6ff",
+          actorTextColor: "#e6edf3",
+          signalColor: "#8b949e",
+          signalTextColor: "#e6edf3",
+          labelBoxBkgColor: "#161b22",
+          labelBoxBorderColor: "#30363d",
+          labelTextColor: "#e6edf3",
+          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          fontSize: "13px"
+        };
+      }
+      return {
+        darkMode: false,
+        background: "#f6f8fa",
+        primaryColor: "#ffffff",
+        primaryTextColor: "#1f2328",
+        primaryBorderColor: "#0969da",
+        secondaryColor: "#f3f4f6",
+        secondaryTextColor: "#1f2328",
+        secondaryBorderColor: "#1a7f37",
+        tertiaryColor: "#f6f8fa",
+        tertiaryTextColor: "#1f2328",
+        tertiaryBorderColor: "#d0d7de",
+        lineColor: "#57606a",
+        textColor: "#1f2328",
+        mainBkg: "#ffffff",
+        nodeBorder: "#0969da",
+        clusterBkg: "rgba(255, 255, 255, 0.75)",
+        clusterBorder: "#d0d7de",
+        edgeLabelBackground: "#f6f8fa",
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        fontSize: "13px"
+      };
+    }
+
     function initMermaid() {
       mermaid.initialize({
         startOnLoad: false,
-        theme: state.theme === "dark" ? "dark" : "default",
+        theme: "base",
+        themeVariables: getThemeVariables(),
+        layout: state.layoutMode,
         securityLevel: "loose",
-        flowchart: { htmlLabels: true, curve: "basis" },
+        flowchart: {
+          htmlLabels: false,
+          curve: "linear",
+          padding: 16,
+          nodeSpacing: 40,
+          rankSpacing: 55,
+          useMaxWidth: false
+        },
         sequence: { useMaxWidth: false },
-        state: { useMaxWidth: false }
+        state: { useMaxWidth: false },
+        er: { useMaxWidth: false }
       });
     }
 
@@ -613,8 +694,10 @@
 
       try {
         initMermaid();
+        // Respetar el selector de layout del toolbar sobre cualquier directiva %%{init}%%
+        const cleanCode = d.code.replace(/^%%\{init:[\s\S]*?\}%%\s*/m, "");
         const id = `mermaid-svg-${++state.renderCounter}`;
-        const { svg } = await mermaid.render(id, d.code);
+        const { svg } = await mermaid.render(id, cleanCode);
         els.stage.innerHTML = svg;
 
         // Asegurar dimensiones explícitas para pan & zoom fluido
@@ -735,6 +818,18 @@
       state.tx = 24;
       state.ty = 24;
       applyTransform();
+    });
+
+    const btnLayout = document.getElementById("btnLayout");
+    btnLayout.textContent = state.layoutMode === "elk" ? "ELK Ortogonal" : "Dagre Lineal";
+    btnLayout.addEventListener("click", () => {
+      if (!elkAvailable) {
+        state.layoutMode = "dagre";
+        return;
+      }
+      state.layoutMode = state.layoutMode === "elk" ? "dagre" : "elk";
+      btnLayout.textContent = state.layoutMode === "elk" ? "ELK Ortogonal" : "Dagre Lineal";
+      selectDiagram(state.activeIndex);
     });
 
     document.getElementById("btnTheme").addEventListener("click", () => {

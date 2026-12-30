@@ -12,6 +12,7 @@
 ## 1. Diagrama del Happy Path Completo (End-to-End)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TD
     %% =========================================================
     %% 1. LANDING PAGE Y ENTRADA SIN FRICCION

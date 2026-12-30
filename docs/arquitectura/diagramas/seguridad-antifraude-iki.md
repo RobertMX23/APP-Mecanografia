@@ -13,6 +13,7 @@
 ## 1. Diagrama de Amenazas y Defensa en Profundidad (`flowchart TD`)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TD
     %% =========================================================
     %% VECTORES DE AMENAZA (STRIDE)

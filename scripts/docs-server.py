@@ -82,7 +82,11 @@ def extract_mermaid_blocks(markdown: str, default_title: str) -> list[dict[str, 
         else:
             if re.match(r"^```\s*$", line.strip()):
                 code = "\n".join(buf).strip()
-                first_line = (code.splitlines()[0] if code else "").strip()
+                non_comment_lines = [
+                    ln.strip() for ln in code.splitlines()
+                    if ln.strip() and not ln.strip().startswith("%%")
+                ]
+                first_line = non_comment_lines[0] if non_comment_lines else ""
                 diagram_type = first_line.split()[0] if first_line else "mermaid"
                 blocks.append(
                     {

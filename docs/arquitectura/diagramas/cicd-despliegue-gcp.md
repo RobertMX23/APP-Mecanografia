@@ -13,6 +13,7 @@
 ## 1. Diagrama de Pipeline CI/CD y Despliegue Multi-Entorno (`flowchart LR`)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart LR
     %% =========================================================
     %% 1. CONTROL DE VERSIONES (GITHUB)

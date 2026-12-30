@@ -13,6 +13,7 @@
 ## 1. Diagrama C4 Nivel 1 — System Context (`flowchart TB`)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TB
     %% =========================================================
     %% ACTORES HUMANOS

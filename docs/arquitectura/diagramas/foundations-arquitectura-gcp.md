@@ -13,6 +13,7 @@
 ## 1. Diagrama Foundations / Capstone (5 Capas + Stack GCP)
 
 ```mermaid
+%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%
 flowchart TB
     %% =========================================================
     %% CAPA 1: PRESENTACION & CLIENTE LOCAL-FIRST

@@ -62,10 +62,12 @@ Para ejecutar cualquier tarea `T-XX` con máxima precisión, usar esta ficha com
 
 ---
 
-## 6. Comandos de Verificación Local
+## 6. Comandos de Verificación Local (Entornos Aislados en el Proyecto)
+> **Regla de entorno:** Todo corre dentro de la carpeta del proyecto usando `.venv\` (Python) y `node_modules\` (Node/npm), ambos ignorados en `.gitignore`.
+
 ```powershell
-python scripts/docs-server.py --port 8080          # Hub + Visor ELK + Inventario + Lector
-python scripts/sync-architecture.py --check        # Verifica sincronía SQL <-> ERD
-npm run typecheck                                  # Verifica tipos estrictos TS
-npm test                                           # Ejecuta suite TDD de packages/*
+.\.venv\Scripts\python.exe scripts/docs-server.py --port 8080     # Hub + Visor ELK + Inventario + Lector
+.\.venv\Scripts\python.exe scripts/sync-architecture.py --check   # Verifica sincronía SQL <-> ERD
+npm run typecheck                                                 # Verifica tipos estrictos TS
+npm test                                                          # Ejecuta suite TDD de packages/*
 ```

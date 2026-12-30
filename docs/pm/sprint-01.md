@@ -1,0 +1,37 @@
+# Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal
+
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `En progreso`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
+**Última actualización:** `2026-12-30`  
+**Fase:** Fase 1 (MVP — 🟢 Ítem #1 del Semáforo)  
+**Duración estimada:** `3 – 4 semanas`
+
+---
+
+## 1. Objetivo del Sprint
+Construir el **cimiento técnico y runtime escalable** del monorepo polistack (`ADR-0006`) bajo **Contract-First + Clean Architecture + SWEBOK**, garantizando:
+1. Contratos ejecutables (`SQL`, `OpenAPI v1`, `JSON Schema`) que gobiernan el código y **sincronizan automáticamente los diagramas y sus versiones**.
+2. Núcleo hexagonal puro (`packages/keyboard-layouts` + `packages/typing-engine`) con **0 dependencias del DOM**, latencia `< 1 ms` en lógica y **100% TDD** en los 9 casos borde críticos.
+
+---
+
+## 2. Tablero de Tareas del Sprint 1
+
+| # | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*) |
+| :-: | :--- | :--- | :---: | :--- |
+| **1.1** | **Scaffold del Monorepo & `.gitignore`** | `README.md`, `.gitignore` (incluyendo `.devtools/`, `.docs-cache/`, `tmp-diagrams/`), `package.json` workspaces, `tsconfig.base.json` y estructura `ADR-0006`. | ✅ Hecho | Estructura creada; `npm install` y `tsc --noEmit` pasan en limpio. |
+| **1.2** | **Contratos Ejecutables (`contracts/`)** | `contracts/sql/001_init.sql` (8 entidades Vista `#9`), `contracts/openapi/v1.yaml` (6 endpoints `api-go`), `contracts/schemas/session-dto.schema.json`. | ✅ Hecho | Consistencia 1:1 con `inventario-variables-contratos.md`. |
+| **1.3** | **Motor *Code → Diagrama + Versionado*** | `scripts/sync-architecture.py` (`--sync`, `--check`, `--watch`, `--bump`) que parsea `001_init.sql` → regenera `erDiagram` en `modelo-datos-erd.md` y sube versión SemVer + botón **Animar flujo** en `docs/viewer/index.html`. | ✅ Hecho | Editar `001_init.sql` regenera el ERD y el visor en `localhost:8080` se actualiza en `< 2 s`. |
+| **1.4** | **CI / Quality Gates SWEBOK** | `.github/workflows/ci.yml` con filtros por ruta: lint, `tsc --noEmit`, `vitest` y `python scripts/sync-architecture.py --check`. | 🟡 Siguiente | Workflow verde protegiendo sincronía código ↔ diagramas. |
+| **1.5** | **`packages/keyboard-layouts`** | `PhysicalLayoutRegistry` (ANSI, ISO con `IntlBackslash`, JIS), `LogicalLayoutMapper` (`es-LA`, `es-ES`, `en-US`, `colemak`) y mapa de dedos + tests unitarios. | ⚪ Pendiente | 100% tests unitarios verdes para ANSI/ISO/JIS y asignación de dedos. |
+| **1.6** | **`packages/typing-engine` (Hexagonal + TDD)** | `SessionControllerPort`, `ClockPort`, `TelemetrySinkPort`, `SessionStateMachine`, `GraphemeValidator` (ASCII + Unicode NFC), `MetricsCalculator` y `IntegrityEvaluator` (`paste` guard + `ikiMs`). | ⚪ Pendiente | 0 imports DOM; 100% de los **9 casos borde** en verde con `FakeClock`. |
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | En progreso | Creación del plan detallado del Sprint 1 incluyendo el motor automático *Code → Diagrama* (`1.3`). |

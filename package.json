@@ -1,0 +1,20 @@
+{
+  "name": "app-mecanografia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "APP-Mecanografia — Monorepo Polistack Contract-First (Local-First < 16ms + GCP)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "docs:dev": "python scripts/docs-server.py --port 8080",
+    "docs:manifest": "python scripts/docs-server.py --generate-manifest",
+    "arch:sync": "python scripts/sync-architecture.py --sync",
+    "arch:check": "python scripts/sync-architecture.py --check",
+    "arch:watch": "python scripts/sync-architecture.py --watch"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

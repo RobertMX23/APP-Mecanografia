@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -39,6 +39,8 @@
 | `prevCaretIndex` | `number` | `InputResultDTO` | Índice del caret antes de procesar la tecla (para diff visual). |
 | `nextCaretIndex` | `number` | `InputResultDTO` | Índice del caret después de procesar la tecla (`translate3d`). |
 | `triggerShake` | `boolean` | `InputResultDTO` | Indica al Board si debe disparar feedback visual de bloqueo (modo `strict`). |
+| `avancePct` | `number` | `SessionMetricsDTO` | Porcentaje de avance en vivo `(caretIndex / graphemeCount) * 100` (Dataflow `#13`). |
+| `challenge_id` | `UUID` | `CertificationRequest` | Nonce de un solo uso emitido por `api-go` para validar sesiones de certificación (`ADR-0005`). |
 
 ---
 
@@ -102,3 +104,4 @@
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Inventario canónico Contract-First: Enums, DTOs del Core, Entidades SQL/BQ/IDB, Endpoints API v1 y Variables GCP. |
+| `v1.0.1` | 2026-12-30 | Baseline | Agregados campos `avancePct` (Dataflow `#13`) y `challenge_id` (`ADR-0005` / STRIDE `#12`). |

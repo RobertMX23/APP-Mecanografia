@@ -1,7 +1,7 @@
 {
-  "fingerprint": "54d8ff5bbca7dc04",
-  "generatedAt": "2026-12-30T21:30:28.271139+00:00",
-  "totalDocs": 21,
+  "fingerprint": "64fb615d5053c6bd",
+  "generatedAt": "2026-12-30T21:49:56.112138+00:00",
+  "totalDocs": 22,
   "totalDiagrams": 15,
   "docs": [
     {
@@ -17,7 +17,7 @@
       "path": "docs/analisis-exploratorio.md",
       "folder": ".",
       "label": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
-      "version": "v1.3.0",
+      "version": "v1.4.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 2
@@ -53,7 +53,7 @@
       "path": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
       "label": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 1
@@ -161,7 +161,7 @@
       "path": "docs/arquitectura/glosario-vocabulario.md",
       "folder": "arquitectura",
       "label": "Glosario e Inventario de Vocabulario Técnico",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -170,7 +170,7 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -181,6 +181,15 @@
       "label": "Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)",
       "version": "v1.0.0",
       "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/sprint-01.md",
+      "folder": "pm",
+      "label": "Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal",
+      "version": "v1.0.0",
+      "status": "En progreso",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },
@@ -214,7 +223,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.3.0",
+      "version": "v1.4.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "4.1 Diagrama de Flujo en Tiempo Real",
@@ -227,7 +236,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.3.0",
+      "version": "v1.4.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "6. Arquitectura Polistack Escalable en GCP",
@@ -318,12 +327,12 @@
       "docLabel": "(#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)",
       "docPath": "docs/arquitectura/diagramas/modelo-datos-erd.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama Entidad-Relación (erDiagram) — Persistencia Polistack (Cloud SQL + BigQuery + IndexedDB)",
       "type": "erDiagram",
-      "code": "erDiagram\n    USER ||--o{ KEYBOARD_PROFILE : \"configura\"\n    USER ||--o{ TYPING_SESSION : \"ejecuta\"\n    USER ||--o{ GHOST_TRACK : \"graba\"\n    USER ||--o{ SKILL_BADGE : \"obtiene\"\n    USER ||--o{ WEAK_KEY_PROFILE : \"tiene\"\n\n    KEYBOARD_PROFILE ||--o{ TYPING_SESSION : \"usado_en\"\n    CONTENT_CAPSULE ||--o{ TYPING_SESSION : \"practicada_en\"\n    CONTENT_CAPSULE ||--o{ GHOST_TRACK : \"pertenece_a\"\n\n    TYPING_SESSION ||--o{ KEYSTROKE_EVENT_BQ : \"genera_en_BigQuery\"\n    TYPING_SESSION ||--o| GHOST_TRACK : \"origina\"\n    TYPING_SESSION ||--o| SKILL_BADGE : \"certifica\"\n\n    USER {\n        uuid user_id PK\n        string auth_provider \"google | github | email\"\n        string email UK\n        string display_name\n        timestamp created_at\n    }\n\n    KEYBOARD_PROFILE {\n        uuid profile_id PK\n        uuid user_id FK\n        string physical_standard \"ANSI | ISO | JIS\"\n        string layout_id \"es-LA-qwerty | es-ES-qwerty | en-US-qwerty | colemak\"\n        string charset_mode \"ascii | unicode\"\n        boolean is_default\n    }\n\n    CONTENT_CAPSULE {\n        uuid capsule_id PK\n        string track_type \"fundamentos | positivo | poesia | correo | noticias | codigo | ai_agents\"\n        string language \"es | en | bilingual\"\n        string charset_mode \"ascii | unicode\"\n        int difficulty_level \"1..10\"\n        boolean validate_newlines\n        text raw_text_nfc\n        int grapheme_count\n        string source_type \"curated | news_pipeline | adaptive\"\n        timestamp published_at\n    }\n\n    TYPING_SESSION {\n        uuid session_id PK\n        uuid user_id FK \"nullable en Guest Mode\"\n        string guest_id \"IndexedDB local ID\"\n        uuid profile_id FK\n        uuid capsule_id FK\n        string error_policy \"flow | strict | diacritic-tolerant\"\n        float gross_wpm\n        float net_wpm\n        float accuracy_pct\n        float integrity_score \"0.0..1.0 antifraude IKI\"\n        boolean is_certifiable\n        timestamp completed_at\n    }\n\n    KEYSTROKE_EVENT_BQ {\n        uuid session_id FK \"Particionado por fecha en BigQuery\"\n        int seq_idx\n        float timestamp_ms\n        float iki_ms \"Inter-Key Interval\"\n        string physical_code \"KeyboardEvent.code\"\n        string expected_char \"NFC\"\n        string actual_char \"NFC\"\n        boolean is_correct\n        boolean is_dead_key_composed\n        int caret_index\n    }\n\n    GHOST_TRACK {\n        uuid ghost_id PK\n        uuid user_id FK\n        uuid capsule_id FK\n        uuid session_id FK\n        float net_wpm\n        string timeline_blob_uri \"Cloud Storage / JSON compacto\"\n        timestamp created_at\n    }\n\n    SKILL_BADGE {\n        uuid badge_id PK\n        uuid user_id FK\n        uuid session_id FK\n        string track_type\n        string physical_standard \"ANSI | ISO | JIS\"\n        float net_wpm\n        float accuracy_pct\n        json open_badge_v3_payload \"Open Badges 3.0\"\n        string signature_hash \"Ed25519 / HMAC\"\n        string public_verify_url\n        timestamp issued_at\n    }\n\n    WEAK_KEY_PROFILE {\n        uuid user_id FK\n        string bigram_key \"ej. 'qu', '{}', 'ñ+a'\"\n        float avg_iki_ms\n        float error_rate\n        timestamp updated_at\n    }"
+      "code": "erDiagram\n    USERS ||--o{ KEYBOARD_PROFILES : \"user_id\"\n    USERS ||--o{ TYPING_SESSIONS : \"user_id\"\n    KEYBOARD_PROFILES ||--o{ TYPING_SESSIONS : \"profile_id\"\n    CONTENT_CAPSULES ||--o{ TYPING_SESSIONS : \"capsule_id\"\n    USERS ||--o{ GHOST_TRACKS : \"user_id\"\n    CONTENT_CAPSULES ||--o{ GHOST_TRACKS : \"capsule_id\"\n    TYPING_SESSIONS ||--o{ GHOST_TRACKS : \"session_id\"\n    USERS ||--o{ SKILL_BADGES : \"user_id\"\n    TYPING_SESSIONS ||--o{ SKILL_BADGES : \"session_id\"\n    USERS ||--o{ WEAK_KEY_PROFILES : \"user_id\"\n    TYPING_SESSIONS ||--o{ KEYSTROKE_EVENT_BQ : \"pubsub_to_bigquery\"\n\n    USERS {\n        uuid user_id PK\n        string auth_provider\n        string email UK\n        string display_name\n        timestamp created_at\n    }\n\n    KEYBOARD_PROFILES {\n        uuid profile_id PK\n        uuid user_id FK\n        string physical_standard\n        string layout_id\n        string charset_mode\n        boolean is_default\n    }\n\n    CONTENT_CAPSULES {\n        uuid capsule_id PK\n        string track_type\n        string language\n        string charset_mode\n        int difficulty_level\n        boolean validate_newlines\n        text raw_text_nfc\n        int grapheme_count\n        string source_type\n        timestamp published_at\n    }\n\n    TYPING_SESSIONS {\n        uuid session_id PK\n        uuid user_id FK\n        string guest_id\n        uuid profile_id FK\n        uuid capsule_id FK\n        string error_policy\n        float gross_wpm\n        float net_wpm\n        float accuracy_pct\n        float integrity_score\n        boolean is_certifiable\n        timestamp completed_at\n    }\n\n    GHOST_TRACKS {\n        uuid ghost_id PK\n        uuid user_id FK\n        uuid capsule_id FK\n        uuid session_id FK\n        float net_wpm\n        text timeline_blob_uri\n        timestamp created_at\n    }\n\n    SKILL_BADGES {\n        uuid badge_id PK\n        uuid user_id FK\n        uuid session_id FK,UK\n        string track_type\n        string physical_standard\n        float net_wpm\n        float accuracy_pct\n        json open_badge_v3_payload\n        string signature_hash\n        text public_verify_url\n        timestamp issued_at\n    }\n\n    WEAK_KEY_PROFILES {\n        uuid user_id PK,FK\n        string bigram_key PK\n        float avg_iki_ms\n        float error_rate\n        timestamp updated_at\n    }\n\n    KEYSTROKE_EVENT_BQ {\n        uuid session_id FK \"BigQuery particionado\"\n        int seq_idx\n        float timestamp_ms\n        float iki_ms\n        string physical_code\n        string expected_char\n        string actual_char\n        boolean is_correct\n        boolean is_dead_key_composed\n        int caret_index\n    }"
     },
     {
       "index": 10,

@@ -396,6 +396,24 @@
       height: auto;
     }
 
+    /* Animación opcional de flujo en vivo sobre aristas SVG */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+
+    body.animate-flow .stage svg path.flowchart-link,
+    body.animate-flow .stage svg .edgePath path,
+    body.animate-flow .stage svg .edge-pattern-solid {
+      stroke-dasharray: 8 6 !important;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    button.ctrl.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .status-banner {
       position: absolute;
       top: 50%;
@@ -455,6 +473,7 @@
         <button class="ctrl" id="btnFit" title="Ajustar a pantalla (0)">Ajustar</button>
         <button class="ctrl" id="btnReset" title="Tamaño real 100%">100%</button>
         <button class="ctrl" id="btnLayout" title="Alternar motor ELK Ortogonal / Dagre">ELK Ortogonal</button>
+        <button class="ctrl" id="btnAnimate" title="Animar flujo de aristas SVG">Animar flujo</button>
         <button class="ctrl" id="btnTheme" title="Cambiar tema">Tema</button>
         <button class="ctrl" id="btnReload" title="Recargar archivos .md">Recargar</button>
         <button class="ctrl" id="btnExport" title="Descargar SVG">SVG</button>
@@ -977,6 +996,13 @@
       state.layoutMode = state.layoutMode === "elk" ? "dagre" : "elk";
       btnLayout.textContent = state.layoutMode === "elk" ? "ELK Ortogonal" : "Dagre Lineal";
       selectDiagram(state.activeIndex);
+    });
+
+    const btnAnimate = document.getElementById("btnAnimate");
+    btnAnimate.addEventListener("click", () => {
+      const on = document.body.classList.toggle("animate-flow");
+      btnAnimate.classList.toggle("active", on);
+      btnAnimate.textContent = on ? "● Animando" : "Animar flujo";
     });
 
     document.getElementById("btnTheme").addEventListener("click", () => {

@@ -1,7 +1,7 @@
 # Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.3.0`  
+**Versión:** `v1.4.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`
@@ -319,7 +319,7 @@ app-MECANOGRAFIA/
 ```
 
 ### 8.3 Hoja de Ruta Alineada al Semáforo (Fase 1 MVP → Fase 2 V1.1 → Fase 3 V2)
-* 🟢 **Sprint 1 — Scaffold, Contratos, CI y Core Hexagonal (Ítem #1):** Generar el monorepo (`contracts/`, `.github/workflows/ci.yml`, `packages/keyboard-layouts`, `packages/typing-engine`), implementar puertos hexagonales (`SessionControllerPort`, `ClockPort`), `paste` guard + captura `ikiMs` y pasar el 100% de la matriz TDD de 9 casos borde (ANSI/ISO/JIS, ASCII/Unicode NFC, *dead keys*, `Backspace`, `Enter`).
+* 🟢 **Sprint 1 — Scaffold, Contratos, Motor *Code→Diagrama*, CI y Core Hexagonal (Ítem #1 — ver [sprint-01.md](./pm/sprint-01.md)):** Generar el monorepo (`contracts/`, `.github/workflows/ci.yml`, `packages/keyboard-layouts`, `packages/typing-engine`), motor automático `scripts/sync-architecture.py` (sincronía SQL → ERD + SemVer), puertos hexagonales (`SessionControllerPort`, `ClockPort`), `paste` guard + captura `ikiMs` y pasar el 100% de la matriz TDD de 9 casos borde.
 * 🟢 **Sprint 2 — Landing *Try-before-Login*, Board `< 16 ms` y 4 Tracks MVP (Ítems #2, #3 y #4):** Construir `apps/web` (SolidJS) con Landing interactiva sin registro, persistencia *Guest* en `IndexedDB`, teclado visual ANSI/ISO, resaltado de sintaxis y `packages/content-packs` (**Progresivo `jjj/kkk` → Frases/Poesía/Correos + Código C/C++/Lisp + AI-Era JSON/Scripts/Prompts**).
 * 🟢 **Sprint 3 — OpenAPI v1, `api-go`, Guest Merge y GCP Base:** Implementar `contracts/openapi/v1.yaml`, `001_init.sql`, `services/api-go` (`POST /v1/auth/merge-guest`, `POST /v1/sessions` → Pub/Sub) y base `infra/gcp/` en Terraform (`min-instances=0`).
 * 🟢 **Sprint 4 — Cierre Fase 1 (E2E `< 16 ms`, SLOs y Deploy `dev/staging`):** Validar `NFR-01` (`< 16 ms P99`) con Playwright, probar flujo *offline-first* completo y publicar MVP en Cloud CDN + Cloud Run.
@@ -336,3 +336,4 @@ app-MECANOGRAFIA/
 | `v1.1.0` | 2026-12-30 | En revisión | Tabla final de 11 Océanos Azules + Océano Rojo con semáforo, tiempos SWEBOK/GCP y progresión de contenidos. |
 | `v1.2.0` | 2026-12-30 | Baseline | Actualización del diagrama de flujo en tiempo real y enlace al entregable técnico extendido. |
 | `v1.3.0` | 2026-12-30 | Baseline | Alineación Contract-First de Sección 8: contratos hexagonales, scaffold con `contracts/` + `.github/` + `content-packs/` (`ADR-0006`) y Sprints corregidos al semáforo (WordTris movido a Fase 3). |
+| `v1.4.0` | 2026-12-30 | Baseline | Incorporación del motor automático *Code → Diagrama* (`scripts/sync-architecture.py`) en Sprint 1 y enlace al plan detallado en `docs/pm/sprint-01.md`. |

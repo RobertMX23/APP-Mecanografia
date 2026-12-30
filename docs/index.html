@@ -372,7 +372,7 @@
       docsGrid.innerHTML = textDocs.map((d) => `
         <a class="item-card" href="./reader/index.html?doc=${encodeURIComponent(d.path)}">
           <div class="item-top">
-            <span class="item-num">${escapeHtml(d.folder === "arquitectura/adr" ? "ADR" : d.folder === "." ? "Estrategia" : "Doc")}</span>
+            <span class="item-num">${escapeHtml(d.folder === "pm" ? "PM / Sprint" : d.folder === "arquitectura/adr" ? "ADR" : d.folder === "." ? "Estrategia" : "Doc")}</span>
             <span class="item-ver">${escapeHtml(d.version)} · ${escapeHtml(d.status)}</span>
           </div>
           <div class="item-name">${escapeHtml(d.label)}</div>

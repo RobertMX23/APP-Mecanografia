@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app-mecanografia.dev/schemas/session-dto.schema.json",
+  "title": "APP-Mecanografia Core DTOs (Contract-First v1.0.0)",
+  "type": "object",
+  "$defs": {
+    "PhysicalStandard": {
+      "type": "string",
+      "enum": ["ANSI", "ISO", "JIS"]
+    },
+    "CharsetMode": {
+      "type": "string",
+      "enum": ["ascii", "unicode"]
+    },
+    "ErrorPolicy": {
+      "type": "string",
+      "enum": ["flow", "strict", "diacritic-tolerant"]
+    },
+    "KeyboardProfile": {
+      "type": "object",
+      "required": ["physical", "layoutId", "charsetMode"],
+      "properties": {
+        "physical": { "$ref": "#/$defs/PhysicalStandard" },
+        "layoutId": { "type": "string", "minLength": 2 },
+        "charsetMode": { "$ref": "#/$defs/CharsetMode" }
+      },
+      "additionalProperties": false
+    },
+    "KeyInputDTO": {
+      "type": "object",
+      "required": ["physicalCode", "key", "isComposing", "isDeadKey", "isPaste", "timestampMs"],
+      "properties": {
+        "physicalCode": { "type": "string" },
+        "key": { "type": "string" },
+        "isComposing": { "type": "boolean" },
+        "isDeadKey": { "type": "boolean" },
+        "isPaste": { "type": "boolean" },
+        "timestampMs": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

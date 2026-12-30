@@ -1,0 +1,48 @@
+# Dependencias y builds
+node_modules/
+dist/
+build/
+.turbo/
+.vite/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Go
+services/api-go/bin/
+*.exe
+*.test
+*.out
+
+# Terraform / GCP
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Herramientas internas de inspección/animación local (no subir a producción)
+.devtools/
+.docs-cache/
+tmp-diagrams/
+*.local.svg
+*.local.png
+
+# SO y editores
+.DS_Store
+Thumbs.db
+.vscode/*.log

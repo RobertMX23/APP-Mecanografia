@@ -1,7 +1,7 @@
 # Entregable Técnico (#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -12,112 +12,114 @@
 
 ## 1. Diagrama Entidad-Relación (`erDiagram`) — Persistencia Polistack (Cloud SQL + BigQuery + IndexedDB)
 
+> **Living Documentation:** El bloque siguiente se sincroniza automáticamente desde [001_init.sql](../../../contracts/sql/001_init.sql) mediante `python scripts/sync-architecture.py --sync`.
+
+<!-- AUTO-GENERATED:ERD:START -->
 ```mermaid
 erDiagram
-    USER ||--o{ KEYBOARD_PROFILE : "configura"
-    USER ||--o{ TYPING_SESSION : "ejecuta"
-    USER ||--o{ GHOST_TRACK : "graba"
-    USER ||--o{ SKILL_BADGE : "obtiene"
-    USER ||--o{ WEAK_KEY_PROFILE : "tiene"
+    USERS ||--o{ KEYBOARD_PROFILES : "user_id"
+    USERS ||--o{ TYPING_SESSIONS : "user_id"
+    KEYBOARD_PROFILES ||--o{ TYPING_SESSIONS : "profile_id"
+    CONTENT_CAPSULES ||--o{ TYPING_SESSIONS : "capsule_id"
+    USERS ||--o{ GHOST_TRACKS : "user_id"
+    CONTENT_CAPSULES ||--o{ GHOST_TRACKS : "capsule_id"
+    TYPING_SESSIONS ||--o{ GHOST_TRACKS : "session_id"
+    USERS ||--o{ SKILL_BADGES : "user_id"
+    TYPING_SESSIONS ||--o{ SKILL_BADGES : "session_id"
+    USERS ||--o{ WEAK_KEY_PROFILES : "user_id"
+    TYPING_SESSIONS ||--o{ KEYSTROKE_EVENT_BQ : "pubsub_to_bigquery"
 
-    KEYBOARD_PROFILE ||--o{ TYPING_SESSION : "usado_en"
-    CONTENT_CAPSULE ||--o{ TYPING_SESSION : "practicada_en"
-    CONTENT_CAPSULE ||--o{ GHOST_TRACK : "pertenece_a"
-
-    TYPING_SESSION ||--o{ KEYSTROKE_EVENT_BQ : "genera_en_BigQuery"
-    TYPING_SESSION ||--o| GHOST_TRACK : "origina"
-    TYPING_SESSION ||--o| SKILL_BADGE : "certifica"
-
-    USER {
+    USERS {
         uuid user_id PK
-        string auth_provider "google | github | email"
+        string auth_provider
         string email UK
         string display_name
         timestamp created_at
     }
 
-    KEYBOARD_PROFILE {
+    KEYBOARD_PROFILES {
         uuid profile_id PK
         uuid user_id FK
-        string physical_standard "ANSI | ISO | JIS"
-        string layout_id "es-LA-qwerty | es-ES-qwerty | en-US-qwerty | colemak"
-        string charset_mode "ascii | unicode"
+        string physical_standard
+        string layout_id
+        string charset_mode
         boolean is_default
     }
 
-    CONTENT_CAPSULE {
+    CONTENT_CAPSULES {
         uuid capsule_id PK
-        string track_type "fundamentos | positivo | poesia | correo | noticias | codigo | ai_agents"
-        string language "es | en | bilingual"
-        string charset_mode "ascii | unicode"
-        int difficulty_level "1..10"
+        string track_type
+        string language
+        string charset_mode
+        int difficulty_level
         boolean validate_newlines
         text raw_text_nfc
         int grapheme_count
-        string source_type "curated | news_pipeline | adaptive"
+        string source_type
         timestamp published_at
     }
 
-    TYPING_SESSION {
+    TYPING_SESSIONS {
         uuid session_id PK
-        uuid user_id FK "nullable en Guest Mode"
-        string guest_id "IndexedDB local ID"
+        uuid user_id FK
+        string guest_id
         uuid profile_id FK
         uuid capsule_id FK
-        string error_policy "flow | strict | diacritic-tolerant"
+        string error_policy
         float gross_wpm
         float net_wpm
         float accuracy_pct
-        float integrity_score "0.0..1.0 antifraude IKI"
+        float integrity_score
         boolean is_certifiable
         timestamp completed_at
     }
 
-    KEYSTROKE_EVENT_BQ {
-        uuid session_id FK "Particionado por fecha en BigQuery"
-        int seq_idx
-        float timestamp_ms
-        float iki_ms "Inter-Key Interval"
-        string physical_code "KeyboardEvent.code"
-        string expected_char "NFC"
-        string actual_char "NFC"
-        boolean is_correct
-        boolean is_dead_key_composed
-        int caret_index
-    }
-
-    GHOST_TRACK {
+    GHOST_TRACKS {
         uuid ghost_id PK
         uuid user_id FK
         uuid capsule_id FK
         uuid session_id FK
         float net_wpm
-        string timeline_blob_uri "Cloud Storage / JSON compacto"
+        text timeline_blob_uri
         timestamp created_at
     }
 
-    SKILL_BADGE {
+    SKILL_BADGES {
         uuid badge_id PK
         uuid user_id FK
-        uuid session_id FK
+        uuid session_id FK,UK
         string track_type
-        string physical_standard "ANSI | ISO | JIS"
+        string physical_standard
         float net_wpm
         float accuracy_pct
-        json open_badge_v3_payload "Open Badges 3.0"
-        string signature_hash "Ed25519 / HMAC"
-        string public_verify_url
+        json open_badge_v3_payload
+        string signature_hash
+        text public_verify_url
         timestamp issued_at
     }
 
-    WEAK_KEY_PROFILE {
-        uuid user_id FK
-        string bigram_key "ej. 'qu', '{}', 'ñ+a'"
+    WEAK_KEY_PROFILES {
+        uuid user_id PK,FK
+        string bigram_key PK
         float avg_iki_ms
         float error_rate
         timestamp updated_at
     }
+
+    KEYSTROKE_EVENT_BQ {
+        uuid session_id FK "BigQuery particionado"
+        int seq_idx
+        float timestamp_ms
+        float iki_ms
+        string physical_code
+        string expected_char
+        string actual_char
+        boolean is_correct
+        boolean is_dead_key_composed
+        int caret_index
+    }
 ```
+<!-- AUTO-GENERATED:ERD:END -->
 
 ---
 
@@ -153,3 +155,4 @@ erDiagram
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Modelo ERD polistack inicial (IndexedDB, Cloud SQL, Redis, BigQuery, CDN) y contratos REST v1 de `api-go`. |
+| `v1.0.1` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |

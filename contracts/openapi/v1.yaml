@@ -1,0 +1,83 @@
+openapi: 3.1.0
+info:
+  title: APP-Mecanografia Core API
+  version: 1.0.0
+  description: Contratos REST v1 para services/api-go (Contract-First — ADR-0003 / ADR-0006)
+servers:
+  - url: https://api.app-mecanografia.dev
+    description: Producción (GCP Cloud Run)
+paths:
+  /v1/capsules:
+    get:
+      summary: Lista cápsulas de texto por track, idioma y dificultad (cacheable en Cloud CDN)
+      parameters:
+        - name: track
+          in: query
+          schema:
+            type: string
+            enum: [fundamentos, positivo, poesia, narrativa, correo, noticias, codigo, ai_agents, certificacion]
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [es, en, bilingual]
+        - name: difficulty
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10
+      responses:
+        "200":
+          description: Lista de cápsulas normalizadas a Unicode NFC
+
+  /v1/auth/merge-guest:
+    post:
+      summary: Fusiona sesiones y perfil Guest de IndexedDB hacia la cuenta autenticada
+      responses:
+        "200":
+          description: Historial Guest migrado correctamente a Cloud SQL
+
+  /v1/sessions:
+    post:
+      summary: Persiste una sesión completada y publica KeystrokeBatch en Pub/Sub -> BigQuery
+      responses:
+        "202":
+          description: Sesión aceptada y encolada para analítica asíncrona
+
+  /v1/ghosts/{capsuleId}:
+    get:
+      summary: Devuelve el GhostTrack personal o de referencia para una cápsula
+      parameters:
+        - name: capsuleId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Metadatos y URI del timeline JSON del Ghost Caret
+
+  /v1/certifications/verify:
+    post:
+      summary: Recalcula WPM/IKI server-side y emite Open Badge 3.0 firmado con Ed25519
+      responses:
+        "201":
+          description: SkillBadge emitido y verificable públicamente
+        "422":
+          description: Sesión rechazada por integrity_score < 0.85 o anomalía IKI
+
+  /v1/badges/{badgeId}/verify:
+    get:
+      summary: Endpoint público de verificación de autenticidad para LinkedIn (sin PII)
+      parameters:
+        - name: badgeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Credencial Open Badges 3.0 verificada criptográficamente

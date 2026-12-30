@@ -1,7 +1,7 @@
 # Glosario e Inventario de Vocabulario Técnico
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -24,7 +24,9 @@
 | **FSM** | *Finite State Machine* (Máquina de Estados Finitos) | Estándar CS | Estados de sesión (`IDLE → READY → TYPING ⇄ COMPOSING → COMPLETED`). |
 | **ERD** | *Entity-Relationship Diagram* | Estándar bases de datos | Diagrama `#9` con las 8 entidades en Cloud SQL, BigQuery e IndexedDB. |
 | **TDD** | *Test-Driven Development* | Estándar ingeniería | Pruebas unitarias primero para los 9 casos borde del `typing-engine`. |
-| **SemVer** | *Semantic Versioning* (`MAJOR.MINOR.PATCH`) | Estándar industria | Versionado `v1.0.0`, `v1.3.0` en todos los documentos y diagramas. |
+| **SemVer** | *Semantic Versioning* (`MAJOR.MINOR.PATCH`) | Estándar industria | Versionado `v1.0.0`, `v1.4.0` en todos los documentos y diagramas. |
+| **Living Documentation** | Documentación generada y sincronizada desde el código fuente | Estándar ingeniería moderna | `scripts/sync-architecture.py` regenera el ERD desde `001_init.sql` y valida en CI. |
+| **ELK** | *Eclipse Layout Kernel* (motor de layout ortogonal) | Estándar visualización / Mermaid | Layout ortogonal a 90° estándar en los diagramas `flowchart`. |
 
 ---
 
@@ -94,3 +96,4 @@
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Inventario inicial de vocabulario técnico, estándares internacionales y términos propios del proyecto. |
+| `v1.0.1` | 2026-12-30 | Baseline | Agregados términos `Living Documentation` y `ELK` (layout ortogonal). |

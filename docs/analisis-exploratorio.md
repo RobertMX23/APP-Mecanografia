@@ -56,29 +56,29 @@ El mercado actual de mecanografía está fragmentado en dos extremos que rara ve
 
 ### 4.1 Diagrama de Flujo en Tiempo Real
 
+> **Entregable técnico extendido:** Ver la especificación completa (flujo end-to-end por fases, diagrama de secuencia `< 16 ms`, máquina de estados `stateDiagram-v2` y matriz de casos borde para TDD) en [flujo-input-board-caret.md](./arquitectura/diagramas/flujo-input-board-caret.md).
+
 ```mermaid
 flowchart TD
-    A["Usuario pulsa tecla (keydown / composition)"] --> B{"¿Es tecla muerta o IME activo?"}
-    B -- "Sí (Dead / compositionstart)" --> C["Estado: Composing (muestra acento/buffer temporal sin marcar error)"]
-    C --> D["compositionend / segunda tecla"]
-    B -- "No" --> E["Captura dual: code físico (ANSI/ISO/JIS) + key lógico"]
-    D --> E
-    E --> F["Normalización ASCII / Unicode NFC + Filtrado de modificadores"]
-    F --> G["Typing Engine (Rust/WASM)"]
-    H["Content Loader (Cache local / Cloud CDN)"] --> I["Board State (Texto objetivo segmentado en grafemas)"]
-    I --> G
-    G --> J{"¿Coincide con texto[caretIndex]?"}
-    J -- "Sí" --> K["Marca carácter: CORRECTO + Avanza caretIndex"]
-    J -- "No" --> L{"Política de error"}
-    L -- "Flow" --> M["Marca carácter: ERROR + Avanza caretIndex"]
-    L -- "Strict" --> N["Marca error + Shake visual + Mantiene caretIndex"]
-    K --> O["Actualiza Board UI y Caret (< 16 ms) + Resalta tecla física"]
-    M --> O
-    N --> O
-    O --> P["Buffer de Telemetría local (timestamp, code, esperado, recibido, IKI)"]
-    P --> Q{"¿Fin de sesión?"}
-    Q -- "No" --> A
-    Q -- "Sí" --> R["Resumen local inmediato + Envío asíncrono a GCP (Cloud Run → Pub/Sub)"]
+    A["Perfil ANSI/ISO/JIS + Track (Progresivo / Código / AI-Agents)"] --> B["Content Loader (IndexedDB / Cloud CDN) → Normalización NFC/ASCII + Sintaxis"]
+    C["Usuario pulsa tecla (keydown / composition / paste)"] --> D{"¿Paste, Dead Key o Backspace?"}
+    D -- "Paste (Certificación)" --> E["Bloqueo + Flag antifraude"]
+    D -- "Dead Key / IME" --> F["Estado: COMPOSING (sin marcar error)"]
+    F -- "compositionend" --> G["Captura dual: code físico + key NFC + timestamp"]
+    D -- "Backspace" --> H["handleBackspace (retrocede caretIndex y conserva traza)"]
+    D -- "Tecla normal / Enter" --> G
+    B --> I["Typing Engine Core (0 DOM — TS FSM / Rust WASM)"]
+    G --> I
+    H --> I
+    I --> J{"¿Coincide con target[caretIndex]?"}
+    J -- "Sí" --> K["CORRECTO + caretIndex++ + delimitadores"]
+    J -- "No" --> L["Política Flow / Strict / Diacritic-Tolerant"]
+    K --> M["Board UI (< 16 ms): mutación granular + translate3d(caret) + Ghost + Teclado físico"]
+    L --> M
+    M --> N["Buffer IKI antifraude (memoria → IndexedDB)"]
+    N --> O{"¿Fin de sesión?"}
+    O -- "No" --> C
+    O -- "Sí" --> P["Resumen local inmediato + Sync asíncrono a GCP (Cloud Run → Pub/Sub → BigQuery / Badges)"]
 ```
 
 ### 4.2 Modelo de Datos Mínimo de Sesión

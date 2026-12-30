@@ -1,7 +1,7 @@
 {
-  "fingerprint": "64ad698d96cb7da7",
-  "generatedAt": "2026-12-30T20:30:33.164086+00:00",
-  "totalDocs": 17,
+  "fingerprint": "6705af0deb2d4ee5",
+  "generatedAt": "2026-12-30T20:49:05.933526+00:00",
+  "totalDocs": 18,
   "totalDiagrams": 14,
   "docs": [
     {
@@ -17,7 +17,7 @@
       "path": "docs/analisis-exploratorio.md",
       "folder": ".",
       "label": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 2
@@ -71,7 +71,7 @@
       "path": "docs/arquitectura/diagramas/cicd-despliegue-gcp.md",
       "folder": "arquitectura/diagramas",
       "label": "(#11) — Pipeline CI/CD, IaC y Despliegue Multi-Entorno en GCP",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 1
@@ -131,6 +131,15 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/adr/ADR-0006-monorepo-polistack-contract-first.md",
+      "folder": "arquitectura/adr",
+      "label": "ADR-0006: Estructura de Monorepo Polistack y Gobernanza Contract-First (`contracts/`, `packages/`, `apps/`, `services/`)",
+      "version": "v1.0.0",
+      "status": "Accepted",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
@@ -176,7 +185,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "4.1 Diagrama de Flujo en Tiempo Real",
@@ -188,7 +197,7 @@
       "docLabel": "Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)",
       "docPath": "docs/analisis-exploratorio.md",
       "folder": ".",
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "6. Arquitectura Polistack Escalable en GCP",
@@ -308,7 +317,7 @@
       "docLabel": "(#11) — Pipeline CI/CD, IaC y Despliegue Multi-Entorno en GCP",
       "docPath": "docs/arquitectura/diagramas/cicd-despliegue-gcp.md",
       "folder": "arquitectura/diagramas",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-30",
       "title": "1. Diagrama de Pipeline CI/CD y Despliegue Multi-Entorno (flowchart LR)",

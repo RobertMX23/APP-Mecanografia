@@ -1,7 +1,7 @@
 # Entregable Técnico (#11) — Pipeline CI/CD, IaC y Despliegue Multi-Entorno en GCP
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -70,7 +70,8 @@ flowchart LR
 
 | Componente | Linter / Formato | Pruebas obligatorias en CI | Artefacto desplegado en GCP |
 | :--- | :--- | :--- | :--- |
-| `packages/typing-engine` + `keyboard-layouts` | ESLint + `tsc --noEmit` | TDD 100% en matriz de casos borde (NFC, ASCII, Dead Keys, ISO, Backspace) | Empaquetado dentro del bundle web (y futuro `.wasm`) |
+| `contracts/` (`openapi`, `schemas`, `sql`) | Spectral / `sqlfluff` | Validación OpenAPI v1 + JSON Schema + sintaxis SQL | Fuente de verdad para generación y pruebas de contrato |
+| `packages/typing-engine` + `keyboard-layouts` + `content-packs` | ESLint + `tsc --noEmit` | TDD 100% en matriz de casos borde (NFC, ASCII, Dead Keys, ISO, Backspace) | Empaquetado dentro del bundle web (y futuro `.wasm`) |
 | `apps/web` | ESLint + Prettier | Component tests + E2E de latencia `< 16 ms` en Staging | Archivos estáticos en **Cloud Storage + Cloud CDN** |
 | `services/api-go` | `golangci-lint` + `go vet` | Unit tests + Contract tests OpenAPI v1 + migraciones SQL | Imagen Docker distroless en **Artifact Registry → Cloud Run Service** |
 | `services/analytics-py` | `ruff` + `mypy` | Unit tests de bigramas, curador de noticias y score antifraude IKI | Imagen Docker slim en **Artifact Registry → Cloud Run Jobs** |
@@ -83,3 +84,4 @@ flowchart LR
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Pipeline CI/CD polistack, Quality Gates SWEBOK, IaC con Terraform y promoción `dev -> staging -> prod` en GCP. |
+| `v1.0.1` | 2026-12-30 | Baseline | Inclusión explícita de `contracts/` y `packages/content-packs/` en los Quality Gates (`ADR-0006`). |

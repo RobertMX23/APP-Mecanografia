@@ -1,7 +1,7 @@
 # Análisis Exploratorio — APP-Mecanografia (Arquitectura Moderna Polistack en GCP)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.3.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`
@@ -269,39 +269,60 @@ flowchart LR
 
 ---
 
-## 8. Especificación Técnica Inicial del MVP
+## 8. Especificación Técnica Inicial del MVP (Alineada a `arch-v1.0.0`)
 
-### 8.1 Contratos Clave del Typing Engine
-* `loadSession(text: string, profile: KeyboardProfile, policy: ErrorPolicy): TypingSessionState` — Normaliza a NFC, segmenta grafemas e inicializa `caretIndex = 0`.
-* `processKeyInput(state, input: { code, key, isComposing, timestampMs }): InputResult` — Resuelve teclas muertas, valida el carácter, actualiza `charStates` y `caretIndex`, y emite el `KeystrokeEvent`.
-* `handleBackspace(state, deleteWord: boolean): InputResult` — Gestiona borrado de carácter o palabra manteniendo trazabilidad de errores corregidos.
-* `computeLiveMetrics(state, nowMs: number): SessionMetrics` — Devuelve `grossWpm`, `netWpm`, `accuracy`, `currentStreak` y mapa de latencia por tecla.
+### 8.1 Contratos Clave del Núcleo Hexagonal (`SessionControllerPort`)
+*(Consistentes 1:1 con [core-hexagonal-c4.md](./arquitectura/diagramas/core-hexagonal-c4.md) e [inventario-variables-contratos.md](./arquitectura/inventario-variables-contratos.md))*
+* `loadSession(capsule: ContentCapsule, profile: KeyboardProfile, policy: ErrorPolicy): TypingSessionState` — Normaliza a NFC/ASCII, segmenta grafemas e inicializa `caretIndex = 0`.
+* `processKeyInput(input: KeyInputDTO): InputResultDTO` — Resuelve teclas muertas/IME, aplica `paste` guard, valida el carácter, calcula `ikiMs`, actualiza `charStates` (`Uint8Array`) y `caretIndex`, y emite el `KeystrokeEvent`.
+* `handleBackspace(deleteWord: boolean): InputResultDTO` — Gestiona borrado de carácter o palabra manteniendo trazabilidad de errores corregidos.
+* `finalizeSession(): SessionSummaryDTO` — Devuelve `grossWpm`, `netWpm`, `accuracyPct`, `integrityScore` (IKI) y dispara persistencia *offline-first* en `IndexedDB` + sync asíncrono a `api-go`.
 
-### 8.2 Estructura Base de Carpetas (Monorepo Polistack)
+### 8.2 Estructura Final de Carpetas (Monorepo Polistack Contract-First — `ADR-0006`)
 
 ```text
 app-MECANOGRAFIA/
-├── docs/
-│   ├── prompts/
-│   │   └── analisis-exploratorio.md
-│   └── analisis-exploratorio.md
+├── .github/
+│   └── workflows/
+│       └── ci.yml                        # Quality Gates SWEBOK (lint, TDD, OpenAPI contract tests)
+├── contracts/                            # Fuente de verdad ejecutable (Contract-First)
+│   ├── openapi/v1.yaml                   # Especificación OpenAPI v1 de services/api-go
+│   ├── schemas/                          # JSON Schemas compartidos (DTOs, Open Badges 3.0)
+│   └── sql/001_init.sql                  # Migración inicial PostgreSQL (Cloud SQL)
+├── docs/                                 # Hub de Arquitectura, 14 diagramas, ADRs, NFRs e Inventario
+│   ├── index.html                        # Portal central (http://localhost:8080/docs/)
+│   ├── manifest.json                     # Manifiesto auto-generado (respaldo estático)
+│   ├── viewer/index.html                 # Visor interactivo Pan & Zoom con Live-Reload
+│   ├── inventario/index.html             # Visor buscable del inventario Contract-First
+│   ├── prompts/analisis-exploratorio.md
+│   ├── analisis-exploratorio.md
+│   └── arquitectura/
+│       ├── adr/                          # ADR-0001 a ADR-0006 (plantilla Google Cloud)
+│       ├── diagramas/                    # 14 diagramas C4 + 4+1 + ERD + STRIDE
+│       ├── inventario-variables-contratos.md
+│       └── nfrs-slos.md                  # 10 NFRs, SLIs, SLOs y Error Budget
 ├── packages/
-│   ├── typing-engine/          # Núcleo puro (TS FSM inicial -> migrable/compilable a Rust/WASM)
-│   └── keyboard-layouts/       # Definiciones ANSI, ISO, JIS + mapas QWERTY ES/EN, Dvorak, Colemak
+│   ├── keyboard-layouts/                 # Geometrías ANSI, ISO (IntlBackslash), JIS + mapas de dedos
+│   ├── typing-engine/                    # Núcleo hexagonal puro (0 DOM — TS FSM -> Rust/WASM)
+│   └── content-packs/                    # Cápsulas semilla offline (Progresivo, Poesía, Correos, C/C++/Lisp, JSON/AI)
 ├── apps/
-│   └── web/                    # Frontend SPA/PWA (TypeScript + SolidJS/Svelte + Board + Caret)
+│   └── web/                              # Frontend SPA/PWA (TypeScript + SolidJS + Landing + Board + IndexedDB)
 ├── services/
-│   ├── api-go/                 # Servicio core en Go (Cloud Run: sesiones, textos, auth, rankings)
-│   └── analytics-py/           # Worker en Python (Cloud Run Jobs: n-gramas y BigQuery)
-└── infra/
-    └── gcp/                    # Terraform / Cloud Build / configuración de despliegue en GCP
+│   ├── api-go/                           # Core API en Go (Cloud Run: merge-guest, sessions, ghosts, Open Badges 3.0)
+│   └── analytics-py/                     # Worker Python (Cloud Run Jobs: bigramas BigQuery, noticias, auditoría IKI)
+├── infra/
+│   └── gcp/                              # Terraform (Cloud Run, Cloud SQL, CDN, Pub/Sub, BigQuery, Secret Manager)
+└── scripts/
+    └── docs-server.py                    # Servidor local de documentación con auto-descubrimiento
 ```
 
-### 8.3 Hoja de Ruta del MVP (Fase 1)
-1. **Sprint 1 — Core & Teclado:** Implementar `keyboard-layouts` (ANSI US + ISO ES-LA/ES-ES) y `typing-engine` con pruebas unitarias de ASCII, Unicode NFC, teclas muertas y `Backspace`.
-2. **Sprint 2 — Board & Caret (< 16 ms):** Construir la interfaz del tablero, carga de textos locales (español + fragmentos de C/C++/Lisp), cursor fluido y teclado visual sincronizado por `KeyboardEvent.code`.
-3. **Sprint 3 — Persistencia & GCP Base:** Conectar la API en Go (Cloud Run) para guardar resultados de sesión, historial de WPM/precisión y mapa de teclas débiles.
-4. **Sprint 4 — Innovación:** Incorporar el generador adaptativo de bigramas y el primer prototipo del modo arcade (*WordTris*).
+### 8.3 Hoja de Ruta Alineada al Semáforo (Fase 1 MVP → Fase 2 V1.1 → Fase 3 V2)
+* 🟢 **Sprint 1 — Scaffold, Contratos, CI y Core Hexagonal (Ítem #1):** Generar el monorepo (`contracts/`, `.github/workflows/ci.yml`, `packages/keyboard-layouts`, `packages/typing-engine`), implementar puertos hexagonales (`SessionControllerPort`, `ClockPort`), `paste` guard + captura `ikiMs` y pasar el 100% de la matriz TDD de 9 casos borde (ANSI/ISO/JIS, ASCII/Unicode NFC, *dead keys*, `Backspace`, `Enter`).
+* 🟢 **Sprint 2 — Landing *Try-before-Login*, Board `< 16 ms` y 4 Tracks MVP (Ítems #2, #3 y #4):** Construir `apps/web` (SolidJS) con Landing interactiva sin registro, persistencia *Guest* en `IndexedDB`, teclado visual ANSI/ISO, resaltado de sintaxis y `packages/content-packs` (**Progresivo `jjj/kkk` → Frases/Poesía/Correos + Código C/C++/Lisp + AI-Era JSON/Scripts/Prompts**).
+* 🟢 **Sprint 3 — OpenAPI v1, `api-go`, Guest Merge y GCP Base:** Implementar `contracts/openapi/v1.yaml`, `001_init.sql`, `services/api-go` (`POST /v1/auth/merge-guest`, `POST /v1/sessions` → Pub/Sub) y base `infra/gcp/` en Terraform (`min-instances=0`).
+* 🟢 **Sprint 4 — Cierre Fase 1 (E2E `< 16 ms`, SLOs y Deploy `dev/staging`):** Validar `NFR-01` (`< 16 ms P99`) con Playwright, probar flujo *offline-first* completo y publicar MVP en Cloud CDN + Cloud Run.
+* 🟡 **Fase 2 (V1.1 — Siguiente ola):** Curador diario de noticias (`analytics-py`), *Ghost* asíncrono y **Certificación LinkedIn (Open Badges 3.0 + Ed25519 + auditoría IKI)**.
+* 🟠 **Fase 3 (V2 — Evolución):** Modo Arcade adaptativo (*WordTris / CodeTris* en Canvas 2D) + empaquetado Desktop con Tauri y migración del core a **Rust/WASM**.
 
 ---
 
@@ -312,3 +333,4 @@ app-MECANOGRAFIA/
 | `v1.0.0` | 2026-12-30 | Draft | Análisis exploratorio inicial, benchmark Steam/Microsoft/Google/Indie y arquitectura GCP base. |
 | `v1.1.0` | 2026-12-30 | En revisión | Tabla final de 11 Océanos Azules + Océano Rojo con semáforo, tiempos SWEBOK/GCP y progresión de contenidos. |
 | `v1.2.0` | 2026-12-30 | Baseline | Actualización del diagrama de flujo en tiempo real y enlace al entregable técnico extendido. |
+| `v1.3.0` | 2026-12-30 | Baseline | Alineación Contract-First de Sección 8: contratos hexagonales, scaffold con `contracts/` + `.github/` + `content-packs/` (`ADR-0006`) y Sprints corregidos al semáforo (WordTris movido a Fase 3). |

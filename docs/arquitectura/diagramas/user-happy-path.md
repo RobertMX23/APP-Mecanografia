@@ -1,7 +1,7 @@
 # Entregable Técnico — User Happy Path (Landing Page → Sesión → Login → Retención → Badge LinkedIn)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -19,19 +19,18 @@ flowchart TD
     %% =========================================================
     subgraph S1["1. Descubrimiento — Landing Page (Cloud CDN)"]
         U1["Usuario entra a Landing Page"]
-        U2["Propuesta clara + Mini-Board interactivo en vivo\n(Empieza a escribir sin crear cuenta)"]
-        U3{"¿El usuario elige iniciar sesión ya o probar primero?"}
+        U2["Propuesta clara + Selector rápido en vivo\n(Auto-detecta ANSI/ISO + ES/EN; botón 'Ya tengo cuenta')"]
+        U3{"¿Inicia sesión directo o escribe en Modo Guest?"}
         U1 --> U2 --> U3
     end
 
     %% =========================================================
     %% 2. CONFIGURACION RAPIDA EN MODO GUEST
     %% =========================================================
-    subgraph S2["2. Onboarding Instantáneo (Guest Mode — Local-First)"]
-        G1["Detección / confirmación en 1 clic:\nTeclado físico (ANSI / ISO / JIS) + Idioma (ES / EN)"]
-        G2["Selección de Track inicial:\nProgresivo | Noticias/Correos | Código (C/C++/Lisp) | JSON/AI Agents"]
-        G3["Carga de 1ra Cápsula desde CDN/IndexedDB"]
-        G1 --> G2 --> G3
+    subgraph S2["2. Onboarding Instantáneo en el Board (Guest Mode — Local-First)"]
+        G1["Barra superior opcional en 1 clic:\nAjustar teclado (ANSI/ISO/JIS) o Track\n(Progresivo | Noticias/Correos | C/C++/Lisp | JSON/AI)"]
+        G2["Carga inmediata de 1ra Cápsula desde CDN/IndexedDB"]
+        G1 --> G2
     end
 
     %% =========================================================
@@ -47,13 +46,16 @@ flowchart TD
     %% =========================================================
     %% 4. CONVERSION SUAVE A LOGIN / CUENTA
     %% =========================================================
-    subgraph S4["4. Login y Fusión de Progreso (Identity Platform + API Go)"]
+    subgraph S4["4. Login y Fusión Condicional (Identity Platform + API Go)"]
         A1{"¿Desea guardar progreso, activar Ghost o certificar?"}
         A2["Continúa practicando en Modo Guest\n(Guardado local en IndexedDB)"]
         A3["Login en 1 clic\n(Google / GitHub / Email — Identity Platform)"]
-        A4["Fusión automática (Merge)\nSesiones Guest de IndexedDB -> Cloud SQL (API Go)"]
-        A1 -- "Ahora no" --> A2 --> G2
-        A1 -- "Sí, guardar / continuar" --> A3 --> A4
+        A4{"¿Existen sesiones Guest en IndexedDB?"}
+        A5["Fusión automática (POST /v1/auth/merge-guest)\nSesiones Guest de IndexedDB -> Cloud SQL"]
+        A1 -- "Ahora no" --> A2 --> G1
+        A1 -- "Sí, guardar / continuar" --> A3
+        A3 --> A4
+        A4 -- "Sí" --> A5
     end
 
     %% =========================================================
@@ -63,21 +65,26 @@ flowchart TD
         D1["Dashboard Personalizado\nProgreso por Tracks + Playlist diaria (Noticias, Correos, Poesía, Código)"]
         D2["Práctica Adaptativa + Reto contra Ghost propio\n(Bigramas débiles generados por analytics-py)"]
         D3{"¿Alcanza hito de velocidad y precisión?"}
-        D4["Sesión en Modo Certificación\n(Paste bloqueado + Telemetría antifraude IKI)"]
-        D5["Validación en GCP -> Emisión de Badge Open Badges 3.0\n+ URL pública de verificación"]
-        D6["Publicar en LinkedIn (1 clic)\n-> Atrae nuevos usuarios orgánicos a la Landing"]
+        D4["Solicita challenge_id único a api-go\n+ Sesión en Modo Certificación (paste bloqueado + IKI)"]
+        D5{"Auditoría GCP: ¿integrity_score >= 0.85?"}
+        D6["Rechazar intento sin emitir badge\n(Permitir reintento limpio)"]
+        D7["Emisión de Badge Open Badges 3.0 firmado (Ed25519)\n+ URL pública de verificación"]
+        D8["Publicar en LinkedIn (1 clic)\n-> Atrae nuevos usuarios orgánicos a la Landing"]
 
         D1 --> D2 --> D3
         D3 -- "Aún entrenando" --> D1
-        D3 -- "Sí, certificar habilidad" --> D4 --> D5 --> D6
-        D6 -. "Growth Loop orgánico" .-> U1
+        D3 -- "Sí, certificar habilidad" --> D4 --> D5
+        D5 -- "No (anomalía IKI)" --> D6 --> D1
+        D5 -- "Sí (verificado)" --> D7 --> D8
+        D8 -. "Growth Loop orgánico" .-> U1
     end
 
-    U3 -- "Probar ahora (Happy Path principal)" --> G1
+    U3 -- "Escribir ya (Happy Path Guest)" --> G1
     U3 -- "Ya tengo cuenta (Login directo)" --> A3
-    G3 --> B1
+    G2 --> B1
     B3 --> A1
-    A4 --> D1
+    A5 --> D1
+    A4 -- "No (Login directo)" --> D1
 ```
 
 ---
@@ -105,10 +112,13 @@ sequenceDiagram
     API-->>Web: 200 OK (Perfil + Track recomendado + Ghost inicial)
     Web-->>User: Abre Dashboard personalizado con su historial intacto
 
-    Note over User,LI: Fase 2 — Validación de Habilidad (LinkedIn Badge)
-    User->>Web: Completa sesión en Modo Certificación (sin paste)
-    Web->>API: POST /v1/certifications/verify (JWT + KeystrokeBatch IKI)
-    API->>DB: Valida cadencia antifraude + emite Open Badge 3.0 firmado
+    Note over User,LI: Fase 2 — Validación de Habilidad (LinkedIn Badge — ADR-0005)
+    User->>Web: Inicia Modo Certificación
+    Web->>API: Solicita challenge_id único (JWT)
+    API-->>Web: Devuelve challenge_id + cápsula de certificación
+    User->>Web: Completa sesión (paste bloqueado + captura IKI)
+    Web->>API: POST /v1/certifications/verify (JWT + challenge_id + KeystrokeBatch IKI)
+    API->>DB: Recalcula WPM + valida integrity_score >= 0.85 + firma Ed25519
     API-->>Web: 201 Created (badgeId + publicVerifyUrl + LinkedIn Share URL)
     User->>LI: Publica Badge verificable en su perfil de LinkedIn
 ```
@@ -129,3 +139,4 @@ sequenceDiagram
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Happy path inicial desde Landing Page (Guest Mode → Login Merge → Dashboard → Open Badges 3.0 LinkedIn). |
+| `v1.1.0` | 2026-12-30 | Baseline | Corrección lógica: merge Guest condicional en login directo, onboarding en 1 barra sobre el Board, solicitud de `challenge_id` y puerta `integrity_score >= 0.85` (`ADR-0005`). |

@@ -1,38 +1,38 @@
 /**
- * @adr ADR-0004
+ * @adr ADR-0004 (v1.0.3 — Offline-First + Metered Guest Trial)
  * @nfr NFR-05 (100% persistencia offline-first en IndexedDB sin pérdida de sesiones)
- * Sprint 4 (T-34): Sesión completada sin red persiste tras recarga en IndexedDB.
+ * Sprint 4 (T-34): Sesión Guest offline completa la cápsula de muestra y persiste en IndexedDB tras recargar.
  */
 
 import { expect, test } from "@playwright/test";
 
-test("T-34: sesión offline completa un texto personalizado y persiste en IndexedDB tras recargar", async ({
+test("T-34: sesión offline completa la muestra de Fundamentos, persiste en IndexedDB y bloquea Siguiente cápsula", async ({
   page,
   context
 }) => {
   await page.goto("/");
 
-  // 1. Entrar desde Landing en Modo Guest -> Biblioteca -> Texto personalizado ("abc")
+  // 1. Entrar desde Landing en Modo Guest -> Practicar ahora (Fundamentos)
   await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
-  await page.getByRole("button", { name: "Biblioteca" }).click();
-  await page.getByRole("button", { name: "+ Texto personalizado" }).click();
-  await page.getByPlaceholder("Título del ejercicio (opcional)").fill("Prueba Offline");
-  await page
-    .getByPlaceholder(/Pega o escribe aquí/)
-    .fill("abc");
-  await page.getByRole("button", { name: "Practicar este texto →" }).click();
+  await page.getByRole("button", { name: "Practicar ahora →" }).click();
 
   // 2. Cortar conexión de red (simular offline total)
   await context.setOffline(true);
 
-  // 3. Completar la cápsula sin red
-  await page.keyboard.type("abc", { delay: 60 });
+  // 3. Completar la cápsula inicial de Fundamentos sin red
+  const sampleText = "jjj fff jfj kkk ddd kdk asdf jklñ fjdk slañ jjj kkk";
+  await page.keyboard.type(sampleText, { delay: 10 });
   await expect(page.getByRole("heading", { name: "¡Sesión completada!" })).toBeVisible();
 
-  // 4. Restaurar red y recargar: el historial local debe conservar la sesión en Estadísticas
+  // 4. Al pulsar Siguiente cápsula como Guest tras agotar muestra -> abre Auth Gate
+  await page.getByRole("button", { name: /Siguiente cápsula/ }).click();
+  await expect(page.getByRole("dialog", { name: "Autenticación de usuario" })).toBeVisible();
+  await page.getByRole("button", { name: "Cerrar" }).click();
+
+  // 5. Restaurar red y recargar: el historial local conserva la sesión en Estadísticas
   await context.setOffline(false);
   await page.reload();
   await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
   await page.getByRole("button", { name: "Estadísticas" }).click();
-  await expect(page.getByText(/Sobre 1 sesiones registradas|1 sesión/)).toBeVisible();
+  await expect(page.getByText(/1 sesiones registradas|1 sesión/)).toBeVisible();
 });

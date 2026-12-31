@@ -13,7 +13,9 @@ export interface SessionSummaryProps {
   readonly layoutId: () => string;
   readonly recentHistory: () => readonly StoredGuestSession[];
   readonly isAuthenticated: () => boolean;
-  readonly onOpenAuth: () => void;
+  readonly canNextCapsule: () => boolean;
+  readonly canPracticeErrors: () => boolean;
+  readonly onOpenAuth: (reason?: string) => void;
   readonly onRetry: () => void;
   readonly onNextCapsule: () => void;
   readonly onPracticeErrors: (chars: readonly string[]) => void;
@@ -67,18 +69,24 @@ export function SessionSummary(props: SessionSummaryProps) {
               <div class="controls-row">
                 <Show when={errorList().length > 0}>
                   <button
-                    class="btn amber"
+                    class={`btn amber${props.canPracticeErrors() ? "" : " btn-locked"}`}
                     type="button"
                     onClick={() => props.onPracticeErrors(errorList().map((e) => e.char))}
                   >
-                    Repasar errores ({errorList().length})
+                    {props.canPracticeErrors() ? "" : "🔒 "}Repasar errores ({errorList().length})
                   </button>
                 </Show>
                 <button class="btn" type="button" onClick={props.onRetry}>
                   Repetir cápsula (Esc)
                 </button>
-                <button class="btn primary" type="button" onClick={props.onNextCapsule}>
-                  Siguiente cápsula →
+                <button
+                  class={`btn primary${props.canNextCapsule() ? "" : " btn-locked"}`}
+                  type="button"
+                  onClick={props.onNextCapsule}
+                >
+                  {props.canNextCapsule()
+                    ? "Siguiente cápsula →"
+                    : "🔒 Siguiente cápsula (Regístrate)"}
                 </button>
               </div>
             </div>
@@ -173,7 +181,7 @@ export function SessionSummary(props: SessionSummaryProps) {
                 <span>
                   <strong>Momento de guardar tu avance:</strong> inicia sesión o crea cuenta para sincronizar tu progreso, activar Ghost y certificar tus habilidades.
                 </span>
-                <button class="btn primary" type="button" onClick={props.onOpenAuth}>
+                <button class="btn primary" type="button" onClick={() => props.onOpenAuth()}>
                   Guardar progreso (Iniciar sesión) →
                 </button>
               </div>

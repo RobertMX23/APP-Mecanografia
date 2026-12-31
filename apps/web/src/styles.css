@@ -1128,3 +1128,30 @@ button.btn.amber {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* RBAC / Feature Gating visual states (ADR-0004 v1.0.3) */
+.auth-gate-banner {
+  font-size: 13px;
+  color: var(--text);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+
+.card-locked {
+  opacity: 0.76;
+}
+
+.card-locked:hover {
+  opacity: 1;
+}
+
+.chip-locked {
+  opacity: 0.75;
+}
+
+.btn-locked {
+  opacity: 0.88;
+}

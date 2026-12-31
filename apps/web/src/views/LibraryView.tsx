@@ -9,11 +9,14 @@ import {
   type SeedContentCapsule,
   type TrackType
 } from "@app-mecanografia/content-packs";
+import { isTrackAllowedForRole, type UserRole } from "../auth/entitlements.js";
 
 export interface LibraryViewProps {
   readonly capsules: readonly SeedContentCapsule[];
+  readonly userRole: () => UserRole;
   readonly initialShowCustom?: boolean;
   readonly onStartCapsule: (capsule: SeedContentCapsule) => void;
+  readonly onRequireAuth: (reason: string) => void;
 }
 
 const TRACK_FILTERS: ReadonlyArray<{ readonly id: "all" | TrackType; readonly label: string }> = [
@@ -73,9 +76,21 @@ export function LibraryView(props: LibraryViewProps) {
         <button
           class="btn primary"
           type="button"
-          onClick={() => setShowCustom((v) => !v)}
+          onClick={() => {
+            if (props.userRole() !== "registered") {
+              props.onRequireAuth(
+                "El modo Texto Personalizado está disponible con una cuenta gratuita. Inicia sesión para practicar tus propios textos o código."
+              );
+              return;
+            }
+            setShowCustom((v) => !v);
+          }}
         >
-          {showCustom() ? "Cerrar editor" : "+ Texto personalizado"}
+          {props.userRole() !== "registered"
+            ? "🔒 + Texto personalizado"
+            : showCustom()
+              ? "Cerrar editor"
+              : "+ Texto personalizado"}
         </button>
       </div>
 
@@ -131,26 +146,31 @@ export function LibraryView(props: LibraryViewProps) {
 
       <div class="catalog-grid">
         <For each={filtered()}>
-          {(cap) => (
-            <article class="catalog-card">
-              <div class="track-card-top">
-                <strong>{cap.title}</strong>
-                <span class="summary-badge">Nivel {cap.difficultyLevel}</span>
-              </div>
-              <div class="catalog-meta">
-                <code>{cap.trackType}</code> · <code>{cap.charsetMode.toUpperCase()}</code> ·{" "}
-                <code>{cap.language.toUpperCase()}</code> · {cap.rawTextNfc.length} caracteres
-              </div>
-              <p class="catalog-preview">{cap.rawTextNfc}</p>
-              <button
-                class="btn"
-                type="button"
-                onClick={() => props.onStartCapsule(cap)}
-              >
-                Practicar ejercicio →
-              </button>
-            </article>
-          )}
+          {(cap) => {
+            const locked = () => !isTrackAllowedForRole(props.userRole(), cap.trackType);
+            return (
+              <article class={`catalog-card${locked() ? " card-locked" : ""}`}>
+                <div class="track-card-top">
+                  <strong>{cap.title}</strong>
+                  <span class="summary-badge">
+                    {locked() ? `🔒 Nivel ${cap.difficultyLevel}` : `Nivel ${cap.difficultyLevel}`}
+                  </span>
+                </div>
+                <div class="catalog-meta">
+                  <code>{cap.trackType}</code> · <code>{cap.charsetMode.toUpperCase()}</code> ·{" "}
+                  <code>{cap.language.toUpperCase()}</code> · {cap.rawTextNfc.length} caracteres
+                </div>
+                <p class="catalog-preview">{cap.rawTextNfc}</p>
+                <button
+                  class="btn"
+                  type="button"
+                  onClick={() => props.onStartCapsule(cap)}
+                >
+                  {locked() ? "🔒 Desbloquear con cuenta gratis" : "Practicar ejercicio →"}
+                </button>
+              </article>
+            );
+          }}
         </For>
       </div>
     </section>

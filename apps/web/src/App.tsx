@@ -34,6 +34,12 @@ import {
   IndexedDbStorageAdapter,
   type StoredGuestSession
 } from "./adapters/indexeddb-storage.js";
+import {
+  evaluateEntitlement,
+  isTrackAllowedForRole,
+  type FeatureKey,
+  type UserRole
+} from "./auth/entitlements.js";
 import { CATALOG_CAPSULES } from "./catalog.js";
 import { AuthModal } from "./components/AuthModal.js";
 import { LiveHud } from "./components/LiveHud.js";
@@ -96,7 +102,24 @@ export function App() {
   const [recentHistory, setRecentHistory] = createSignal<readonly StoredGuestSession[]>([]);
   const [authUser, setAuthUser] = createSignal<AuthSession | null>(initialAuth);
   const [authModalOpen, setAuthModalOpen] = createSignal(false);
+  const [authGateReason, setAuthGateReason] = createSignal<string | null>(null);
   const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
+
+  const userRole = (): UserRole => (authUser() !== null ? "registered" : "guest");
+
+  const openAuthModal = (reason: string | null = null) => {
+    setAuthGateReason(reason);
+    setAuthModalOpen(true);
+  };
+
+  const checkFeatureGate = (feature: FeatureKey): boolean => {
+    const decision = evaluateEntitlement(userRole(), feature, recentHistory().length);
+    if (!decision.allowed) {
+      openAuthModal(decision.reason);
+      return false;
+    }
+    return true;
+  };
 
   const trackCapsules = createMemo(() =>
     CATALOG_CAPSULES.filter((c) => c.trackType === activeCapsule().trackType)
@@ -135,6 +158,7 @@ export function App() {
   const handleAuthenticated = async (session: AuthSession) => {
     setAuthUser(session);
     setAuthModalOpen(false);
+    setAuthGateReason(null);
     const localSessions = recentHistory().map((s) => s.summary);
     // ADR-0004 v1.0.2 / user-happy-path.md A4->A5: merge condicional solo si hay sesiones Guest
     if (localSessions.length > 0) {
@@ -174,6 +198,10 @@ export function App() {
   };
 
   const launchCapsule = (cap: SeedContentCapsule) => {
+    if (!isTrackAllowedForRole(userRole(), cap.trackType)) {
+      checkFeatureGate("advanced_tracks");
+      return;
+    }
     setActiveCapsule(cap);
     setActiveView("practica");
     const profile: KeyboardProfile = {
@@ -192,15 +220,21 @@ export function App() {
   };
 
   const selectTrack = (track: TrackType) => {
+    if (!isTrackAllowedForRole(userRole(), track)) {
+      checkFeatureGate("advanced_tracks");
+      return;
+    }
     const first = CATALOG_CAPSULES.find((c) => c.trackType === track);
     if (first) launchCapsule(first);
   };
 
   const startErrorDrill = (chars: readonly string[]) => {
+    if (!checkFeatureGate("practice_errors")) return;
     launchCapsule(buildErrorDrillCapsule(chars, activeCapsule()));
   };
 
   const nextCapsuleInCatalog = () => {
+    if (!checkFeatureGate("next_capsule")) return;
     const idx = CATALOG_CAPSULES.findIndex(
       (c) => c.capsuleId === activeCapsule().capsuleId
     );
@@ -268,7 +302,11 @@ export function App() {
       <AuthModal
         open={authModalOpen}
         guestSessionCount={() => recentHistory().length}
-        onClose={() => setAuthModalOpen(false)}
+        gateReason={authGateReason}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setAuthGateReason(null);
+        }}
         onAuthenticated={(s) => void handleAuthenticated(s)}
       />
 
@@ -284,7 +322,7 @@ export function App() {
               setEnteredApp(true);
               setActiveView("inicio");
             }}
-            onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenAuth={() => openAuthModal()}
           />
         }
       >
@@ -302,7 +340,7 @@ export function App() {
             sessionCount={() => recentHistory().length}
             authUser={authUser}
             syncNotice={syncNotice}
-            onOpenAuth={() => setAuthModalOpen(true)}
+            onOpenAuth={() => openAuthModal()}
             onSignOut={handleSignOut}
           />
 
@@ -321,7 +359,7 @@ export function App() {
             launchCapsule(activeCapsule());
           }}
           onThemeChange={applyTheme}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenAuth={() => openAuthModal()}
         />
 
         <Switch>
@@ -329,8 +367,10 @@ export function App() {
             <HomeView
               capsules={CATALOG_CAPSULES}
               history={recentHistory}
+              userRole={userRole}
               onSelectTrack={selectTrack}
               onOpenLibraryCustom={() => {
+                if (!checkFeatureGate("custom_text")) return;
                 setOpenCustomInLibrary(true);
                 setActiveView("biblioteca");
               }}
@@ -341,8 +381,10 @@ export function App() {
           <Match when={activeView() === "biblioteca"}>
             <LibraryView
               capsules={CATALOG_CAPSULES}
+              userRole={userRole}
               initialShowCustom={openCustomInLibrary()}
               onStartCapsule={launchCapsule}
+              onRequireAuth={(reason) => openAuthModal(reason)}
             />
           </Match>
 
@@ -366,17 +408,20 @@ export function App() {
             <nav class="tracks-bar" aria-label="Tracks de práctica">
               <div class="track-chips">
                 <For each={TRACK_CHIPS}>
-                  {(t) => (
-                    <button
-                      type="button"
-                      class={`chip${
-                        activeCapsule().trackType === t.id ? " active" : ""
-                      }`}
-                      onClick={() => selectTrack(t.id)}
-                    >
-                      {t.label}
-                    </button>
-                  )}
+                  {(t) => {
+                    const locked = () => !isTrackAllowedForRole(userRole(), t.id);
+                    return (
+                      <button
+                        type="button"
+                        class={`chip${
+                          activeCapsule().trackType === t.id ? " active" : ""
+                        }${locked() ? " chip-locked" : ""}`}
+                        onClick={() => selectTrack(t.id)}
+                      >
+                        {locked() ? `🔒 ${t.label}` : t.label}
+                      </button>
+                    );
+                  }}
                 </For>
               </div>
 
@@ -417,7 +462,13 @@ export function App() {
                   layoutId={layoutId}
                   recentHistory={recentHistory}
                   isAuthenticated={() => authUser() !== null}
-                  onOpenAuth={() => setAuthModalOpen(true)}
+                  canNextCapsule={() =>
+                    evaluateEntitlement(userRole(), "next_capsule", recentHistory().length).allowed
+                  }
+                  canPracticeErrors={() =>
+                    evaluateEntitlement(userRole(), "practice_errors", recentHistory().length).allowed
+                  }
+                  onOpenAuth={(reason) => openAuthModal(reason ?? null)}
                   onRetry={() => launchCapsule(activeCapsule())}
                   onNextCapsule={nextCapsuleInCatalog}
                   onPracticeErrors={startErrorDrill}

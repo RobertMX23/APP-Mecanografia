@@ -5,11 +5,13 @@
 
 import { For, createMemo } from "solid-js";
 import type { SeedContentCapsule, TrackType } from "@app-mecanografia/content-packs";
+import { isTrackAllowedForRole, type UserRole } from "../auth/entitlements.js";
 import type { StoredGuestSession } from "../adapters/indexeddb-storage.js";
 
 export interface HomeViewProps {
   readonly capsules: readonly SeedContentCapsule[];
   readonly history: () => readonly StoredGuestSession[];
+  readonly userRole: () => UserRole;
   readonly onSelectTrack: (track: TrackType) => void;
   readonly onOpenLibraryCustom: () => void;
   readonly onOpenStats: () => void;
@@ -121,7 +123,9 @@ export function HomeView(props: HomeViewProps) {
           <button class="mode-card accent-amber" type="button" onClick={props.onOpenLibraryCustom}>
             <div class="mode-card-head">
               <span class="mode-icon">✎</span>
-              <span class="mode-tag amber">Personalizado</span>
+              <span class="mode-tag amber">
+                {props.userRole() === "registered" ? "Personalizado" : "🔒 Cuenta gratis"}
+              </span>
             </div>
             <strong>Texto Personalizado</strong>
             <span>Pega o escribe cualquier texto, código o nota y practícalo al instante.</span>
@@ -129,7 +133,9 @@ export function HomeView(props: HomeViewProps) {
           <button class="mode-card accent-cyan" type="button" onClick={() => props.onSelectTrack("codigo")}>
             <div class="mode-card-head">
               <span class="mode-icon">&lt;/&gt;</span>
-              <span class="mode-tag cyan">Developer</span>
+              <span class="mode-tag cyan">
+                {props.userRole() === "registered" ? "Developer" : "🔒 Cuenta gratis"}
+              </span>
             </div>
             <strong>Código y AI-Era</strong>
             <span>Entrena símbolos reales de C, C++20, Lisp, JSON y CLI en ASCII estricto.</span>
@@ -158,15 +164,22 @@ export function HomeView(props: HomeViewProps) {
               const items = () => props.capsules.filter((c) => c.trackType === t.id);
               const done = () => items().filter((c) => completedIds().has(c.capsuleId)).length;
               const pct = () => (items().length > 0 ? Math.round((done() / items().length) * 100) : 0);
+              const locked = () => !isTrackAllowedForRole(props.userRole(), t.id);
 
               return (
-                <button class={`track-card track-${t.accent}`} type="button" onClick={() => props.onSelectTrack(t.id)}>
+                <button
+                  class={`track-card track-${t.accent}${locked() ? " card-locked" : ""}`}
+                  type="button"
+                  onClick={() => props.onSelectTrack(t.id)}
+                >
                   <div class="track-card-top">
                     <div class="track-title-wrap">
                       <span class={`track-icon track-icon-${t.accent}`}>{t.icon}</span>
                       <strong>{t.title}</strong>
                     </div>
-                    <span class={`track-pill track-pill-${t.accent}`}>{t.badge}</span>
+                    <span class={`track-pill track-pill-${t.accent}`}>
+                      {locked() ? `🔒 ${t.badge}` : t.badge}
+                    </span>
                   </div>
                   <p class="track-card-desc">{t.desc}</p>
                   <div class="track-card-foot">

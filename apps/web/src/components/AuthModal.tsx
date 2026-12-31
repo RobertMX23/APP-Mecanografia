@@ -13,6 +13,7 @@ import {
 export interface AuthModalProps {
   readonly open: () => boolean;
   readonly guestSessionCount: () => number;
+  readonly gateReason?: () => string | null;
   readonly onClose: () => void;
   readonly onAuthenticated: (session: AuthSession) => void;
 }
@@ -83,6 +84,14 @@ export function AuthModal(props: AuthModalProps) {
               Crear cuenta nueva
             </button>
           </div>
+
+          <Show when={props.gateReason?.()}>
+            {(reason) => (
+              <div class="auth-gate-banner">
+                <strong>🔒 Función bloqueada en Modo Muestra:</strong> {reason()}
+              </div>
+            )}
+          </Show>
 
           <Show when={props.guestSessionCount() > 0}>
             <div class="auth-merge-note">

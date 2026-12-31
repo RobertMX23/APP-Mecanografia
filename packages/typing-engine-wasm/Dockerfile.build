@@ -1,0 +1,8 @@
+# Reproducible Rust -> WebAssembly builder for packages/typing-engine-wasm (T-46)
+# Keeps host Windows PC 100% clean (0 global Rust/Cargo installs required).
+FROM rust:1.83-slim
+
+RUN rustup target add wasm32-unknown-unknown \
+    && cargo install --locked wasm-bindgen-cli --version 0.2.99
+
+WORKDIR /workspace/packages/typing-engine-wasm

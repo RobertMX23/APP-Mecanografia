@@ -39,12 +39,14 @@ DRIFT_RULES: list[dict[str, Any]] = [
     },
     {
         "id": "core-adr0001",
-        "label": "Core Hexagonal (Puertos) ↔ ADR-0001",
+        "label": "Core Hexagonal (Puertos & WASM) ↔ ADR-0001",
         "codePaths": [
             "packages/typing-engine/src/ports.ts",
             "packages/typing-engine/src/types.ts",
             "packages/keyboard-layouts/src/ports.ts",
             "packages/keyboard-layouts/src/types.ts",
+            "packages/typing-engine-wasm/src/adapter.ts",
+            "packages/typing-engine-wasm/Cargo.toml",
         ],
         "docPath": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
     },

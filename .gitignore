@@ -21,6 +21,10 @@ services/api-go/bin/
 *.test
 *.out
 
+# Rust / WASM build cache
+packages/typing-engine-wasm/target/
+packages/typing-engine-wasm/pkg-web/
+
 # Terraform / GCP
 .terraform/
 *.tfstate

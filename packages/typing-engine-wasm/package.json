@@ -1,0 +1,18 @@
+{
+  "name": "@app-mecanografia/typing-engine-wasm",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/adapter.ts",
+  "types": "./src/adapter.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app-mecanografia/typing-engine": "0.1.0"
+  },
+  "x-architecture": {
+    "layer": "core-wasm",
+    "adrs": ["ADR-0001", "ADR-0005", "ADR-0006"],
+    "contracts": ["contracts/schemas/session-dto.schema.json"]
+  }
+}

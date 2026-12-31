@@ -1,10 +1,10 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.7`  
+**Versión:** `v1.2.9`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Guía de Agentes:** [AGENTS.md](../../AGENTS.md)
 
 ---
@@ -38,6 +38,7 @@
 | **`BUG-009`** | 🟡 Media | Sprint 4 · `content-packs` / `apps/web` | **`"Probar gratis sin registro"` entraba directo a `AI Agents` en vez de elegir ejercicio:** `loadCatalogModules()` ordenaba alfabéticamente (`ai_agents` antes que `fundamentos`) y saltaba directo al Board sin mostrar el selector de ejercicios. | Ninguno | Orden pedagógico fijo en `catalog-loader.ts` (`fundamentos` primero) + `"Probar gratis sin registro"` abre **Inicio (Centro de Entrenamiento)** para elegir modo/track + test TDD. | ✅ Cerrado (`b68280b`) |
 | **`BUG-010`** | 🟠 Alta | Sprint 4 · `typing-engine` / `apps/web` | **`WPM Neto (203)` y `CPM (1052)` inflados con `0.0%` precisión en `Modo Strict` + falta aviso de `Shift`:** Al pulsar repetidamente una tecla errónea en `strict` (ej. `l` en vez de `L` mayúscula), `totalTyped` sumaba todos los fallos mientras `uncorrectedErrors` solo descontaba `1` posición; además el teclado visual no resaltaba `Shift` para mayúsculas. | Ninguno | Corregido `metrics.ts` (`netWpm = max(0, (correctTyped/5 - uncorrectedErrors) / min)` y `cpm = correctTyped / min`, garantizando `0` con `0%` precisión) + aviso `Shift + [L]` en `VisualKeyboard.tsx` + test de regresión TDD (`29/29`). | ✅ Cerrado (`77823b6`) |
 | **`BUG-011`** | 🟡 Media | Sprint 4 · `apps/web` (`IndexedDB` / `styles.css`) | **Fuga de historial local tras `"Cerrar sesión"` + pill `🔒 Developer` partido en 2 líneas:** `handleSignOut()` solo limpiaba el token de `localStorage` y dejaba sesiones previas en `IndexedDB`, mostrándolas al siguiente visitante Guest (`NFR-08`). | Ninguno | Agregado `clearLocalSessions()` en `IndexedDbStorageAdapter` invocado en `handleSignOut()` (reset a `0 / 3` limpio) + `white-space: nowrap; flex-shrink: 0` en `.track-pill`. | ✅ Cerrado (`1408af8`) |
+| **`BUG-012`** | 🟠 Alta | Sprint 4 · `api-go` / `apps/web` | **Desfase memoria/`IndexedDB`/PostgreSQL en Login y Estadísticas:** (1) `StatsView` solo leía `IndexedDB` y aparecía vacía tras re-login porque `GET /v1/users/me/dashboard` no incluía `recent_sessions[]`; (2) un JWT expirado (`401`) dejaba la UI en estado "fantasma" autenticado sin sincronizar. | Menor (campo aditivo `recent_sessions[]` en `GET /v1/users/me/dashboard`; 0 breaking changes en SQL/OpenAPI) | Agregado `recent_sessions[]` (últimas 20 sesiones) desde PostgreSQL + logging JSON estructurado (0 tokens/PII) en `api-go`, hidratación completa de `StatsView`/`HomeView` y cierre automático de sesión fantasma ante `401` en `apps/web` + suite E2E `scripts/test-db-auth-flow.py` (`5/5` PASS) + `5/5` Go tests + `29/29` Vitest. | ✅ Cerrado (`34e1e0d`) |
 
 ---
 
@@ -56,3 +57,5 @@
 | `v1.2.5` | 2026-12-30 | Baseline | Registro y cierre de `BUG-009` (orden pedagógico en `catalog-loader.ts` y selector de ejercicios en `Inicio` tras `"Probar gratis sin registro"`). |
 | `v1.2.6` | 2026-12-30 | Baseline | Registro y cierre de `BUG-010` (`netWpm`/`cpm` inflados con `0%` precisión en `Modo Strict` + aviso visual `Shift` para mayúsculas + test TDD `29/29`). |
 | `v1.2.7` | 2026-12-30 | Baseline | Registro y cierre de `BUG-011` (limpieza de `IndexedDB` al cerrar sesión por privacidad `NFR-08` + `nowrap` en `.track-pill`). |
+| `v1.2.8` | 2026-12-31 | En progreso | Apertura de `BUG-012` (hidratación de `recent_sessions[]` desde PostgreSQL en Estadísticas, manejo automático de JWT `401` y pruebas de flujo DB/Auth). |
+| `v1.2.9` | 2026-12-31 | Baseline | Cierre de `BUG-012` (`34e1e0d`) con `recent_sessions[]` en `api-go`, hidratación de `StatsView`/`HomeView`, manejo de `401` y suite `scripts/test-db-auth-flow.py` (`5/5` PASS). |

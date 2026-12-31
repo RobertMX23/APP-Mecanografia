@@ -426,4 +426,46 @@ describe("packages/typing-engine — Matriz TDD de 9 casos borde (0 DOM)", () =>
     expect(strictBs.triggerShake).toBe(true);
     expect(strictBs.nextCaretIndex).toBe(1);
   });
+
+  it("Regresión BUG-010: múltiples errores en Modo Strict con 0% precisión reportan netWpm=0 y cpm=0", () => {
+    const clock = new FakeClock();
+    const engine = new TypingSessionEngine(clock);
+    engine.loadSession(
+      {
+        capsuleId: "cap-bug-010",
+        trackType: "positivo",
+        language: "es",
+        charsetMode: "unicode",
+        validateNewlines: false,
+        rawTextNfc: "La velocidad"
+      },
+      ISO_ES_PROFILE,
+      "strict",
+      "sess-bug-010"
+    );
+
+    let last = engine.processKeyInput({
+      physicalCode: "KeyL",
+      key: "l", // minúscula en vez de 'L' mayúscula
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(100)
+    });
+    for (let i = 0; i < 10; i++) {
+      last = engine.processKeyInput({
+        physicalCode: "KeyL",
+        key: "l",
+        isComposing: false,
+        isDeadKey: false,
+        isPaste: false,
+        timestampMs: clock.advance(60)
+      });
+    }
+
+    expect(last.liveMetrics.accuracyPct).toBe(0);
+    expect(last.liveMetrics.avancePct).toBe(0);
+    expect(last.liveMetrics.netWpm).toBe(0);
+    expect(last.liveMetrics.cpm).toBe(0);
+  });
 });

@@ -49,12 +49,13 @@ export function computeLiveMetrics(params: {
   const elapsedMs = startedAtMs !== null ? Math.max(0, nowMs - startedAtMs) : 0;
   const elapsedMin = elapsedMs / 60_000;
 
-  const cpm = elapsedMin > 0 ? Number((totalTyped / elapsedMin).toFixed(1)) : 0;
+  // BUG-010: CPM y WPM Neto se calculan sobre pulsaciones correctas para que 0% precisión siempre dé 0 WPM Neto / 0 CPM
+  const cpm = elapsedMin > 0 ? Number((correctTyped / elapsedMin).toFixed(1)) : 0;
   const grossWpm =
     elapsedMin > 0 ? Number((totalTyped / 5 / elapsedMin).toFixed(2)) : 0;
   const netWpm =
     elapsedMin > 0
-      ? Number(Math.max(0, grossWpm - uncorrectedErrors / elapsedMin).toFixed(2))
+      ? Number(Math.max(0, (correctTyped / 5 - uncorrectedErrors) / elapsedMin).toFixed(2))
       : 0;
 
   const ikiValues = nonCorrectionStrokes

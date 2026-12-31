@@ -17,6 +17,7 @@ export interface VisualKeyboardProps {
   readonly layoutId: () => string;
   readonly pressedCode: () => string | null;
   readonly targetCode: () => string | null;
+  readonly targetChar?: () => string | null;
   readonly heatmap: () => ReadonlyMap<string, number> | null;
 }
 
@@ -54,6 +55,14 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
 
   const labels = createMemo(() => layoutService.getLayoutLabels(props.layoutId()));
 
+  const needsShift = createMemo(() => {
+    const ch = props.targetChar?.();
+    const target = props.targetCode();
+    if (!ch || !target) return false;
+    const lbl = labels().get(target);
+    return Boolean(lbl?.shift && lbl.shift === ch && lbl.normal !== ch);
+  });
+
   const statusHint = createMemo(() => {
     if (props.heatmap()) {
       return "Mapa de calor IKI: Verde (<190 ms) · Ámbar (190-320 ms) · Rojo (>320 ms)";
@@ -62,9 +71,10 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
     if (target) {
       const finger = layoutService.resolveFingerForCode(target, props.physicalStandard());
       const lbl = labels().get(target)?.normal ?? target;
+      const keyText = needsShift() ? `Shift + ${lbl.toUpperCase()}` : lbl.toUpperCase();
       return finger
-        ? `Siguiente tecla: [${lbl.toUpperCase()}] · Dedo: ${finger}`
-        : `Siguiente tecla: [${lbl.toUpperCase()}]`;
+        ? `Siguiente tecla: [${keyText}] · Dedo: ${finger}`
+        : `Siguiente tecla: [${keyText}]`;
     }
     return "Descansa en fila guía (ASDF · JKLÑ)";
   });
@@ -89,8 +99,14 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
                   const finger = () =>
                     layoutService.resolveFingerForCode(keyGeo.code, props.physicalStandard());
                   const isPressed = () => props.pressedCode() === keyGeo.code;
-                  const isTarget = () =>
-                    !props.heatmap() && props.targetCode() === keyGeo.code;
+                  const isTarget = () => {
+                    if (props.heatmap()) return false;
+                    if (props.targetCode() === keyGeo.code) return true;
+                    return (
+                      needsShift() &&
+                      (keyGeo.code === "ShiftLeft" || keyGeo.code === "ShiftRight")
+                    );
+                  };
                   const heat = () => heatClass(props.heatmap()?.get(keyGeo.code));
                   return (
                     <div

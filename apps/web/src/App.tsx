@@ -490,6 +490,11 @@ export function App() {
               layoutId={layoutId}
               pressedCode={pressedCode}
               targetCode={nextTargetCode}
+              targetChar={() =>
+                status() === "COMPLETED" || status() === "SYNCING"
+                  ? null
+                  : (graphemes()[caretIndex()] ?? null)
+              }
               heatmap={sessionHeatmap}
             />
           </Match>

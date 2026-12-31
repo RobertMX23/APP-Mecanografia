@@ -1,6 +1,6 @@
 {
-  "fingerprint": "ff321a85870ac635",
-  "generatedAt": "2026-12-31T19:37:19.351613+00:00",
+  "fingerprint": "0f9517e14f3fcc4f",
+  "generatedAt": "2026-12-31T19:45:57.779044+00:00",
   "totalDocs": 35,
   "totalDiagrams": 17,
   "docs": [
@@ -111,7 +111,7 @@
       "version": "v1.0.4",
       "status": "Accepted",
       "updatedAt": "2026-12-31",
-      "gitSha": "c0d66d8",
+      "gitSha": "775eeff",
       "diagramCount": 0
     },
     {
@@ -198,10 +198,10 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.11",
+      "version": "v1.0.12",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "38fe3ae",
+      "gitSha": "775eeff",
       "diagramCount": 0
     },
     {

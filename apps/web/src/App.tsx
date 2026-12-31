@@ -51,7 +51,7 @@ import { LiveHud } from "./components/LiveHud.js";
 import { SessionSummary } from "./components/SessionSummary.js";
 import { SidebarNav, type AppView } from "./components/SidebarNav.js";
 import { TopBar, type UiTheme } from "./components/TopBar.js";
-import { TypingBoard } from "./components/TypingBoard.js";
+import { TypingBoard, type GhostMode } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
 import { HomeView } from "./views/HomeView.js";
 import { LandingView } from "./views/LandingView.js";
@@ -110,25 +110,31 @@ export function App() {
   const [authGateReason, setAuthGateReason] = createSignal<string | null>(null);
   const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
   const [remoteDashboard, setRemoteDashboard] = createSignal<RemoteDashboardDTO | null>(null);
-  const [ghostEnabled, setGhostEnabled] = createSignal<boolean>(true);
+  const [ghostMode, setGhostMode] = createSignal<GhostMode>("personal");
   const [ghostVersion, setGhostVersion] = createSignal<number>(0);
   const [lastGhostOutcome, setLastGhostOutcome] = createSignal<GhostOutcomeDTO | null>(null);
 
+  type StoredGhostRecord = GhostTrackDTO & {
+    readonly accuracyPct?: number;
+    readonly elapsedMs?: number;
+    readonly savedAtIso?: string;
+  };
+
   const GHOST_STORAGE_KEY = "app_mecanografia_ghosts_v1";
-  const loadSavedGhost = (capsuleId: string): GhostTrackDTO | null => {
+  const loadSavedGhostsMap = (): Record<string, StoredGhostRecord> => {
     try {
       const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
-      if (!raw) return null;
-      const map = JSON.parse(raw) as Record<string, GhostTrackDTO>;
-      return map[capsuleId] ?? null;
+      return raw ? (JSON.parse(raw) as Record<string, StoredGhostRecord>) : {};
     } catch {
-      return null;
+      return {};
     }
   };
-  const savePersonalGhost = (ghost: GhostTrackDTO) => {
+  const loadSavedGhost = (capsuleId: string): StoredGhostRecord | null => {
+    return loadSavedGhostsMap()[capsuleId] ?? null;
+  };
+  const savePersonalGhost = (ghost: StoredGhostRecord) => {
     try {
-      const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
-      const map = raw ? (JSON.parse(raw) as Record<string, GhostTrackDTO>) : {};
+      const map = loadSavedGhostsMap();
       const prev = map[ghost.capsuleId];
       if (!prev || ghost.netWpm > prev.netWpm) {
         map[ghost.capsuleId] = ghost;
@@ -140,9 +146,19 @@ export function App() {
     }
   };
 
+  const personalRecordWpm = createMemo<number | null>(() => {
+    ghostVersion();
+    const saved = loadSavedGhost(activeCapsule().capsuleId);
+    return saved && saved.keyframes.length >= 2 ? saved.netWpm : null;
+  });
+
   const activeGhostTrack = createMemo<GhostTrackDTO | null>(() => {
     ghostVersion();
+    const mode = ghostMode();
+    if (mode === "off") return null;
     const cap = activeCapsule();
+    if (mode === "pacer45") return buildPacerGhost(cap.capsuleId, graphemes().length, 45);
+    if (mode === "pacer60") return buildPacerGhost(cap.capsuleId, graphemes().length, 60);
     const saved = loadSavedGhost(cap.capsuleId);
     if (saved && saved.keyframes.length >= 2) return saved;
     const targetWpm = cap.difficultyLevel >= 4 ? 55 : 45;
@@ -253,15 +269,16 @@ export function App() {
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
-    // T-41 + UX-09: evaluar resultado contra Ghost activo (guarda récord solo si registrado + >=90% acc)
-    const outcome = ghostEnabled()
-      ? evaluateGhostOutcome(
-          saved.summary.netWpm,
-          saved.summary.accuracyPct,
-          activeGhostTrack(),
-          authUser() !== null
-        )
-      : null;
+    // T-41 + UX-09/UX-10: evaluar resultado contra Ghost activo (guarda récord + metadata para Ranking)
+    const outcome =
+      ghostMode() !== "off"
+        ? evaluateGhostOutcome(
+            saved.summary.netWpm,
+            saved.summary.accuracyPct,
+            activeGhostTrack(),
+            authUser() !== null
+          )
+        : null;
     setLastGhostOutcome(outcome);
     if (outcome?.shouldSaveRecord) {
       const events = engine.getState().keystrokes;
@@ -272,7 +289,12 @@ export function App() {
           events,
           `Tu récord (${saved.summary.netWpm.toFixed(0)} WPM)`
         );
-        savePersonalGhost(personalGhost);
+        savePersonalGhost({
+          ...personalGhost,
+          accuracyPct: saved.summary.accuracyPct,
+          elapsedMs: saved.summary.elapsedMs,
+          savedAtIso: new Date().toISOString()
+        });
       }
     }
     if (authUser()) {
@@ -594,7 +616,19 @@ export function App() {
                   }}
                 >
                   <For each={trackCapsules()}>
-                    {(cap) => <option value={cap.capsuleId}>{cap.title}</option>}
+                    {(cap) => {
+                      const recWpm = () => {
+                        ghostVersion();
+                        return loadSavedGhost(cap.capsuleId)?.netWpm ?? null;
+                      };
+                      return (
+                        <option value={cap.capsuleId}>
+                          {recWpm() !== null
+                            ? `${cap.title} · 🏆 ${recWpm()!.toFixed(0)} WPM`
+                            : cap.title}
+                        </option>
+                      );
+                    }}
                   </For>
                 </select>
               </Show>
@@ -644,8 +678,9 @@ export function App() {
                 status={status}
                 shake={shake}
                 ghostTrack={activeGhostTrack}
-                ghostEnabled={ghostEnabled}
-                onToggleGhost={() => setGhostEnabled((v) => !v)}
+                ghostMode={ghostMode}
+                personalRecordWpm={personalRecordWpm}
+                onGhostModeChange={(m) => setGhostMode(m)}
               />
             </Show>
 

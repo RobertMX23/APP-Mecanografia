@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.11`  
+**Versión:** `v1.0.12`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -78,3 +78,4 @@
 | `v1.0.9` | 2026-12-31 | Baseline | Agregado **Ghost Caret** GPU (`translate3d` en `requestAnimationFrame`, `--purple` translúcido `opacity: 0.72`, `0` re-renders reactivos) + toggle `👻 Ghost` en `TypingBoard.tsx` (`T-41`, `f1f39c2`). |
 | `v1.0.10` | 2026-12-31 | Baseline | Agregado cronómetro **`Tiempo`** (`UX-08`, `c16f101`) en vivo en `LiveHud.tsx` (`100 ms` sin afectar `< 16 ms`) y duración total (`elapsedMs`) en la barra secundaria de `SessionSummary.tsx`. |
 | `v1.0.11` | 2026-12-31 | Baseline | Agregado **Ghost Hook (`UX-09`)** en `SessionSummary.tsx`: banner semántico de 4 estados (`new_record_saved`, `guest_victory_hook` con CTA de registro, `speed_without_accuracy` y `ghost_won`). |
+| `v1.0.12` | 2026-12-31 | Baseline | **Ghost en Nivel Superior (`UX-10`):** marcador flotante `👻` con puntero sobre la línea (`offsetTop - 22px`, `line-height: 2.05`), selector de modo (`Off` / `Tu récord` / `Pacer 45` / `Pacer 60`) y badge `🏆 XX WPM` por ejercicio. |

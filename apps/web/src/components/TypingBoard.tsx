@@ -1,7 +1,7 @@
 /**
  * @adr ADR-0002
  * @contract docs/arquitectura/diagramas/flujo-input-board-caret.md
- * @nfr NFR-01 (<16ms granular DOM update + GPU translate3d caret + Ghost Caret in rAF)
+ * @nfr NFR-01 (<16ms granular DOM update + GPU translate3d caret + upper-lane Ghost marker in rAF)
  */
 
 import { For, Show, createEffect, onCleanup } from "solid-js";
@@ -15,6 +15,8 @@ import {
 
 const DELIMITERS = new Set(["{", "}", "[", "]", "(", ")", "<", ">", ";", ":", '"', "'"]);
 
+export type GhostMode = "off" | "personal" | "pacer45" | "pacer60";
+
 export interface TypingBoardProps {
   readonly capsule: () => SeedContentCapsule;
   readonly graphemes: () => readonly string[];
@@ -23,49 +25,59 @@ export interface TypingBoardProps {
   readonly status: () => SessionStatus;
   readonly shake: () => boolean;
   readonly ghostTrack?: () => GhostTrackDTO | null;
-  readonly ghostEnabled?: () => boolean;
-  readonly onToggleGhost?: () => void;
+  readonly ghostMode?: () => GhostMode;
+  readonly personalRecordWpm?: () => number | null;
+  readonly onGhostModeChange?: (mode: GhostMode) => void;
 }
 
 export function TypingBoard(props: TypingBoardProps) {
   let textContainerRef: HTMLDivElement | undefined;
   let caretRef: HTMLDivElement | undefined;
-  let ghostCaretRef: HTMLDivElement | undefined;
+  let ghostMarkerRef: HTMLDivElement | undefined;
   const charRefs: Array<HTMLSpanElement | undefined> = [];
 
-  const positionCaretElement = (el: HTMLDivElement | undefined, idx: number) => {
-    if (!el) return;
+  const getCharCoordinates = (idx: number): { x: number; y: number } => {
     const total = props.graphemes().length;
     const clamped = Math.max(0, Math.min(idx, total));
     const targetSpan = charRefs[clamped] ?? charRefs[Math.max(0, clamped - 1)];
-    if (!targetSpan) {
-      el.style.transform = "translate3d(0px, 4px, 0px)";
-      return;
-    }
+    if (!targetSpan) return { x: 0, y: 0 };
     const x =
       clamped < total
         ? targetSpan.offsetLeft
         : targetSpan.offsetLeft + targetSpan.offsetWidth;
-    const y = targetSpan.offsetTop + 4;
-    el.style.transform = `translate3d(${x}px, ${y}px, 0px)`;
+    return { x, y: targetSpan.offsetTop };
+  };
+
+  const positionMainCaret = (idx: number) => {
+    if (!caretRef) return;
+    const { x, y } = getCharCoordinates(idx);
+    caretRef.style.transform = `translate3d(${x}px, ${y + 4}px, 0px)`;
+  };
+
+  // UX-10: Upper-lane Ghost marker floats above the text line (y - 22px)
+  // so it never collides with the user's blue caret or red error underlines.
+  const positionGhostMarker = (idx: number) => {
+    if (!ghostMarkerRef) return;
+    const { x, y } = getCharCoordinates(idx);
+    ghostMarkerRef.style.transform = `translate3d(${Math.max(0, x - 9)}px, ${y - 22}px, 0px)`;
   };
 
   createEffect(() => {
     const idx = props.caretIndex();
     if (!textContainerRef || !caretRef) return;
-    positionCaretElement(caretRef, idx);
+    positionMainCaret(idx);
   });
 
-  // T-41: Ghost Caret runs exclusively in requestAnimationFrame via GPU translate3d
+  // T-41 + UX-10: Ghost marker runs exclusively in requestAnimationFrame via GPU translate3d
   // (0 SolidJS reactive updates per frame -> preserves NFR-01 < 16 ms keydown budget).
   createEffect(() => {
-    const enabled = Boolean(props.ghostEnabled?.());
+    const mode = props.ghostMode?.() ?? "off";
     const ghost = props.ghostTrack?.() ?? null;
     const st = props.status();
 
-    if (!enabled || !ghost) return;
+    if (mode === "off" || !ghost) return;
     if (st === "READY") {
-      positionCaretElement(ghostCaretRef, 0);
+      positionGhostMarker(0);
       return;
     }
     if (st !== "TYPING") return;
@@ -78,7 +90,7 @@ export function TypingBoard(props: TypingBoardProps) {
       const gIdx = sampleGhostCaretIndex(ghost, now - startMs);
       if (gIdx !== lastGhostIdx) {
         lastGhostIdx = gIdx;
-        positionCaretElement(ghostCaretRef, gIdx);
+        positionGhostMarker(gIdx);
       }
       if (gIdx < props.graphemes().length) {
         rafId = requestAnimationFrame(tick);
@@ -113,17 +125,22 @@ export function TypingBoard(props: TypingBoardProps) {
           <code>{props.capsule().charsetMode.toUpperCase()}</code>
         </span>
         <div class="board-meta-right">
-          <Show when={props.onToggleGhost}>
-            <button
-              type="button"
-              class={`btn ghost-toggle${props.ghostEnabled?.() ? " active" : ""}`}
-              onClick={props.onToggleGhost}
-              title="Activar o pausar Ghost Caret asíncrono (T-41)"
+          <Show when={props.onGhostModeChange}>
+            <select
+              class={`ghost-select${(props.ghostMode?.() ?? "off") !== "off" ? " active" : ""}`}
+              aria-label="Modo Ghost"
+              value={props.ghostMode?.() ?? "off"}
+              onChange={(e) => props.onGhostModeChange?.(e.currentTarget.value as GhostMode)}
             >
-              {props.ghostEnabled?.()
-                ? `👻 ${props.ghostTrack?.()?.label ?? "Ghost"}`
-                : "👻 Ghost: Off"}
-            </button>
+              <option value="off">👻 Ghost: Desactivado</option>
+              <option value="personal">
+                {props.personalRecordWpm?.() !== null && props.personalRecordWpm?.() !== undefined
+                  ? `🏆 Tu récord (${props.personalRecordWpm?.()?.toFixed(0)} WPM)`
+                  : "🏆 Tu récord (sin marca aún · Pacer 45)"}
+              </option>
+              <option value="pacer45">👻 Pacer 45 WPM</option>
+              <option value="pacer60">⚡ Pacer 60 WPM</option>
+            </select>
           </Show>
           <span>
             Estado: <code>{props.status()}</code>
@@ -132,8 +149,11 @@ export function TypingBoard(props: TypingBoardProps) {
       </div>
 
       <div class="board-text" ref={textContainerRef}>
-        <Show when={props.ghostEnabled?.() && props.ghostTrack?.()}>
-          <div class="caret-bar ghost-caret" ref={ghostCaretRef} aria-hidden="true" />
+        <Show when={(props.ghostMode?.() ?? "off") !== "off" && props.ghostTrack?.()}>
+          <div class="ghost-marker" ref={ghostMarkerRef} aria-hidden="true">
+            <span class="ghost-badge">👻</span>
+            <span class="ghost-pin" />
+          </div>
         </Show>
         <div class="caret-bar" ref={caretRef} />
         <For each={props.graphemes()}>

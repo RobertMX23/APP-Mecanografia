@@ -377,9 +377,10 @@ button.btn.amber {
 .board-text {
   position: relative;
   margin: auto 0;
+  padding-top: 24px;
   font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 24px;
-  line-height: 1.7;
+  line-height: 2.05;
   white-space: pre-wrap;
   word-break: break-word;
   letter-spacing: 0.35px;
@@ -412,13 +413,34 @@ button.btn.amber {
   transition: transform 45ms linear;
 }
 
-/* T-41: Ghost Caret GPU-composited (0 SolidJS re-renders, NFR-01 < 16 ms) */
-.caret-bar.ghost-caret {
-  width: 2.5px;
-  background: var(--purple);
-  opacity: 0.72;
-  box-shadow: 0 0 8px rgba(163, 113, 247, 0.55);
+/* T-41 + UX-10: Upper-lane Ghost Marker GPU-composited (0 SolidJS re-renders, NFR-01 < 16 ms) */
+.ghost-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 20px;
+  pointer-events: none;
+  will-change: transform;
   transition: transform 65ms linear;
+  z-index: 2;
+}
+
+.ghost-badge {
+  font-size: 13px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(163, 113, 247, 0.75));
+}
+
+.ghost-pin {
+  width: 2px;
+  height: 10px;
+  margin-top: 1px;
+  border-radius: 2px;
+  background: var(--purple);
+  opacity: 0.75;
 }
 
 .board-meta-right {
@@ -427,12 +449,12 @@ button.btn.amber {
   gap: 10px;
 }
 
-.ghost-toggle {
+.ghost-select {
   font-size: 11.5px;
-  padding: 3px 9px;
+  padding: 4px 8px;
 }
 
-.ghost-toggle.active {
+.ghost-select.active {
   border-color: var(--purple);
   color: var(--purple);
 }

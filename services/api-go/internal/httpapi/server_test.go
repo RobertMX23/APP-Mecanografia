@@ -257,3 +257,87 @@ func TestCertificationChallengeAtomicConsumeAnd409Conflict(t *testing.T) {
 		t.Fatalf("atomic consume failed: ok=%d conflict=%d (expected 1 and %d)", okCount, conflictCount, workers-1)
 	}
 }
+
+func TestCertificationVerifyEd25519AndAntiBot(t *testing.T) {
+	srv, _ := newTestServer()
+
+	// Helper to issue a fresh challenge
+	issue := func() string {
+		req := httptest.NewRequest(http.MethodPost, "/v1/certifications/challenges", bytes.NewReader([]byte(`{"track_type":"fundamentos","ttl_seconds":60}`)))
+		req.Header.Set("Authorization", "Bearer valid-jwt")
+		w := httptest.NewRecorder()
+		srv.ServeHTTP(w, req)
+		var ch domain.CertificationChallenge
+		_ = json.Unmarshal(w.Body.Bytes(), &ch)
+		return ch.ChallengeID
+	}
+
+	// 1. Human keystroke cadence -> 201 Created + GET /v1/badges/{id}/verify -> verified=true
+	humanPattern := []float64{130, 185, 115, 220, 145, 195, 125, 240, 160, 110}
+	humanBatch := make([]domain.KeystrokeEvent, 0, 22)
+	ts := 1000.0
+	for i := 0; i < 22; i++ {
+		iki := 0.0
+		if i > 0 {
+			iki = humanPattern[i%len(humanPattern)]
+			ts += iki
+		}
+		humanBatch = append(humanBatch, domain.KeystrokeEvent{
+			SeqIdx: i, TimestampMs: ts, IKIMs: iki, PhysicalCode: "KeyJ", ExpectedChar: "j", ActualChar: "j", IsCorrect: true, CaretIndex: i,
+		})
+	}
+	ch1 := issue()
+	vBody, _ := json.Marshal(domain.VerifyCertificationRequest{
+		ChallengeID: ch1, TrackType: "fundamentos", PhysicalStandard: "ISO", KeystrokeBatch: humanBatch,
+	})
+	vReq := httptest.NewRequest(http.MethodPost, "/v1/certifications/verify", bytes.NewReader(vBody))
+	vReq.Header.Set("Authorization", "Bearer valid-jwt")
+	vW := httptest.NewRecorder()
+	srv.ServeHTTP(vW, vReq)
+	if vW.Code != http.StatusCreated {
+		t.Fatalf("expected 201 Created for valid human cert, got %d: %s", vW.Code, vW.Body.String())
+	}
+	var issued domain.BadgeVerifyResponse
+	_ = json.Unmarshal(vW.Body.Bytes(), &issued)
+	if !issued.Verified || issued.BadgeID == "" || issued.SignatureHash == "" {
+		t.Fatalf("unexpected badge response: %+v", issued)
+	}
+
+	// Public verification endpoint (no Authorization header)
+	pReq := httptest.NewRequest(http.MethodGet, "/v1/badges/"+issued.BadgeID+"/verify", nil)
+	pW := httptest.NewRecorder()
+	srv.ServeHTTP(pW, pReq)
+	if pW.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK on public badge verify, got %d", pW.Code)
+	}
+	var verified domain.BadgeVerifyResponse
+	_ = json.Unmarshal(pW.Body.Bytes(), &verified)
+	if !verified.Verified || verified.BadgeID != issued.BadgeID {
+		t.Fatalf("expected public badge verified=true, got %+v", verified)
+	}
+
+	// 2. Macro bot (fixed 100ms intervals -> stddev 0) -> 422 Unprocessable Entity
+	botBatch := make([]domain.KeystrokeEvent, 0, 22)
+	ts = 1000.0
+	for i := 0; i < 22; i++ {
+		iki := 0.0
+		if i > 0 {
+			iki = 100.0
+			ts += iki
+		}
+		botBatch = append(botBatch, domain.KeystrokeEvent{
+			SeqIdx: i, TimestampMs: ts, IKIMs: iki, PhysicalCode: "KeyJ", ExpectedChar: "j", ActualChar: "j", IsCorrect: true, CaretIndex: i,
+		})
+	}
+	ch2 := issue()
+	bBody, _ := json.Marshal(domain.VerifyCertificationRequest{
+		ChallengeID: ch2, TrackType: "fundamentos", PhysicalStandard: "ISO", KeystrokeBatch: botBatch,
+	})
+	bReq := httptest.NewRequest(http.MethodPost, "/v1/certifications/verify", bytes.NewReader(bBody))
+	bReq.Header.Set("Authorization", "Bearer valid-jwt")
+	bW := httptest.NewRecorder()
+	srv.ServeHTTP(bW, bReq)
+	if bW.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("expected 422 Unprocessable Entity for macro bot, got %d: %s", bW.Code, bW.Body.String())
+	}
+}

@@ -18,6 +18,8 @@ type RepositoryPort interface {
 	GetUserDashboard(ctx context.Context, user domain.AuthenticatedUser) (domain.UserDashboardResponse, error)
 	CreateCertificationChallenge(ctx context.Context, user domain.AuthenticatedUser, req domain.CreateChallengeRequest) (domain.CertificationChallenge, error)
 	ConsumeCertificationChallenge(ctx context.Context, user domain.AuthenticatedUser, challengeID string) (capsuleID string, err error)
+	InsertSkillBadge(ctx context.Context, user domain.AuthenticatedUser, badge domain.SkillBadgeRecord) error
+	GetSkillBadge(ctx context.Context, badgeID string) (domain.SkillBadgeRecord, error)
 }
 
 // TelemetryPublisherPort abstracts asynchronous keystroke telemetry ingestion.

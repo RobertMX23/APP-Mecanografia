@@ -6,13 +6,17 @@
 package domain
 
 import (
+	"encoding/json"
 	"errors"
 	"time"
 )
 
 // ErrChallengeConflict is returned when a certification challenge is already consumed,
 // expired, missing, or belongs to a different user (maps to HTTP 409 Conflict — ADR-0005).
-var ErrChallengeConflict = errors.New("certification challenge already consumed, expired, or invalid")
+var (
+	ErrChallengeConflict = errors.New("certification challenge already consumed, expired, or invalid")
+	ErrBadgeNotFound     = errors.New("skill badge not found")
+)
 
 // Capsule represents a normalized typing exercise (AIP-148: title, create_time, etag).
 type Capsule struct {
@@ -169,6 +173,50 @@ type ConsumeChallengeResponse struct {
 	CapsuleID   string    `json:"capsule_id"`
 	Consumed    bool      `json:"consumed"`
 	UpdateTime  time.Time `json:"update_time"`
+}
+
+// VerifyCertificationRequest matches POST /v1/certifications/verify (ADR-0005).
+type VerifyCertificationRequest struct {
+	ChallengeID      string           `json:"challenge_id"`
+	SessionID        string           `json:"session_id,omitempty"`
+	ProfileID        string           `json:"profile_id,omitempty"`
+	TrackType        string           `json:"track_type"`
+	PhysicalStandard string           `json:"physical_standard"` // ANSI | ISO | JIS
+	KeystrokeBatch   []KeystrokeEvent `json:"keystroke_batch"`
+}
+
+// SkillBadgeRecord matches skill_badges in contracts/sql/001_init.sql (NFR-08: 0 email/PII).
+type SkillBadgeRecord struct {
+	BadgeID            string          `json:"badge_id"`
+	UserID             string          `json:"-"`
+	DisplayName        string          `json:"display_name"`
+	SessionID          string          `json:"session_id"`
+	CapsuleID          string          `json:"capsule_id,omitempty"`
+	TrackType          string          `json:"track_type"`
+	PhysicalStandard   string          `json:"physical_standard"`
+	NetWPM             float64         `json:"net_wpm"`
+	AccuracyPct        float64         `json:"accuracy_pct"`
+	IntegrityScore     float64         `json:"integrity_score"`
+	OpenBadgeV3Payload json.RawMessage `json:"open_badge_v3_payload"`
+	SignatureHash      string          `json:"signature_hash"`
+	PublicVerifyURL    string          `json:"public_verify_url"`
+	CreateTime         time.Time       `json:"create_time"`
+}
+
+// BadgeVerifyResponse is returned by GET /v1/badges/{badgeId}/verify (public, 0 PII).
+type BadgeVerifyResponse struct {
+	BadgeID            string          `json:"badge_id"`
+	Verified           bool            `json:"verified"`
+	DisplayName        string          `json:"display_name"`
+	TrackType          string          `json:"track_type"`
+	PhysicalStandard   string          `json:"physical_standard"`
+	NetWPM             float64         `json:"net_wpm"`
+	AccuracyPct        float64         `json:"accuracy_pct"`
+	OpenBadgeV3Payload json.RawMessage `json:"open_badge_v3_payload"`
+	SignatureHash      string          `json:"signature_hash"`
+	PublicKeyEd25519   string          `json:"public_key_ed25519"`
+	PublicVerifyURL    string          `json:"public_verify_url"`
+	CreateTime         time.Time       `json:"create_time"`
 }
 
 // AuthenticatedUser represents a verified GCP Identity Platform principal.

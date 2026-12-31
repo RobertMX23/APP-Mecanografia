@@ -485,3 +485,124 @@ func (r *PostgresRepository) ConsumeCertificationChallenge(
 	}
 	return capsuleUUID, nil
 }
+
+func normalizePhysical(raw string) string {
+	switch strings.ToUpper(strings.TrimSpace(raw)) {
+	case "ANSI", "ISO", "JIS":
+		return strings.ToUpper(strings.TrimSpace(raw))
+	default:
+		return "ISO"
+	}
+}
+
+// InsertSkillBadge persists the certified session (if not yet present) and the signed badge in one ACID tx.
+func (r *PostgresRepository) InsertSkillBadge(
+	ctx context.Context,
+	user domain.AuthenticatedUser,
+	badge domain.SkillBadgeRecord,
+) error {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	userUUID, err := upsertUserTx(ctx, tx, user)
+	if err != nil {
+		return err
+	}
+	phys := normalizePhysical(badge.PhysicalStandard)
+	profileUUID, err := ensureProfileTx(ctx, tx, userUUID, domain.KeyboardProfile{
+		ProfileID:        "cert-" + strings.ToLower(phys),
+		PhysicalStandard: phys,
+		LayoutID:         "es-LA-qwerty",
+		CharsetMode:      "unicode",
+		IsDefault:        false,
+	})
+	if err != nil {
+		return err
+	}
+	capKey := badge.CapsuleID
+	if capKey == "" {
+		capKey = "11111111-1111-4111-8111-111111111101"
+	}
+	capUUID, err := ensureCapsuleTx(ctx, tx, capKey)
+	if err != nil {
+		return err
+	}
+	sessUUID := toDeterministicUUID(badge.SessionID)
+	issuedAt := badge.CreateTime
+	if issuedAt.IsZero() {
+		issuedAt = time.Now().UTC()
+	}
+
+	if _, err := tx.ExecContext(ctx, SQLInsertTypingSessionIdempotent,
+		sessUUID,
+		userUUID,
+		"",
+		profileUUID,
+		capUUID,
+		"strict",
+		badge.NetWPM,
+		badge.NetWPM,
+		badge.AccuracyPct,
+		badge.IntegrityScore,
+		true,
+		issuedAt,
+	); err != nil {
+		return err
+	}
+
+	if _, err := tx.ExecContext(ctx, SQLInsertSkillBadge,
+		badge.BadgeID,
+		userUUID,
+		sessUUID,
+		badge.TrackType,
+		phys,
+		badge.NetWPM,
+		badge.AccuracyPct,
+		string(badge.OpenBadgeV3Payload),
+		badge.SignatureHash,
+		badge.PublicVerifyURL,
+		issuedAt,
+	); err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}
+
+// GetSkillBadge loads a public SkillBadgeRecord from PostgreSQL (0 email/PII).
+func (r *PostgresRepository) GetSkillBadge(
+	ctx context.Context,
+	badgeID string,
+) (domain.SkillBadgeRecord, error) {
+	if !uuidRe.MatchString(strings.TrimSpace(badgeID)) {
+		return domain.SkillBadgeRecord{}, domain.ErrBadgeNotFound
+	}
+	var (
+		b          domain.SkillBadgeRecord
+		rawPayload string
+	)
+	err := r.db.QueryRowContext(ctx, SQLGetSkillBadgeByID, strings.TrimSpace(badgeID)).Scan(
+		&b.BadgeID,
+		&b.DisplayName,
+		&b.SessionID,
+		&b.TrackType,
+		&b.PhysicalStandard,
+		&b.NetWPM,
+		&b.AccuracyPct,
+		&rawPayload,
+		&b.SignatureHash,
+		&b.PublicVerifyURL,
+		&b.CreateTime,
+	)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return domain.SkillBadgeRecord{}, domain.ErrBadgeNotFound
+		}
+		return domain.SkillBadgeRecord{}, err
+	}
+	b.OpenBadgeV3Payload = []byte(rawPayload)
+	return b, nil
+}

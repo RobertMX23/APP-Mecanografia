@@ -94,8 +94,11 @@ def signup_test_user(email: str, display_name: str) -> tuple[str, str]:
 
 
 def cleanup_test_rows() -> None:
-    # typing_sessions.profile_id no tiene ON DELETE CASCADE en 001_init.sql:
-    # eliminar primero typing_sessions de usuarios test-flow-* y luego users.
+    # Orden estricto de FKs en 001_init.sql: skill_badges -> typing_sessions -> users
+    psql_scalar(
+        "DELETE FROM skill_badges WHERE user_id IN "
+        "(SELECT user_id FROM users WHERE email LIKE 'test-flow-%@test.local');"
+    )
     psql_scalar(
         "DELETE FROM typing_sessions WHERE user_id IN "
         "(SELECT user_id FROM users WHERE email LIKE 'test-flow-%@test.local');"
@@ -308,9 +311,92 @@ def main() -> int:
         # Reintento / replay del mismo challenge_id -> 409 Conflict atómico SQL
         st_ca2, _ = http_json("POST", f"{API_URL}/v1/certifications/challenges/{cid}/consume", token=token_a)
         assert st_ca2 == 409, f"Expected 409 Conflict on replay, got {st_ca2}"
-        print("[PASS 8/8] Reto de certificación atómico SQL (T-42) validado (201 -> 409 cross-user -> 200 -> 409 replay)")
+        print("[PASS 8/9] Reto de certificación atómico SQL (T-42) validado (201 -> 409 cross-user -> 200 -> 409 replay)")
 
-        print("ALL 8 DB + AUTH + PUBSUB + ANALYTICS-PY + CHALLENGES INTEGRATION TESTS PASSED!")
+        # 9. Certificación Ed25519 + Open Badges 3.0 + Anti-Bot IKI (T-43) sobre PostgreSQL JSONB real
+        st_ch2, ch2_data = http_json(
+            "POST",
+            f"{API_URL}/v1/certifications/challenges",
+            {"track_type": "fundamentos", "profile_id": f"prof-test-{run_id}", "ttl_seconds": 120},
+            token=token_a,
+        )
+        assert st_ch2 == 201, f"Challenge 2 failed: {st_ch2}"
+        human_ikis = [130, 185, 115, 220, 145, 195, 125, 240, 160, 110]
+        human_batch = []
+        ts_val = 1000.0
+        for idx in range(22):
+            iki_v = 0.0 if idx == 0 else float(human_ikis[idx % len(human_ikis)])
+            ts_val += iki_v
+            human_batch.append(
+                {
+                    "seq_idx": idx,
+                    "timestamp_ms": ts_val,
+                    "iki_ms": iki_v,
+                    "physical_code": "KeyJ",
+                    "expected_char": "j",
+                    "actual_char": "j",
+                    "is_correct": True,
+                    "is_dead_key_composed": False,
+                    "caret_index": idx,
+                }
+            )
+        st_ver, badge = http_json(
+            "POST",
+            f"{API_URL}/v1/certifications/verify",
+            {
+                "challenge_id": ch2_data["challenge_id"],
+                "track_type": "fundamentos",
+                "physical_standard": "ISO",
+                "keystroke_batch": human_batch,
+            },
+            token=token_a,
+        )
+        assert st_ver == 201 and badge.get("verified") is True and badge.get("badge_id"), (
+            f"Cert verify failed: {st_ver} {badge}"
+        )
+
+        # Verificación pública sin JWT (round-trip PostgreSQL JSONB + Ed25519 + 0 PII)
+        st_pub, pub_badge = http_json("GET", f"{API_URL}/v1/badges/{badge['badge_id']}/verify")
+        assert st_pub == 200 and pub_badge.get("verified") is True, f"Public badge verify failed: {st_pub} {pub_badge}"
+        assert email_a not in json.dumps(pub_badge), f"NFR-08 PII leak in public badge: {pub_badge}"
+
+        # Macro bot (IKI fijo 100 ms -> stddev 0) rechazado con 422
+        st_ch3, ch3_data = http_json(
+            "POST",
+            f"{API_URL}/v1/certifications/challenges",
+            {"track_type": "fundamentos", "ttl_seconds": 120},
+            token=token_a,
+        )
+        assert st_ch3 == 201
+        bot_batch = [
+            {
+                "seq_idx": idx,
+                "timestamp_ms": 1000.0 + idx * 100.0,
+                "iki_ms": 0.0 if idx == 0 else 100.0,
+                "physical_code": "KeyJ",
+                "expected_char": "j",
+                "actual_char": "j",
+                "is_correct": True,
+                "is_dead_key_composed": False,
+                "caret_index": idx,
+            }
+            for idx in range(22)
+        ]
+        st_bot, _ = http_json(
+            "POST",
+            f"{API_URL}/v1/certifications/verify",
+            {
+                "challenge_id": ch3_data["challenge_id"],
+                "track_type": "fundamentos",
+                "physical_standard": "ISO",
+                "keystroke_batch": bot_batch,
+            },
+            token=token_a,
+        )
+        assert st_bot == 422, f"Expected 422 for macro bot, got {st_bot}"
+        print("[PASS 9/9] Certificación Ed25519 + Open Badges 3.0 + Anti-Bot IKI (T-43) verificada en PostgreSQL JSONB (0 PII)")
+
+        print("ALL 9 DB + AUTH + PUBSUB + ANALYTICS-PY + CHALLENGES + ED25519 BADGES TESTS PASSED!")
         return 0
     finally:
         cleanup_test_rows()

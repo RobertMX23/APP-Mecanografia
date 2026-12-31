@@ -48,6 +48,30 @@ WHERE challenge_id = $1
   AND consumed_at IS NULL
   AND expires_at > NOW()
 RETURNING capsule_id::text;`
+
+	SQLInsertSkillBadge = `
+INSERT INTO skill_badges (
+    badge_id, user_id, session_id, track_type, physical_standard,
+    net_wpm, accuracy_pct, open_badge_v3_payload, signature_hash, public_verify_url, issued_at
+)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11);`
+
+	SQLGetSkillBadgeByID = `
+SELECT
+    sb.badge_id::text,
+    COALESCE(u.display_name, 'Certified Typist'),
+    sb.session_id::text,
+    sb.track_type,
+    sb.physical_standard,
+    sb.net_wpm,
+    sb.accuracy_pct,
+    sb.open_badge_v3_payload::text,
+    sb.signature_hash,
+    sb.public_verify_url,
+    sb.issued_at
+FROM skill_badges sb
+JOIN users u ON u.user_id = sb.user_id
+WHERE sb.badge_id = $1;`
 )
 
 func newRandomUUIDv4() string {
@@ -106,6 +130,7 @@ type InMemoryRepository struct {
 	sessions   map[string]domain.TypingSessionRecord
 	weakKeys   map[string][]domain.WeakKeyStat
 	challenges map[string]domain.CertificationChallenge
+	badges     map[string]domain.SkillBadgeRecord
 }
 
 // NewInMemoryRepository initializes the repository with seed capsules.
@@ -118,6 +143,7 @@ func NewInMemoryRepository(seed []domain.Capsule) *InMemoryRepository {
 		sessions:   make(map[string]domain.TypingSessionRecord),
 		weakKeys:   make(map[string][]domain.WeakKeyStat),
 		challenges: make(map[string]domain.CertificationChallenge),
+		badges:     make(map[string]domain.SkillBadgeRecord),
 	}
 }
 
@@ -318,6 +344,33 @@ func (r *InMemoryRepository) ConsumeCertificationChallenge(
 	ch.ConsumedAt = &now
 	r.challenges[challengeID] = ch
 	return ch.CapsuleID, nil
+}
+
+// InsertSkillBadge stores a cryptographically signed Open Badges 3.0 credential.
+func (r *InMemoryRepository) InsertSkillBadge(
+	_ context.Context,
+	user domain.AuthenticatedUser,
+	badge domain.SkillBadgeRecord,
+) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	badge.UserID = user.UserID
+	r.badges[badge.BadgeID] = badge
+	return nil
+}
+
+// GetSkillBadge loads a signed badge by its public badge_id.
+func (r *InMemoryRepository) GetSkillBadge(
+	_ context.Context,
+	badgeID string,
+) (domain.SkillBadgeRecord, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	b, ok := r.badges[badgeID]
+	if !ok {
+		return domain.SkillBadgeRecord{}, domain.ErrBadgeNotFound
+	}
+	return b, nil
 }
 
 // DefaultSeedCapsules provides MVP capsules for local runs and contract tests.

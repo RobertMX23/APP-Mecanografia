@@ -6,14 +6,18 @@ package httpapi
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/cert"
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/domain"
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/ports"
 )
@@ -25,10 +29,11 @@ type Server struct {
 	repo      ports.RepositoryPort
 	telemetry ports.TelemetryPublisherPort
 	auth      ports.AuthVerifierPort
+	signer    *cert.Ed25519Signer
 	mux       *http.ServeMux
 }
 
-// NewServer registers all Sprint 3 MVP endpoints from contracts/openapi/v1.yaml.
+// NewServer registers all REST v1 endpoints from contracts/openapi/v1.yaml.
 func NewServer(
 	repo ports.RepositoryPort,
 	telemetry ports.TelemetryPublisherPort,
@@ -38,17 +43,20 @@ func NewServer(
 		repo:      repo,
 		telemetry: telemetry,
 		auth:      auth,
+		signer:    cert.NewEd25519Signer(os.Getenv("BADGE_ED25519_PRIVATE_KEY")),
 		mux:       http.NewServeMux(),
 	}
 
 	s.mux.HandleFunc("GET /healthz", s.handleHealthz)
 	s.mux.HandleFunc("GET /v1/capsules", s.handleListCapsules)
 	s.mux.HandleFunc("GET /v1/ghosts/{capsuleId}", s.handleGetGhost)
+	s.mux.HandleFunc("GET /v1/badges/{badgeId}/verify", s.handleVerifyBadgePublic)
 	s.mux.Handle("GET /v1/users/me/dashboard", s.requireAuth(http.HandlerFunc(s.handleUserDashboard)))
 	s.mux.Handle("POST /v1/auth/merge-guest", s.requireAuth(http.HandlerFunc(s.handleMergeGuest)))
 	s.mux.Handle("POST /v1/sessions", s.requireAuth(http.HandlerFunc(s.handleCreateSession)))
 	s.mux.Handle("POST /v1/certifications/challenges", s.requireAuth(http.HandlerFunc(s.handleCreateChallenge)))
 	s.mux.Handle("POST /v1/certifications/challenges/{challengeId}/consume", s.requireAuth(http.HandlerFunc(s.handleConsumeChallenge)))
+	s.mux.Handle("POST /v1/certifications/verify", s.requireAuth(http.HandlerFunc(s.handleVerifyCertification)))
 
 	return s
 }
@@ -292,6 +300,159 @@ func (s *Server) handleConsumeChallenge(w http.ResponseWriter, r *http.Request) 
 		CapsuleID:   capsuleID,
 		Consumed:    true,
 		UpdateTime:  time.Now().UTC(),
+	})
+}
+
+func randomBadgeUUID() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+func (s *Server) handleVerifyCertification(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var req domain.VerifyCertificationRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON payload")
+		return
+	}
+	if strings.TrimSpace(req.ChallengeID) == "" {
+		writeError(w, http.StatusBadRequest, "challenge_id is required")
+		return
+	}
+
+	// 1. Atomic challenge consumption (409 Conflict on replay, expiry, or cross-user)
+	capsuleID, err := s.repo.ConsumeCertificationChallenge(r.Context(), user, req.ChallengeID)
+	if err != nil {
+		if errors.Is(err, domain.ErrChallengeConflict) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	// 2. Synchronous Zero-Trust IKI evaluation (< 50 ms, ADR-0005)
+	report := cert.EvaluateIKISync(req.KeystrokeBatch)
+	if !report.Passed {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]any{
+			"error": map[string]any{
+				"code":            http.StatusUnprocessableEntity,
+				"message":         "certification rejected by anti-cheat IKI / accuracy policy",
+				"reason":          report.Reason,
+				"integrity_score": report.IntegrityScore,
+				"accuracy_pct":    report.AccuracyPct,
+			},
+		})
+		return
+	}
+
+	// 3. Sign Open Badges 3.0 credential with Ed25519 (0 PII, NFR-08)
+	badgeID := randomBadgeUUID()
+	sessionID := strings.TrimSpace(req.SessionID)
+	if sessionID == "" {
+		sessionID = randomBadgeUUID()
+	}
+	track := strings.TrimSpace(req.TrackType)
+	if track == "" {
+		track = "fundamentos"
+	}
+	phys := strings.ToUpper(strings.TrimSpace(req.PhysicalStandard))
+	if phys != "ANSI" && phys != "ISO" && phys != "JIS" {
+		phys = "ISO"
+	}
+	issuedAt := time.Now().UTC()
+	publicURL := "/v1/badges/" + badgeID + "/verify"
+
+	payload, sigHex, err := s.signer.BuildAndSignOpenBadgeV3(
+		badgeID,
+		user.DisplayName,
+		track,
+		phys,
+		report.NetWPM,
+		report.AccuracyPct,
+		publicURL,
+		issuedAt,
+	)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	badge := domain.SkillBadgeRecord{
+		BadgeID:            badgeID,
+		UserID:             user.UserID,
+		DisplayName:        user.DisplayName,
+		SessionID:          sessionID,
+		CapsuleID:          capsuleID,
+		TrackType:          track,
+		PhysicalStandard:   phys,
+		NetWPM:             report.NetWPM,
+		AccuracyPct:        report.AccuracyPct,
+		IntegrityScore:     report.IntegrityScore,
+		OpenBadgeV3Payload: payload,
+		SignatureHash:      sigHex,
+		PublicVerifyURL:    publicURL,
+		CreateTime:         issuedAt,
+	}
+	if err := s.repo.InsertSkillBadge(r.Context(), user, badge); err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, domain.BadgeVerifyResponse{
+		BadgeID:            badge.BadgeID,
+		Verified:           true,
+		DisplayName:        badge.DisplayName,
+		TrackType:          badge.TrackType,
+		PhysicalStandard:   badge.PhysicalStandard,
+		NetWPM:             badge.NetWPM,
+		AccuracyPct:        badge.AccuracyPct,
+		OpenBadgeV3Payload: badge.OpenBadgeV3Payload,
+		SignatureHash:      badge.SignatureHash,
+		PublicKeyEd25519:   s.signer.PublicKeyBase64(),
+		PublicVerifyURL:    badge.PublicVerifyURL,
+		CreateTime:         badge.CreateTime,
+	})
+}
+
+func (s *Server) handleVerifyBadgePublic(w http.ResponseWriter, r *http.Request) {
+	badgeID := strings.TrimSpace(r.PathValue("badgeId"))
+	if badgeID == "" {
+		writeError(w, http.StatusBadRequest, "badgeId is required")
+		return
+	}
+	badge, err := s.repo.GetSkillBadge(r.Context(), badgeID)
+	if err != nil {
+		if errors.Is(err, domain.ErrBadgeNotFound) {
+			writeError(w, http.StatusNotFound, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	verified := s.signer.VerifySignature(badge.OpenBadgeV3Payload, badge.SignatureHash)
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	writeJSON(w, http.StatusOK, domain.BadgeVerifyResponse{
+		BadgeID:            badge.BadgeID,
+		Verified:           verified,
+		DisplayName:        badge.DisplayName,
+		TrackType:          badge.TrackType,
+		PhysicalStandard:   badge.PhysicalStandard,
+		NetWPM:             badge.NetWPM,
+		AccuracyPct:        badge.AccuracyPct,
+		OpenBadgeV3Payload: badge.OpenBadgeV3Payload,
+		SignatureHash:      badge.SignatureHash,
+		PublicKeyEd25519:   s.signer.PublicKeyBase64(),
+		PublicVerifyURL:    badge.PublicVerifyURL,
+		CreateTime:         badge.CreateTime,
 	})
 }
 

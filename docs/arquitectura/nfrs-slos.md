@@ -1,10 +1,10 @@
 # Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.1`  
+**Versión:** `v1.0.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Referencia:** Google Cloud Architecture Framework & Google SRE Workbook (SLI / SLO / Error Budget).
 
 ---
@@ -38,3 +38,4 @@
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Definición inicial de 10 NFRs, SLIs, SLOs y política de Error Budget bajo Google Cloud Architecture Framework. |
 | `v1.0.1` | 2026-12-30 | Baseline | Alineado con `openapi/v1.yaml v1.0.1`, `ADR-0005 v1.0.2` (IKI `< 50 ms`, consumo atómico `409 Conflict`) y cierre ATAM. |
+| `v1.0.2` | 2026-12-31 | Baseline | Sincronizado con `infra/gcp/pubsub.tf` (`504f5c6`, `T-38`) y cierre de Fase 2 `v1.1.0` (`NFR-07`/`NFR-08` verificados en E2E `9/9`). |

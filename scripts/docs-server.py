@@ -39,14 +39,19 @@ DRIFT_RULES: list[dict[str, Any]] = [
     },
     {
         "id": "core-adr0001",
-        "label": "Core Hexagonal ↔ ADR-0001",
-        "codePaths": ["packages/typing-engine", "packages/keyboard-layouts"],
+        "label": "Core Hexagonal (Puertos) ↔ ADR-0001",
+        "codePaths": [
+            "packages/typing-engine/src/ports.ts",
+            "packages/typing-engine/src/types.ts",
+            "packages/keyboard-layouts/src/ports.ts",
+            "packages/keyboard-layouts/src/types.ts",
+        ],
         "docPath": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
     },
     {
         "id": "ui-standard",
-        "label": "UI/UX (apps/web) ↔ Estándar UI/UX",
-        "codePaths": ["apps/web/src/styles.css", "apps/web/src/components", "apps/web/src/views"],
+        "label": "UI/UX (Tokens & Vistas) ↔ Estándar UI/UX",
+        "codePaths": ["apps/web/src/styles.css", "apps/web/src/views"],
         "docPath": "docs/arquitectura/estandar-ui-ux.md",
     },
     {
@@ -61,10 +66,40 @@ DRIFT_RULES: list[dict[str, Any]] = [
         "codePaths": ["apps/web/src/auth", "apps/web/src/adapters/firebase-auth.ts"],
         "docPath": "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md",
     },
+    {
+        "id": "analytics-py-adr0003",
+        "label": "Analytics Python ↔ Inventario Contratos",
+        "codePaths": ["services/analytics-py/src"],
+        "docPath": "docs/arquitectura/inventario-variables-contratos.md",
+    },
+    {
+        "id": "cert-ed25519-adr0005",
+        "label": "Certificación Ed25519 ↔ ADR-0005",
+        "codePaths": ["services/api-go/internal/cert"],
+        "docPath": "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md",
+    },
+    {
+        "id": "infra-gcp-nfrs",
+        "label": "Terraform GCP ↔ NFRs & SLOs",
+        "codePaths": ["infra/gcp"],
+        "docPath": "docs/arquitectura/nfrs-slos.md",
+    },
+    {
+        "id": "infra-local-runbook",
+        "label": "Emuladores Locales ↔ Engineering Runbook",
+        "codePaths": ["infra/local"],
+        "docPath": "docs/guias/engineering-playbook-runbook.md",
+    },
 ]
 
 SHA_TOKEN_RE = re.compile(r"`([0-9a-f]{7,40})`")
 BUG_ROW_RE = re.compile(r"^\|\s*\*\*`(BUG-\d+)`\*\*.*\|([^|]+)\|\s*$")
+GO_ROUTE_RE = re.compile(r's\.mux\.Handle(?:Func)?\(\s*"(GET|POST|PUT|PATCH|DELETE)\s+([^"]+)"')
+GO_ENV_RE = re.compile(r'os\.Getenv\("([A-Z0-9_]+)"\)')
+PY_ENV_RE = re.compile(r'os\.getenv\("([A-Z0-9_]+)"')
+INVENTORY_ROUTE_RE = re.compile(r"^\|\s*`(GET|POST|PUT|PATCH|DELETE)`\s*\|\s*`([^`]+)`\s*\|")
+INVENTORY_ENV_RE = re.compile(r"^\|\s*`([A-Z][A-Z0-9_]+)`\s*\|")
+DOM_FORBIDDEN_RE = re.compile(r"\b(?:window|document)\.|(?<![A-Za-z0-9_])fetch\(")
 
 
 def run_git(*args: str) -> tuple[int, str]:
@@ -141,6 +176,185 @@ def check_bug_registry_shas() -> list[dict[str, str]]:
     return issues
 
 
+def check_openapi_go_parity() -> dict[str, Any]:
+    """Valida semánticamente: rutas en server.go <= contracts/openapi/v1.yaml == inventario."""
+    server_go = REPO_ROOT / "services" / "api-go" / "internal" / "httpapi" / "server.go"
+    openapi_yaml = REPO_ROOT / "contracts" / "openapi" / "v1.yaml"
+    inventory_md = DOCS_DIR / "arquitectura" / "inventario-variables-contratos.md"
+
+    go_routes: set[tuple[str, str]] = set()
+    if server_go.exists():
+        for m in GO_ROUTE_RE.finditer(server_go.read_text(encoding="utf-8")):
+            go_routes.add((m.group(1).upper(), m.group(2).strip()))
+
+    openapi_routes: set[tuple[str, str]] = set()
+    if openapi_yaml.exists():
+        in_paths = False
+        current_path = ""
+        for line in openapi_yaml.read_text(encoding="utf-8").splitlines():
+            if line.startswith("paths:"):
+                in_paths = True
+                continue
+            if in_paths and line and not line.startswith(" "):
+                in_paths = False
+            if not in_paths:
+                continue
+            m_path = re.match(r"^  (/[^:\s]+):\s*$", line)
+            if m_path:
+                current_path = m_path.group(1).strip()
+                continue
+            m_method = re.match(r"^    (get|post|put|patch|delete):\s*$", line, re.IGNORECASE)
+            if m_method and current_path:
+                openapi_routes.add((m_method.group(1).upper(), current_path))
+
+    inv_routes: set[tuple[str, str]] = set()
+    if inventory_md.exists():
+        for line in inventory_md.read_text(encoding="utf-8").splitlines():
+            m = INVENTORY_ROUTE_RE.match(line)
+            if m:
+                inv_routes.add((m.group(1).upper(), m.group(2).strip()))
+
+    missing_in_openapi = sorted(f"{m} {p}" for m, p in (go_routes - openapi_routes))
+    missing_in_inventory = sorted(f"{m} {p}" for m, p in (openapi_routes - inv_routes))
+    extra_in_inventory = sorted(f"{m} {p}" for m, p in (inv_routes - openapi_routes))
+
+    problems: list[str] = []
+    if missing_in_openapi:
+        problems.append(f"faltan en openapi/v1.yaml: {', '.join(missing_in_openapi)}")
+    if missing_in_inventory:
+        problems.append(f"faltan en inventario: {', '.join(missing_in_inventory)}")
+    if extra_in_inventory:
+        problems.append(f"sobran en inventario: {', '.join(extra_in_inventory)}")
+
+    ok = len(problems) == 0 and len(go_routes) > 0
+    return {
+        "id": "semantic-openapi-go",
+        "label": "[Semántico] Paridad server.go ↔ OpenAPI v1 ↔ Inventario",
+        "docPath": "contracts/openapi/v1.yaml",
+        "semantic": True,
+        "status": "ok" if ok else "dirty",
+        "codeSha": f"{len(go_routes)} rutas",
+        "docSha": f"{len(openapi_routes)} OpenAPI",
+        "detail": (
+            f"Paridad 100% ({len(go_routes)} rutas Go = {len(openapi_routes)} OpenAPI = {len(inv_routes)} Inventario)"
+            if ok
+            else "; ".join(problems)
+        ),
+    }
+
+
+def check_env_vars_inventory() -> dict[str, Any]:
+    """Valida semánticamente que toda variable os.Getenv/os.getenv esté documentada en el inventario."""
+    code_vars: set[str] = set()
+    api_dir = REPO_ROOT / "services" / "api-go"
+    if api_dir.exists():
+        for go_file in api_dir.rglob("*.go"):
+            if go_file.name.endswith("_test.go"):
+                continue
+            code_vars.update(GO_ENV_RE.findall(go_file.read_text(encoding="utf-8", errors="ignore")))
+
+    py_dir = REPO_ROOT / "services" / "analytics-py" / "src"
+    if py_dir.exists():
+        for py_file in py_dir.rglob("*.py"):
+            code_vars.update(PY_ENV_RE.findall(py_file.read_text(encoding="utf-8", errors="ignore")))
+
+    inventory_md = DOCS_DIR / "arquitectura" / "inventario-variables-contratos.md"
+    doc_vars: set[str] = set()
+    if inventory_md.exists():
+        for line in inventory_md.read_text(encoding="utf-8").splitlines():
+            m = INVENTORY_ENV_RE.match(line)
+            if m:
+                doc_vars.add(m.group(1))
+
+    undocumented = sorted(code_vars - doc_vars)
+    ok = len(undocumented) == 0 and len(code_vars) > 0
+    return {
+        "id": "semantic-env-vars",
+        "label": "[Semántico] Env Vars (api-go + analytics-py) ↔ Inventario",
+        "docPath": "docs/arquitectura/inventario-variables-contratos.md",
+        "semantic": True,
+        "status": "ok" if ok else "dirty",
+        "codeSha": f"{len(code_vars)} vars",
+        "docSha": f"{len(doc_vars)} doc",
+        "detail": (
+            f"100% documentadas ({len(code_vars)}/{len(code_vars)} env vars activas en código)"
+            if ok
+            else f"Sin documentar en inventario: {', '.join(undocumented)}"
+        ),
+    }
+
+
+def check_core_zero_dom() -> dict[str, Any]:
+    """Enforce ADR-0001: 0 referencias a window/document/fetch en packages/typing-engine y keyboard-layouts."""
+    violations: list[str] = []
+    for pkg in ("typing-engine", "keyboard-layouts"):
+        src_dir = REPO_ROOT / "packages" / pkg / "src"
+        if not src_dir.exists():
+            continue
+        for ts_file in src_dir.rglob("*.ts"):
+            text = ts_file.read_text(encoding="utf-8", errors="ignore")
+            for idx, line in enumerate(text.splitlines(), start=1):
+                stripped = line.strip()
+                if stripped.startswith("//") or stripped.startswith("*"):
+                    continue
+                if DOM_FORBIDDEN_RE.search(line):
+                    rel = ts_file.relative_to(REPO_ROOT).as_posix()
+                    violations.append(f"{rel}:{idx}")
+
+    ok = len(violations) == 0
+    return {
+        "id": "semantic-core-zero-dom",
+        "label": "[Semántico] Núcleo Hexagonal 0-DOM (ADR-0001)",
+        "docPath": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
+        "semantic": True,
+        "status": "ok" if ok else "dirty",
+        "codeSha": "0 DOM" if ok else f"{len(violations)} viol.",
+        "docSha": "ADR-0001",
+        "detail": (
+            "0 imports/referencias del DOM en packages/typing-engine y packages/keyboard-layouts"
+            if ok
+            else f"Referencias DOM prohibidas detectadas en: {', '.join(violations[:5])}"
+        ),
+    }
+
+
+def check_uncovered_modules() -> dict[str, Any]:
+    """Auto-descubre módulos en packages/*, services/*, apps/*, infra/* sin regla en DRIFT_RULES."""
+    rc, out = run_git("ls-files", "packages", "services", "apps", "infra")
+    modules: set[str] = set()
+    if rc == 0 and out:
+        for rel in out.splitlines():
+            parts = rel.split("/")
+            if len(parts) >= 2:
+                modules.add(f"{parts[0]}/{parts[1]}")
+
+    covered_prefixes = [cp.rstrip("/") for r in DRIFT_RULES for cp in r["codePaths"]]
+    uncovered: list[str] = []
+    for mod in sorted(modules):
+        is_covered = any(
+            cp == mod or cp.startswith(mod + "/") or mod.startswith(cp + "/")
+            for cp in covered_prefixes
+        )
+        if not is_covered:
+            uncovered.append(mod)
+
+    ok = len(uncovered) == 0
+    return {
+        "id": "semantic-module-coverage",
+        "label": "[Semántico] Auto-Descubrimiento de Módulos (0 Huérfanos)",
+        "docPath": "scripts/docs-server.py",
+        "semantic": True,
+        "status": "ok" if ok else "dirty",
+        "codeSha": f"{len(modules)} mód.",
+        "docSha": f"{len(DRIFT_RULES)} reglas",
+        "detail": (
+            f"Todos los módulos activos ({len(modules)}/{len(modules)}) cubiertos por DRIFT_RULES"
+            if ok
+            else f"Módulos nuevos sin regla de drift: {', '.join(uncovered)}"
+        ),
+    }
+
+
 def build_health_report() -> dict[str, Any]:
     _, head_sha = run_git("rev-parse", "--short", "HEAD")
     dirty_files = get_git_dirty_files()
@@ -149,6 +363,7 @@ def build_health_report() -> dict[str, Any]:
     rules_out: list[dict[str, Any]] = []
     drift_count = 0
     dirty_rule_count = 0
+    semantic_failures = 0
 
     for rule in DRIFT_RULES:
         code_commit = get_git_last_commit(rule["codePaths"])
@@ -179,6 +394,7 @@ def build_health_report() -> dict[str, Any]:
                 "id": rule["id"],
                 "label": rule["label"],
                 "docPath": rule["docPath"],
+                "semantic": False,
                 "status": status,
                 "codeSha": code_commit["sha"],
                 "docSha": doc_commit["sha"],
@@ -186,7 +402,19 @@ def build_health_report() -> dict[str, Any]:
             }
         )
 
-    # Regla 7: Validador determinista PM (7 columnas, SHAs Git, SemVer y coherencia docs/pm/)
+    # Gates Semánticos (Contract-First — cero falsos positivos, aptos para --ci)
+    for sem_rule in (
+        check_openapi_go_parity(),
+        check_env_vars_inventory(),
+        check_core_zero_dom(),
+        check_uncovered_modules(),
+    ):
+        if sem_rule["status"] != "ok":
+            dirty_rule_count += 1
+            semantic_failures += 1
+        rules_out.append(sem_rule)
+
+    # Regla PM: Validador determinista PM (7 columnas, SHAs Git, SemVer y coherencia docs/pm/)
     pm_validator = REPO_ROOT / "scripts" / "validate-pm-docs.py"
     if pm_validator.exists():
         pm_proc = subprocess.run(
@@ -200,11 +428,13 @@ def build_health_report() -> dict[str, Any]:
         pm_summary = pm_first_line[0] if pm_first_line else ("OK" if pm_ok else "FAIL")
         if not pm_ok:
             dirty_rule_count += 1
+            semantic_failures += 1
         rules_out.append(
             {
                 "id": "pm-docs-vv",
-                "label": "Estándar PM (Sprints & Plan Maestro)",
+                "label": "[Semántico] Estándar PM (Sprints & Plan Maestro)",
                 "docPath": "docs/pm/plan-desarrollo-sprints.md",
+                "semantic": True,
                 "status": "ok" if pm_ok else "dirty",
                 "codeSha": head_sha or "local",
                 "docSha": head_sha or "local",
@@ -213,6 +443,8 @@ def build_health_report() -> dict[str, Any]:
         )
 
     bug_sha_issues = check_bug_registry_shas()
+    if bug_sha_issues:
+        semantic_failures += len(bug_sha_issues)
 
     overall = "healthy"
     if dirty_rule_count > 0 or len(bug_sha_issues) > 0:
@@ -226,6 +458,7 @@ def build_health_report() -> dict[str, Any]:
         "dirtyCount": len(dirty_files),
         "dirtyFiles": dirty_files[:15],
         "driftCount": drift_count,
+        "semanticFailures": semantic_failures,
         "bugShaIssues": bug_sha_issues,
         "rules": rules_out,
         "checkedAt": datetime.now(timezone.utc).isoformat(),
@@ -471,19 +704,30 @@ def main() -> int:
     parser.add_argument(
         "--check-drift",
         action="store_true",
-        help="Ejecuta auditoría redundante de Drift Git (Código <-> Docs + SHAs de bugs) y termina",
+        help="Ejecuta auditoría redundante de Drift Git + Gates Semánticos (Código <-> Contratos <-> Docs)",
+    )
+    parser.add_argument(
+        "--ci",
+        action="store_true",
+        help="Modo CI estricto: devuelve exit code 1 si falla cualquier gate semántico o SHA de bug",
     )
     args = parser.parse_args()
 
     if args.check_drift:
         report = build_health_report()
         print(f"=== MONITOR DE SALUD & DRIFT GIT (HEAD {report['headSha']}) ===")
-        print(f"Estado global: {report['overallStatus'].upper()} | Dirty: {report['dirtyCount']} | Drift: {report['driftCount']} | Bug SHAs: {len(report['bugShaIssues'])}")
+        print(
+            f"Estado global: {report['overallStatus'].upper()} | "
+            f"Dirty: {report['dirtyCount']} | Drift: {report['driftCount']} | "
+            f"Semantic Fails: {report['semanticFailures']} | Bug SHAs: {len(report['bugShaIssues'])}"
+        )
         for r in report["rules"]:
-            icon = "OK   " if r["status"] == "ok" else ("DRIFT" if r["status"] == "drift" else "DIRTY")
+            icon = "OK   " if r["status"] == "ok" else ("DRIFT" if r["status"] == "drift" else "FAIL ")
             print(f"[{icon}] {r['label']} -> {r['detail']}")
         for issue in report["bugShaIssues"]:
             print(f"[SHA! ] {issue['detail']}")
+        if args.ci and report["semanticFailures"] > 0:
+            return 1
         return 0
 
     if args.generate_manifest:

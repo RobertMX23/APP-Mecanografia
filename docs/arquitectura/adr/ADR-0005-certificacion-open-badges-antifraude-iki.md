@@ -2,9 +2,9 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.2`
+* **Version:** `v1.0.3`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
-* **Date:** `2026-12-30`
+* **Date:** `2026-12-31`
 
 ## Context
 Uno de los principales océanos azules y motor de crecimiento orgánico (*Growth Loop*) es permitir que los usuarios validen su habilidad de mecanografía (ej. *85 WPM Neto @ 98% en Español ISO* o *75 WPM en Código C++/JSON*) y publiquen una constancia verificable en **LinkedIn**. Si el sistema puede engañarse fácilmente con *copy-paste*, macros, *race conditions* o manipulando peticiones HTTP, la credencial pierde todo prestigio.
@@ -44,3 +44,4 @@ Combina estándar abierto internacional (**Open Badges 3.0**), protección atóm
 | `v1.0.0` | 2026-12-30 | Accepted | Decisión inicial de Open Badges 3.0 + firma Ed25519 + auditoría IKI. |
 | `v1.0.1` | 2026-12-30 | Accepted | Validación IKI determinista síncrona en `api-go` (`< 50 ms`) y auditoría profunda batch en `analytics-py` (`ADR-0003`). |
 | `v1.0.2` | 2026-12-30 | Accepted | Consumo atómico SQL de `challenge_id` + respuesta `409 Conflict` (cierre ATAM `v1.0.1`). |
+| `v1.0.3` | 2026-12-31 | Accepted | Verificación de implementación (`v1.1.0`): `services/api-go/internal/cert` (IKI `< 1 ms` + Ed25519 con JSON canónico para `JSONB`, `a58fb9c`), `BadgesView.tsx` y `iki_auditor.py` (`9aeb477`). |

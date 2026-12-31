@@ -1,6 +1,6 @@
 {
-  "fingerprint": "4876d26534486367",
-  "generatedAt": "2026-12-31T20:53:39.456462+00:00",
+  "fingerprint": "b5bcf1848f08c3b2",
+  "generatedAt": "2026-12-31T21:18:09.527698+00:00",
   "totalDocs": 36,
   "totalDiagrams": 17,
   "docs": [
@@ -148,9 +148,9 @@
       "path": "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0005: Certificación Verificable (Open Badges 3.0) y Antifraude por Telemetría IKI",
-      "version": "v1.0.2",
+      "version": "v1.0.3",
       "status": "Accepted",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "a1dc68b",
       "diagramCount": 0
     },
@@ -201,7 +201,7 @@
       "version": "v1.0.14",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "9be860e",
+      "gitSha": "516ffaf",
       "diagramCount": 0
     },
     {
@@ -218,19 +218,19 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.13",
+      "version": "v1.0.14",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "306f65b",
+      "gitSha": "516ffaf",
       "diagramCount": 0
     },
     {
       "path": "docs/arquitectura/nfrs-slos.md",
       "folder": "arquitectura",
       "label": "Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)",
-      "version": "v1.0.1",
+      "version": "v1.0.2",
       "status": "Baseline",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "c4177b9",
       "diagramCount": 0
     },
@@ -238,10 +238,10 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.7.0",
+      "version": "v1.8.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "306f65b",
+      "gitSha": "516ffaf",
       "diagramCount": 1
     },
     {
@@ -251,7 +251,7 @@
       "version": "v1.14.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "306f65b",
+      "gitSha": "516ffaf",
       "diagramCount": 0
     },
     {
@@ -351,7 +351,7 @@
       "version": "v2.0.0",
       "status": "Completado",
       "updatedAt": "2026-12-31",
-      "gitSha": "306f65b",
+      "gitSha": "516ffaf",
       "diagramCount": 0
     },
     {
@@ -580,7 +580,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.7.0",
+      "version": "v1.8.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-31",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

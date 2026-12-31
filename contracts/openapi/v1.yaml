@@ -1,12 +1,19 @@
 openapi: 3.1.0
 info:
   title: APP-Mecanografia Core API
-  version: 1.0.1
+  version: 1.1.0
   description: Contratos REST v1 para services/api-go (Contract-First — ADR-0003 / ADR-0006)
 servers:
   - url: https://api.app-mecanografia.dev
     description: Producción (GCP Cloud Run)
 paths:
+  /healthz:
+    get:
+      summary: Sonda de salud (liveness/readiness) para Cloud Run y Docker Compose
+      responses:
+        "200":
+          description: Servicio api-go operativo (status ok + update_time)
+
   /v1/capsules:
     get:
       summary: Lista cápsulas de texto por track, idioma y dificultad (cacheable en Cloud CDN)
@@ -77,6 +84,22 @@ paths:
       responses:
         "201":
           description: Challenge emitido (challenge_id, capsule_id, expires_at)
+
+  /v1/certifications/challenges/{challengeId}/consume:
+    post:
+      summary: Consume atómicamente un challenge_id mediante UPDATE ... RETURNING (anti-replay 409 Conflict)
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Challenge consumido exitosamente (primera y única vez)
+        "409":
+          description: Conflict — challenge_id ya consumido, expirado o de otro usuario
 
   /v1/certifications/verify:
     post:

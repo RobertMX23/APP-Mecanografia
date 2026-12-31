@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.13`  
+**Versión:** `v1.0.14`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -87,6 +87,7 @@
 | `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` idempotente por `session_id` UUID |
 | `GET` | `/v1/ghosts/{capsuleId}` | JWT / Pública | `capsuleId` | `GhostTrack` (`net_wpm`, `timeline_blob_uri`) |
 | `POST` | `/v1/certifications/challenges` | JWT requerido | `{ track_type, profile_id }` | `201 Created` (`challenge_id`, `capsule_id`, `expires_at`) |
+| `POST` | `/v1/certifications/challenges/{challengeId}/consume` | JWT requerido | `challengeId` | `200 OK` (consumo atómico único) · `409 Conflict` si ya usado/expirado/otro usuario |
 | `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`) · `409 Conflict` si consumido/expirado |
 | `GET` | `/v1/badges/{badgeId}/verify` | Pública | `badgeId` | Verificación Ed25519 + métricas públicas del `SkillBadge` |
 
@@ -97,6 +98,7 @@
 | Variable | Servicio | Origen en GCP | Descripción |
 | :--- | :--- | :--- | :--- |
 | `APP_ENV` | Todos | Cloud Run Env | Entorno activo (`dev`, `staging`, `prod`). |
+| `PORT` | `api-go` | Cloud Run Env | Puerto HTTP de escucha del servidor Go (default `8080`). |
 | `GCP_PROJECT_ID` | `api-go`, `analytics-py` | Cloud Run Env | ID del proyecto en Google Cloud Platform. |
 | `CLOUD_SQL_DSN` | `api-go`, `analytics-py` | **Secret Manager** | Cadena de conexión segura a Cloud SQL PostgreSQL. |
 | `REDIS_URL` | `api-go` | **Secret Manager** | Endpoint de Memorystore Redis (leaderboards y caché). |
@@ -109,6 +111,7 @@
 | `FIREBASE_AUTH_EMULATOR_HOST` | `api-go` | Docker Compose Env *(local)* | Host del emulador local Firebase Auth (`firebase-auth:9099`) equivalente 1:1 a GCP Identity Platform (`8026dae`). |
 | `BADGE_ED25519_PRIVATE_KEY` | `api-go` | **Secret Manager** | Llave privada Ed25519 para firmar credenciales **Open Badges 3.0**. |
 | `CDN_PUBLIC_BASE_URL` | `apps/web`, `analytics-py` | Cloud Run / Vite Env | URL base de Cloud CDN para cápsulas de texto y *ghosts*. |
+| `CDN_BUCKET_NAME` | `analytics-py` | Cloud Run Job Env | Bucket de Cloud Storage donde el curador diario (`T-40`) publica cápsulas `.json` hacia Cloud CDN. |
 | `MIN_INTEGRITY_SCORE` | `api-go`, `analytics-py` | Cloud Run Env | Umbral mínimo antifraude IKI para emitir badge (default `0.85`). |
 
 ---
@@ -131,3 +134,4 @@
 | `v1.0.11` | 2026-12-31 | Baseline | Sincronizado con `T-42` (`ce0e8df`): implementados `POST /v1/certifications/challenges` (`201 Created`) y consumo atómico SQL (`409 Conflict` anti-replay) en `api-go`. |
 | `v1.0.12` | 2026-12-31 | Baseline | Sincronizado con `T-43` (`a58fb9c`): implementados `POST /v1/certifications/verify` (`201 Created` / `422 Unprocessable Entity` anti-bot IKI + firma Ed25519 Open Badges 3.0) y `GET /v1/badges/{badgeId}/verify` público (`0` PII, JSON canónico sobre PostgreSQL `JSONB`). |
 | `v1.0.13` | 2026-12-31 | Baseline | Sincronizado con `T-44` (`9aeb477`, cierre Fase 2 `v1.1.0`): campo aditivo `badges[]` en `GET /v1/users/me/dashboard` y auditor batch IKI (`--audit-iki` / `--audit-stdin`) en `services/analytics-py`. |
+| `v1.0.14` | 2026-12-31 | Baseline | Hardening Contract-First: sincronizados `POST /v1/certifications/challenges/{challengeId}/consume`, `PORT` y `CDN_BUCKET_NAME` con `services/api-go`, `services/analytics-py` y `contracts/openapi/v1.yaml` (`v1.1.0`). |

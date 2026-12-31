@@ -21,6 +21,8 @@ jobs:
         run: python scripts/sync-architecture.py --check
       - name: Validar esquema PM (7 cols, SHAs Git y coherencia docs/pm)
         run: python scripts/validate-pm-docs.py
+      - name: Ejecutar Fitness Functions Semánticas (OpenAPI↔Go, EnvVars, 0-DOM, Cobertura)
+        run: python scripts/docs-server.py --check-drift --ci
       - name: Ejecutar tests unitarios services/analytics-py (T-39)
         run: |
           pip install -q -r services/analytics-py/requirements.txt

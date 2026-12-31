@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.7.0`  
+**Versión:** `v1.8.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -286,6 +286,19 @@ flowchart LR
 
 ---
 
+### `KB-015` — *Architectural Fitness Functions* y Detección Semántica de Drift (`OpenAPI ↔ Código ↔ EnvVars ↔ 0-DOM`)
+* **Disciplina:** Software Architecture Governance + DevOps / CI-CD
+* **Tema teórico:** *Evolutionary Architecture Fitness Functions, Contract-First Static Verification & Zero-False-Positive CI Gates*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** OpenAPI Specification 3.1.0 (https://spec.openapis.org/oas/v3.1.0) y GitHub Actions — *Status Checks & Workflow Quality Gates* (https://docs.github.com/en/actions).
+  2. **Libro de Referencia:** *Building Evolutionary Architectures* — Neal Ford, Rebecca Parsons & Patrick Kua (O'Reilly, Cap. 2 *Fitness Functions*) y *Software Architecture: The Hard Parts* (O'Reilly).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Implementing DevOps Workflows in Google Cloud* y ThoughtWorks Technology Radar — *Architectural Fitness Functions*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [docs-server.py](../../scripts/docs-server.py) eleva el monitor de drift de meros timestamps Git a **5 Fitness Functions Semánticas** (`--check-drift --ci` integrado en [.github/workflows/ci.yml](../../.github/workflows/ci.yml)): paridad exacta de rutas `server.go ↔ contracts/openapi/v1.yaml ↔ inventario`, cobertura `100%` de `os.Getenv`/`os.getenv`, verificación `0-DOM` en el núcleo hexagonal (`ADR-0001`), auto-descubrimiento de módulos huérfanos en `packages|services|apps|infra/*` y validación PM (`validate-pm-docs.py`).
+  * **Evidencia V&V:** `docs-server.py --check-drift --ci` (`EXIT=0`, `10/10` rutas Go=OpenAPI=Inventario, `11/11` env vars, `0` referencias DOM, `100%` módulos cubiertos) y `HEALTHY` en Hub `:8080`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -298,3 +311,4 @@ flowchart LR
 | `v1.5.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-012`** (Consumo atómico SQL `UPDATE ... RETURNING`, prevención TOCTOU y `409 Conflict` — `T-42`, `ce0e8df`). |
 | `v1.6.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-013`** (Firma Ed25519 Open Badges 3.0, JSON canónico sobre PostgreSQL `JSONB` y evaluación anti-bot IKI síncrona `< 50 ms` — `T-43`, `a58fb9c`). |
 | `v1.7.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-014`** (LinkedIn Add-to-Profile Open Badges 3.0 + Auditoría Batch Estadística IKI `NFR-07` — `T-44`, `9aeb477`, cierre Fase 2 `v1.1.0`). |
+| `v1.8.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-015`** (*Architectural Fitness Functions* y detección semántica de drift `OpenAPI↔Go`, `EnvVars`, `0-DOM`, auto-descubrimiento de módulos y gate `--ci`). |

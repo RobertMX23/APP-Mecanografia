@@ -1,7 +1,7 @@
 {
-  "fingerprint": "927cd45a9709a2b4",
-  "generatedAt": "2026-12-31T01:33:59.743451+00:00",
-  "totalDocs": 30,
+  "fingerprint": "2721d95931a9e83f",
+  "generatedAt": "2026-12-31T01:42:11.378399+00:00",
+  "totalDocs": 32,
   "totalDiagrams": 15,
   "docs": [
     {
@@ -206,7 +206,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.5.0",
+      "version": "v1.6.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -217,6 +217,15 @@
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
       "version": "v1.2.3",
       "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/release-v1.0.0-mvp.md",
+      "folder": "pm",
+      "label": "Release Notes — `v1.0.0-mvp` (Cierre Fase 1 MVP)",
+      "version": "v1.0.0-mvp",
+      "status": "Baseline / Release Candidate",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },
@@ -260,6 +269,15 @@
       "path": "docs/pm/sprint-03.md",
       "folder": "pm",
       "label": "Plan de Sprint 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP Base",
+      "version": "v1.1.0",
+      "status": "Completado",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/sprint-04.md",
+      "folder": "pm",
+      "label": "Plan de Sprint 4 — Cierre MVP: E2E `< 16 ms`, *Offline-First*, SLOs y Release `v1.0.0-mvp`",
       "version": "v1.1.0",
       "status": "Completado",
       "updatedAt": "2026-12-30",

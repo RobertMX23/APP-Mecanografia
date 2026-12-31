@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.5.0`  
+**Versión:** `v1.6.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -40,8 +40,8 @@
 | **Sprint 1** *(Scaffold, Contratos Core, CI, `keyboard-layouts`, `typing-engine`)* | **12** | 28.6% | ✅ Completado (`14/14` tareas) |
 | **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ✅ Completado (`10/10` tareas) |
 | **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ✅ Completado (`8/8` tareas) |
-| **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | 🟡 Siguiente *(tras Sprint 3.5)* |
-| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ⚪ Planificado |
+| **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
+| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | 🟡 Siguiente (`T-38`) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -158,11 +158,11 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-33` | `[test]` | Implementar prueba E2E Playwright de latencia (`NFR-01`: P99 `< 16 ms` a 100 WPM simulados) | `T-24`, `T-30` | `nfrs-slos.md` (`NFR-01`) | ⚪ Pendiente |
-| `T-34` | `[test]` | Implementar prueba E2E *offline-first* (sesión sin red → reconexión → `merge-guest` sin duplicados) | `T-33` | `NFR-05`, `ATAM v1.0.1` | ⚪ Pendiente |
-| `T-35` | `[scaffold/chore]` | Desplegar MVP en entorno GCP `dev` y `staging` (Cloud CDN + Cloud Run + Cloud SQL) | `T-31`, `T-34` | `#11 CI/CD` | ⚪ Pendiente |
-| `T-36` | `[audit/validate]` | Configurar dashboards y alertas de SLOs en Cloud Monitoring (`NFR-02`, `NFR-03`, `NFR-04`, `NFR-10`) | `T-35` | `nfrs-slos.md v1.0.1` | ⚪ Pendiente |
-| `T-37` | `[docs]` `[audit/validate]` | Ejecutar *smoke test* end-to-end en `staging` y publicar tag **`v1.0.0-mvp`** | `T-36` | `docs/pm/sprint-01.md` | ⚪ Pendiente |
+| `T-33` | `[test]` | Implementar prueba E2E Playwright de latencia (`NFR-01`: P99 `< 16 ms` a 100 WPM simulados) | `T-24`, `T-30` | `nfrs-slos.md` (`NFR-01`) | ✅ Hecho |
+| `T-34` | `[test]` | Implementar prueba E2E *offline-first* (sesión sin red → reconexión → `merge-guest` sin duplicados) | `T-33` | `NFR-05`, `ATAM v1.0.1` | ✅ Hecho |
+| `T-35` | `[scaffold/chore]` | Desplegar MVP en entorno GCP `dev` y `staging` (Cloud CDN + Cloud Run + Cloud SQL) | `T-31`, `T-34` | `#11 CI/CD` | ✅ Hecho |
+| `T-36` | `[audit/validate]` | Configurar dashboards y alertas de SLOs en Cloud Monitoring (`NFR-02`, `NFR-03`, `NFR-04`, `NFR-10`) | `T-35` | `nfrs-slos.md v1.0.1` | ✅ Hecho |
+| `T-37` | `[docs]` `[audit/validate]` | Ejecutar *smoke test* end-to-end en `staging` y publicar tag **`v1.0.0-mvp`** | `T-36` | `docs/pm/sprint-01.md` | ✅ Hecho |
 
 ### Fase 2 (V1.1) — Analítica Python, Noticias, *Ghost* y Badges LinkedIn (`T-38` a `T-44` · 🟡)
 
@@ -205,3 +205,4 @@
 | `v1.4.0` | 2026-12-30 | Baseline | Completado **Sprint 2.5 UX/UI & Fixes** ([sprint-02.5-ux-ui.md](./sprint-02.5-ux-ui.md): `BUG-01`, `BUG-02`, `UX-01`–`UX-04`, `17/17` tests TDD). Listo para Sprint 3 (`T-25`). |
 | `v1.4.1` | 2026-12-30 | Baseline | Enlazado sprint adicional planificado [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, Catálogo `.json` + 6 vistas) sin modificar ni renumerar `T-01`–`T-50`. |
 | `v1.5.0` | 2026-12-30 | Baseline | **Sprint 3 cerrado al 100%** (`T-25`–`T-32` ✅ Hecho; `32/50` tareas completadas): `services/api-go` (AIP-148 + ACID), `HttpSyncAdapter` (`22/22` TDD), `infra/gcp` Terraform y CI Go/Terraform. |
+| `v1.6.0` | 2026-12-30 | Baseline | **Sprint 4 y Fase 1 MVP cerrados al 100%** (`T-33`–`T-37` ✅ Hecho; `37/50` tareas = `74%` + Sprint 3.5): Playwright E2E, `deploy-gcp.yml`, `monitoring.tf`, `smoke-test-staging.py`, [release-v1.0.0-mvp.md](./release-v1.0.0-mvp.md) y tag **`v1.0.0-mvp`**. |

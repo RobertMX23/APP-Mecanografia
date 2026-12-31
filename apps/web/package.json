@@ -7,7 +7,8 @@
     "dev": "vite --port 5173",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@app-mecanografia/content-packs": "0.1.0",
@@ -16,12 +17,18 @@
     "solid-js": "^1.9.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "vite": "^6.2.0",
     "vite-plugin-solid": "^2.11.2"
   },
   "x-architecture": {
     "layer": "presentation-client",
-    "adrs": ["ADR-0001", "ADR-0002", "ADR-0004", "ADR-0006"],
+    "adrs": [
+      "ADR-0001",
+      "ADR-0002",
+      "ADR-0004",
+      "ADR-0006"
+    ],
     "contracts": [
       "docs/arquitectura/diagramas/core-hexagonal-c4.md",
       "docs/arquitectura/diagramas/user-happy-path.md",

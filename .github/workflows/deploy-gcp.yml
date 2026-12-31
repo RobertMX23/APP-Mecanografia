@@ -1,0 +1,76 @@
+name: CD — Deploy MVP to GCP (dev / staging)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target GCP environment"
+        required: true
+        default: "staging"
+        type: choice
+        options:
+          - dev
+          - staging
+  push:
+    tags:
+      - "v*-mvp"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-mvp:
+    name: Build, Deploy Cloud Run + CDN & Smoke Test
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'staging' }}
+    env:
+      GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_REGION: us-central1
+      TARGET_ENV: ${{ github.event.inputs.environment || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to GCP via Workload Identity Federation
+        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Setup Cloud SDK
+        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build SPA (apps/web)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build:web
+
+      - name: Deploy SPA to Cloud Storage (Cloud CDN)
+        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        run: |
+          gcloud storage rsync -r --delete-unmatched-destination-objects \
+            apps/web/dist "gs://${GCP_PROJECT_ID}-web-assets-${TARGET_ENV}"
+
+      - name: Build & Push services/api-go to Artifact Registry
+        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        run: |
+          IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/core/api-go:${GITHUB_SHA}"
+          gcloud builds submit services/api-go --tag "${IMAGE}"
+          gcloud run deploy "app-mecanografia-api-${TARGET_ENV}" \
+            --image="${IMAGE}" \
+            --region="${GCP_REGION}" \
+            --min-instances=0 \
+            --max-instances=5 \
+            --allow-unauthenticated
+
+      - name: Run Staging Smoke Test (T-37)
+        if: ${{ secrets.STAGING_API_URL != '' && secrets.STAGING_WEB_URL != '' }}
+        run: |
+          python3 scripts/smoke-test-staging.py \
+            --api-url "${{ secrets.STAGING_API_URL }}" \
+            --web-url "${{ secrets.STAGING_WEB_URL }}"

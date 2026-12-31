@@ -386,7 +386,7 @@ button.btn.amber {
 }
 
 .char { color: var(--muted); border-radius: 3px; transition: color 40ms linear; }
-.char.delim { color: var(--cyan); }
+.char.delim { color: var(--purple); }
 .char.correct { color: var(--green); }
 .char.corrected {
   color: var(--amber);

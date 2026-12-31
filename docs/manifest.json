@@ -1,6 +1,6 @@
 {
-  "fingerprint": "52e34c9acf99ece9",
-  "generatedAt": "2026-12-31T01:25:08.271265+00:00",
+  "fingerprint": "927cd45a9709a2b4",
+  "generatedAt": "2026-12-31T01:33:59.743451+00:00",
   "totalDocs": 30,
   "totalDiagrams": 15,
   "docs": [
@@ -170,7 +170,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.3",
+      "version": "v1.0.4",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -215,7 +215,7 @@
       "path": "docs/pm/registro-bugs-fixes.md",
       "folder": "pm",
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
-      "version": "v1.2.2",
+      "version": "v1.2.3",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

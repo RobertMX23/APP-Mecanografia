@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.3`  
+**Versión:** `v1.0.4`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -34,6 +34,7 @@
   * `CORRECT` (acierto limpio): solo texto `--green`, sin fondo ni borde.
   * `CORRECTED` (error corregido tras `Backspace`): texto `--amber` + fondo `--amber-soft`, sin subrayado.
   * `ERROR` (error sin corregir): texto `--red` + fondo `--red-soft` + **`border-bottom: 2px solid var(--red)`** *(prohibido usar `text-decoration: underline` para evitar recortes `skip-ink` en letras con descendente `j, g, p, q, y` — `BUG-006`)*.
+  * `DELIM` (delimitadores pendientes `{ } [ ] " :` en código/JSON): texto `--purple` *(prohibido `--cyan` para no confundirse con `--green` — `BUG-007`)*.
 * **Labels y Controles (`Label Medium`):** mínimo **`12px`** (prohibido usar `< 11px` en controles interactivos); altura uniforme de botones/selects `34px–36px`.
 
 ---
@@ -62,3 +63,4 @@
 | `v1.0.1` | 2026-12-30 | Baseline | Agregada regla WCAG 1.4.1 para estados de carácter (`CORRECT` / `CORRECTED` / `ERROR` con `border-bottom` uniforme — `BUG-006`). |
 | `v1.0.2` | 2026-12-30 | Baseline | Agregada Sección 4: estándar UX/UI de Pantalla de Resultados (3 KPIs Hero, panel diagnóstico 2 columnas, lenguaje humano y borde semántico — `UX-05`). |
 | `v1.0.3` | 2026-12-30 | Baseline | Ajustada proporción tipográfica de Resultados (`34px` Hero / `14.5px` secundaria / `13.5px` pills) y regla de palabras completas sin abreviaturas forzadas. |
+| `v1.0.4` | 2026-12-30 | Baseline | Regla cromática para delimitadores de código/JSON: usar `--purple` (nunca `--cyan`) para diferenciar claramente de `--green` (`BUG-007`). |

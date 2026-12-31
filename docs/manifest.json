@@ -1,6 +1,6 @@
 {
-  "fingerprint": "2c8e4dbe416f1e0b",
-  "generatedAt": "2026-12-31T13:03:11.470884+00:00",
+  "fingerprint": "ed6b682403eb90b7",
+  "generatedAt": "2026-12-31T13:43:20.261729+00:00",
   "totalDocs": 32,
   "totalDiagrams": 15,
   "docs": [
@@ -108,9 +108,9 @@
       "path": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0001: Motor de Mecanografía Local-First con Arquitectura Hexagonal (TS FSM → Rust/WASM)",
-      "version": "v1.0.1",
+      "version": "v1.0.2",
       "status": "Accepted",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "a1dc68b",
       "diagramCount": 0
     },
@@ -188,9 +188,9 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.6",
+      "version": "v1.0.7",
       "status": "Baseline",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "d2891ba",
       "diagramCount": 0
     },
@@ -208,9 +208,9 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.4",
+      "version": "v1.0.5",
       "status": "Baseline",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "83e3f45",
       "diagramCount": 0
     },
@@ -241,7 +241,7 @@
       "version": "v1.2.7",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
-      "gitSha": "1408af8",
+      "gitSha": "1cd3284",
       "diagramCount": 0
     },
     {
@@ -288,9 +288,9 @@
       "path": "docs/pm/sprint-03.5-catalogo-vistas.md",
       "folder": "pm",
       "label": "Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)",
-      "version": "v1.2.0",
+      "version": "v1.2.1",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "e0ad2a1",
       "diagramCount": 0
     },

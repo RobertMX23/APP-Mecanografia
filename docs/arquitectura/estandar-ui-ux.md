@@ -1,10 +1,10 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.6`  
+**Versión:** `v1.0.7`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Propósito:** Fijar las reglas visuales, tipográficas, de contraste y geometría ergonómica para `apps/web` (`ADR-0002`) y futuros clientes.
 
 ---
@@ -57,6 +57,7 @@
   * **Modos rápidos** (acción inmediata): tarjetas con acento superior de color (`border-top: 3px solid`), ícono destacado y título `16px`.
   * **Tracks del catálogo** (currículo progresivo): tarjetas con franja lateral de color por categoría (`border-left: 3.5px solid`), insignia cromática, título `16px` y barra de progreso contrastada.
   * **Títulos de sección:** encabezado de página `24px`, título de sección `15px` en mayúsculas suaves con separador, y un único botón primario por vista para evitar competencia visual.
+  * **Estados bloqueados RBAC / *Metered Guest Trial* (`ADR-0004 v1.0.4`):** tarjetas, chips y botones restringidos a cuenta gratuita muestran indicador `🔒` con atenuación controlada (`opacity: 0.75–0.88`, `white-space: nowrap` en pills) y al interactuar abren `AuthModal` con `.auth-gate-banner` explicando la razón exacta.
 
 ---
 
@@ -71,3 +72,4 @@
 | `v1.0.4` | 2026-12-30 | Baseline | Regla cromática para delimitadores de código/JSON: usar `--purple` (nunca `--cyan`) para diferenciar claramente de `--green` (`BUG-007`). |
 | `v1.0.5` | 2026-12-30 | Baseline | Diferenciación visual entre Modos rápidos y Tracks del catálogo (`UX-06`: acentos cromáticos, íconos, escala tipográfica `24px`/`16px`/`13.5px` y CTA primario único). |
 | `v1.0.6` | 2026-12-30 | Baseline | Agregada guía animada de manos translúcidas SVG (`UX-07`: `HandGuideOverlay.tsx`, 0 dependencias, soporte ANSI/ISO/JIS y `Shift` automático). |
+| `v1.0.7` | 2026-12-31 | Baseline | Documentados estados visuales bloqueados `🔒` (RBAC / *Metered Guest Trial* `1cc8475`), `.auth-gate-banner` y regla `white-space: nowrap` en `.track-pill`. |

@@ -1,10 +1,10 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.4`  
+**Versión:** `v1.0.5`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Propósito:** Fuente única de verdad (*Single Source of Truth*) para todas las variables de dominio, enums, campos de entidades, DTOs, puertos hexagonales, endpoints REST y variables de entorno en GCP.
 
 ---
@@ -80,6 +80,7 @@
 
 | Método | Ruta | Auth | Request / Query clave | Response principal |
 | :---: | :--- | :---: | :--- | :--- |
+| `GET` | `/healthz` | Pública | — | Estado de salud del servicio (`status: "ok"`, `service: "api-go"`, `update_time`) para sondas Cloud Run |
 | `GET` | `/v1/capsules` | Pública (CDN) | `?track=&lang=&difficulty=` | Lista de `ContentCapsule[]` cacheadas |
 | `GET` | `/v1/users/me/dashboard` | JWT requerido | — | Historial WPM/precisión, avance por Track, `WEAK_KEY_PROFILE` y estado de Badge |
 | `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `200 OK` idempotente (ACID: `UPSERT keyboard_profiles` → `INSERT typing_sessions ON CONFLICT DO NOTHING`) |
@@ -102,6 +103,7 @@
 | `PUBSUB_TOPIC_KEYSTROKES` | `api-go` | Cloud Run Env | Nombre del tópico Pub/Sub para ingesta asíncrona de pulsaciones. |
 | `BQ_DATASET_TELEMETRY` | `analytics-py` | Cloud Run Env | Dataset de BigQuery donde viven `keystroke_events`. |
 | `IDENTITY_PLATFORM_AUDIENCE` | `api-go` | Cloud Run Env | Audiencia esperada para validar tokens JWT de OAuth. |
+| `FIREBASE_AUTH_EMULATOR_HOST` | `api-go` | Docker Compose Env *(local)* | Host del emulador local Firebase Auth (`firebase-auth:9099`) equivalente 1:1 a GCP Identity Platform (`8026dae`). |
 | `BADGE_ED25519_PRIVATE_KEY` | `api-go` | **Secret Manager** | Llave privada Ed25519 para firmar credenciales **Open Badges 3.0**. |
 | `CDN_PUBLIC_BASE_URL` | `apps/web`, `analytics-py` | Cloud Run / Vite Env | URL base de Cloud CDN para cápsulas de texto y *ghosts*. |
 | `MIN_INTEGRITY_SCORE` | `api-go`, `analytics-py` | Cloud Run Env | Umbral mínimo antifraude IKI para emitir badge (default `0.85`). |
@@ -117,3 +119,4 @@
 | `v1.0.2` | 2026-12-30 | Baseline | Agregada convención singular/plural, entidad `CERTIFICATION_CHALLENGE` y endpoint `POST /v1/certifications/challenges` tras auditoría de ADRs. |
 | `v1.0.3` | 2026-12-30 | Baseline | Cerrados los 5 hallazgos ATAM: `GET /v1/users/me/dashboard`, `409 Conflict`, idempotencia y orden ACID en `merge-guest`. |
 | `v1.0.4` | 2026-12-30 | Baseline | Agregados `everErrored`, `cpm`, `correctedErrors` y `uncorrectedErrors` al Core (`BUG-005` — preservación de errores tras `Backspace` y métricas estándar). |
+| `v1.0.5` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`8026dae`): documentado endpoint `/healthz` y variable `FIREBASE_AUTH_EMULATOR_HOST` para emulador Auth local. |

@@ -1,10 +1,10 @@
 # Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.2.1`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) *(no altera ni renumera las 50 tareas `T-01`–`T-50`)*  
 **Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.1.1`)  
 **Estándar UI/UX:** [estandar-ui-ux.md](../arquitectura/estandar-ui-ux.md) (`v1.0.3`)
@@ -24,7 +24,7 @@ Su objetivo es:
 
 | ID | Etiqueta | Alcance Técnico | Archivos a Crear / Editar | Revisión de Cobertura (Post-Sprint 3) | Estado |
 | :-: | :--- | :--- | :--- | :--- | :---: |
-| **`CAT-01`** | `[contract]` `[feat:core]` `[test]` | **Catálogo declarativo por archivos `.json`:** Agregar o quitar un archivo `.json` en `packages/content-packs/catalog/<track>/` actualiza automáticamente el catálogo en runtime (vía `import.meta.glob` / `ContentCatalogPort`), con validación estricta de esquema NFC/ASCII. | **Crear:** `contracts/schemas/capsule.schema.json`, `packages/content-packs/catalog/{fundamentos,positivo,poesia,correo,codigo,ai_agents}/*.json`, `packages/content-packs/src/catalog-loader.ts` + tests TDD. | ✅ Compatible 1:1 con `GET /v1/capsules` (`T-27`) y `001_init.sql` (11 archivos `.json` descubiertos automáticamente). | ✅ Hecho |
+| **`CAT-01`** | `[contract]` `[feat:core]` `[test]` | **Catálogo declarativo por archivos `.json`:** Agregar o quitar un archivo `.json` en `packages/content-packs/catalog/<track>/` actualiza automáticamente el catálogo en runtime (vía `import.meta.glob` / `ContentCatalogPort`), con validación estricta de esquema NFC/ASCII. | **Crear:** `contracts/schemas/capsule.schema.json`, `packages/content-packs/catalog/{fundamentos,positivo,poesia,correo,codigo,ai_agents}/*.json`, `packages/content-packs/src/catalog-loader.ts` + tests TDD. | ✅ Compatible 1:1 con `GET /v1/capsules` (`T-27`) y `001_init.sql` (**18 archivos `.json` = 3 × 6 tracks** en orden pedagógico `fundamentos` primero). | ✅ Hecho |
 
 ---
 
@@ -57,3 +57,4 @@ Su objetivo es:
 | `v1.0.0` | 2026-12-30 | Planificado / Backlog | Creación del Sprint 3.5 adicional: Catálogo *Plug-and-Play* `.json` (`CAT-01`) y mapa de 6 vistas (`VIEW-01`–`VIEW-06`) con columna de revisión post-Sprint 3, sin alterar `T-01`–`T-50`. |
 | `v1.1.0` | 2026-12-30 | En progreso | Revisión de cobertura post-Sprint 3 completada; arranque de `CAT-01` y `VIEW-01`–`VIEW-06`. |
 | `v1.2.0` | 2026-12-30 | Completado | Sprint 3.5 cerrado al 100%: `capsule.schema.json`, 11 ejercicios `.json` plug-and-play, 6 vistas con `SidebarNav`, refactor SRP de `App.tsx`, `24/24` tests TDD y `vite build` en verde. |
+| `v1.2.1` | 2026-12-31 | Completado | Catálogo expandido a **18 ejercicios `.json` (3 progresivos × 6 tracks)** en orden pedagógico (`BUG-009` + `b68f8a3`), validado automáticamente en `catalog.test.ts` (`29/29` TDD). |

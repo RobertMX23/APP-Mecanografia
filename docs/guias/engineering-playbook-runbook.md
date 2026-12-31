@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.3.0`  
+**Versión:** `v1.4.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -93,6 +93,7 @@ flowchart LR
 | **`KB-008`** | `1` | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
 | **`KB-009`** | `6` | Data Pipeline + ML | Agregación Incremental de Bigramas (EMA), Filtro de Outliers y Pub/Sub `:pull` | `85ea55b` |
 | **`KB-010`** | `6` | Data Pipeline + Contenido | Curación de Texto Unicode NFC/ASCII, Pipes `stdin→stdout` y Publicación CDN | `2440509` |
+| **`KB-011`** | `3 · 6` | Frontend + UX/UI | Ghost Caret GPU (`translate3d` en `rAF`, `0` re-renders) + Búsqueda Binaria `O(log N)` | `f1f39c2` |
 
 ---
 
@@ -232,6 +233,19 @@ flowchart LR
 
 ---
 
+### `KB-011` — Ghost Caret GPU (`translate3d` en `requestAnimationFrame`) y Búsqueda Binaria `O(log N)`
+* **Disciplina:** Frontend Engineering (Local-First) + UX/UI Performance
+* **Tema teórico:** *Compositor-Only Animations (`transform: translate3d`), Zero-Re-Render `rAF` Loops & Binary Search Playback*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Web.dev — *Rendering Performance & Stick to Compositor-Only Properties* (https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count) y MDN `window.requestAnimationFrame` (https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame).
+  2. **Libro de Referencia:** *High Performance Browser Networking* — Ilya Grigorik, Google (O'Reilly, https://hpbn.co/) y *Introduction to Algorithms (CLRS)* (Binary Search `O(log N)`).
+  3. **Curso / Laboratorio Práctico:** Udacity / Google — *Browser Rendering Optimization (60 FPS)* y Google Web.dev — *Learn Performance* (https://web.dev/learn/performance).
+* **Aplicación en `APP-Mecanografia`:**
+  * [ghost.ts](../../packages/typing-engine/src/ghost.ts) implementa grabación y `sampleGhostCaretIndex` en `O(log N)` con cero asignaciones; [TypingBoard.tsx](../../apps/web/src/components/TypingBoard.tsx) anima el 2.º caret directamente en `requestAnimationFrame` con `translate3d` sin disparar señales de SolidJS (`0` ms añadidos al budget `NFR-01 < 16 ms`).
+  * **Evidencia V&V:** `31/31` Vitest + `9/9` Go tests (`GET /v1/ghosts/{capsuleId}`) + `vite build` (`34.46 kB` gzip) · Commit `f1f39c2`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -240,3 +254,4 @@ flowchart LR
 | `v1.1.0` | 2026-12-31 | Baseline | Reestructuración en 3 capas estándar de la industria: **Bloque A (Runbook)**, **Bloque B (Playbook Cronológico End-to-End 0→7 con diagrama ELK)** y **Bloque C (Cookbook `KB-001`–`KB-008` mapeado por Etapa)**. |
 | `v1.2.0` | 2026-12-31 | Baseline | Agregado `analytics-py` al Runbook local y nueva receta triangulada **`KB-009`** (EMA de bigramas, filtro de pausas, `returnImmediately` en Pub/Sub `:pull` y paridad UUID Go↔Python — `T-39`, `85ea55b`). |
 | `v1.3.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-010`** (Curación NFC/ASCII 40–70 palabras, pipes `stdin→stdout` y publicación Cloud CDN — `T-40`, `2440509`). |
+| `v1.4.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-011`** (Ghost Caret GPU `translate3d` en `rAF`, `0` re-renders y búsqueda binaria `O(log N)` — `T-41`, `f1f39c2`). |

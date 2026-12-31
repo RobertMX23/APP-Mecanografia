@@ -1,8 +1,8 @@
 # Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.4.0`  
-**Estado:** `En progreso`  
+**Versión:** `v1.5.0`  
+**Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-38`–`T-41`)  
@@ -27,17 +27,18 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 | **5.1** | `T-38` | `[feat:core]` `[test]` | **Event-Driven `TelemetryPublisherPort` (Pub/Sub → BigQuery)** | Activar adaptador Pub/Sub en `services/api-go` (con fallback/emulador local en `docker-compose.yml`), esquema de evento `keystroke_events` sin PII (`NFR-08`) y tests Go (`go test -race`). | ✅ Hecho | Publicación asíncrona no bloquea `POST /v1/sessions` (`9.4 ms < 50 ms`) y `6/6` tests Go + E2E Pub/Sub en verde. |
 | **5.2** | `T-39` | `[scaffold/chore]` `[feat:core]` `[test]` | **Scaffold `services/analytics-py` + `weak_key_profiles`** | Estructura Python aislada (`.venv` + `Dockerfile` Cloud Run Job), pipeline de lectura de eventos IKI y cálculo de `weak_key_profiles` (top bigramas lentos/con error) escribiendo a PostgreSQL/BigQuery + `pytest`. | ✅ Hecho | `4/4` `pytest` en verde, `analytics-py` en Docker y `weak_keys[]` (`['f->ñ', 'j->f']`) visibles en `GET /v1/users/me/dashboard` (`85ea55b`). |
 | **5.3** | `T-40` | `[feat:core]` `[test]` | **Curador Diario de Noticias (40–70 palabras)** | Módulo curador en `services/analytics-py` que genera cápsulas limpias normalizadas a Unicode NFC / ASCII (`capsule.schema.json`), publicables a Cloud Storage/CDN y consumibles por `GET /v1/capsules`. | ✅ Hecho | `news_curator.py`, `NewsPublisherPort`, pipe `--curate-stdin` y `7/7` `pytest` en verde (`2440509`). |
-| **5.4** | `T-41` | `[feat:core]` `[feat:ui]` `[test]` | **`GhostTrack` + *Ghost Caret* (`< 16 ms`)** | Endpoint `GET /v1/ghosts/{capsuleId}` en `api-go`, grabación/serialización ligera de timeline en `typing-engine` y renderizado de 2.º caret (`translate3d`) en `TypingBoard.tsx` + test E2E Playwright (`NFR-01`). | ⚪ Pendiente | *Ghost Caret* fluido en `localhost:3000` sin degradar `P99 < 16 ms` y CI 5/5 en verde. |
+| **5.4** | `T-41` | `[feat:core]` `[feat:ui]` `[test]` | **`GhostTrack` + *Ghost Caret* (`< 16 ms`)** | Endpoint `GET /v1/ghosts/{capsuleId}` en `api-go`, grabación/serialización ligera de timeline en `typing-engine` y renderizado de 2.º caret (`translate3d`) en `TypingBoard.tsx` + test E2E Playwright (`NFR-01`). | ✅ Hecho | `ghost.ts` (`O(log N)`), `GET /v1/ghosts/{capsuleId}`, Ghost Caret GPU (`rAF`, `0` re-renders), `31/31` Vitest + `9/9` Go tests (`f1f39c2`). |
 
 ---
 
 ## 3. Evidencia de Verificación y Cierre
-* **`T-38` verificado en vivo (en progreso Sprint 5):**
-  * `go vet ./... && go test -v ./...` (Docker `golang:1.23-alpine`) → **8/8 PASS** (incluyendo `AsyncNonBlockingAndZeroPII`, `RetriesTransient503` y `CachesGCPToken`, commit hardening `9684c82`).
+* **Sprint 5 cerrado al 100% (`T-38`–`T-41`):**
+  * `go vet ./... && go test -v ./...` (Docker `golang:1.23-alpine`) → **9/9 PASS** (`PubSubTelemetryPublisher`, hardening OAuth2/5xx y `GET /v1/ghosts/{capsuleId}`).
+  * `pytest services/analytics-py/tests -v` (`.venv\`) → **7/7 PASS (`0.56 s`)** (`bigram_analyzer`, `news_curator`, `--curate-stdin`, integrado en CI).
+  * `npm run typecheck` + `npm test` + `npm run build:web` → **0 errores / 31/31 Vitest (`49 ms`) / `vite build` (`34.46 kB` gzip)**.
   * `terraform -chdir=infra/gcp fmt -check` → **OK** (`infra/gcp/pubsub.tf` + `cloud_run.tf`).
-  * `scripts/test-db-auth-flow.py` → **7/7 PASS** (`POST /v1/sessions` en `24.2 ms`, 0 PII → `pubsub-emulator:8085` → `analytics-py` → PostgreSQL `weak_key_profiles` → `GET /v1/users/me/dashboard` devolviendo `['f->ñ', 'j->f']`).
-  * `pytest services/analytics-py/tests -v` (`.venv\`) → **7/7 PASS (`0.56 s`)** (`T-39` `85ea55b` + `T-40` `2440509`: RSS/Atom, recorte 40–70 palabras, NFC/ASCII, `capsule.schema.json` y `--curate-stdin`, integrado en CI).
-* *(Los Commits de cierre finales del Sprint 5 se consolidarán al completar `T-39`–`T-41`).*
+  * `scripts/test-db-auth-flow.py` → **7/7 PASS** en vivo (`POST /v1/sessions` → `pubsub-emulator:8085` → `analytics-py` → PostgreSQL `weak_key_profiles` → `GET /v1/users/me/dashboard` + `GET /v1/ghosts/seed-fund-01`).
+* **Commits de cierre en `origin/main`:** `504f5c6` (`T-38` Pub/Sub REST v1), `9684c82` (hardening OAuth2 + backoff `5xx`), `85ea55b` (`T-39` `analytics-py` + `weak_key_profiles`), `2440509` (`T-40` curador diario 40–70 palabras) y `f1f39c2` (`T-41` `GhostTrack` + Ghost Caret `< 16 ms`).
 
 ---
 
@@ -68,3 +69,4 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 | `v1.2.1` | 2026-12-31 | En progreso | **Hardening GCP de `T-38` (`9684c82`):** caché de token OAuth2 Metadata Server (`expires_in - 60 s`) y reintentos acotados con backoff ante errores `5xx`/`429` (`8/8` Go tests + `6/6` E2E PASS). |
 | `v1.3.0` | 2026-12-31 | En progreso | **`T-39` completada (`✅ Hecho`, `85ea55b`):** `services/analytics-py` hexagonal dual (`--once` / worker Docker), cálculo de bigramas `weak_key_profiles` (EMA `α=0.35`, filtro pausas `>2000 ms`), `weak_keys[]` en `api-go`, `4/4` `pytest` y `7/7` E2E en verde. |
 | `v1.4.0` | 2026-12-31 | En progreso | **`T-40` completada (`✅ Hecho`, `2440509`):** curador diario `news_curator.py` (40–70 palabras NFC/ASCII + `capsule.schema.json`), `NewsPublisherPort` (Local / Cloud Storage CDN), pipe `--curate-stdin` y `7/7` `pytest` en verde. |
+| `v1.5.0` | 2026-12-31 | Completado | **Sprint 5 cerrado al 100% (`T-38`–`T-41`):** `T-41` (`f1f39c2`) `GhostTrack` `O(log N)`, `GET /v1/ghosts/{capsuleId}`, Ghost Caret GPU (`rAF`, `0` re-renders), `31/31` Vitest, `9/9` Go tests, `7/7` `pytest` y `7/7` E2E en verde. |

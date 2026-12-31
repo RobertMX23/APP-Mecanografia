@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.10.0`  
+**Versión:** `v1.11.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -41,7 +41,7 @@
 | **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ✅ Completado (`10/10` tareas) |
 | **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ✅ Completado (`8/8` tareas) |
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
-| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | 🔄 En progreso (`3/7` tareas — siguiente: `T-41`) |
+| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | 🔄 En progreso (`4/7` tareas — Sprint 5 ✅, siguiente: `T-42`) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -173,7 +173,7 @@
 | `T-38` | `[feat:core]` | Activar adaptador **Cloud Pub/Sub → BigQuery** en `TelemetryPublisherPort` (`api-go`) | `T-37` | `ADR-0004`, `#6 Foundations` | ✅ Hecho |
 | `T-39` | `[scaffold/chore]` `[feat:core]` | Scaffold `services/analytics-py` (Cloud Run Jobs) + cálculo de `weak_key_profiles` desde BigQuery | `T-38` | `ADR-0003`, `#13 Dataflow` | ✅ Hecho |
 | `T-40` | `[feat:core]` `[test]` | Implementar curador diario de noticias por tema (cápsulas 40–70 palabras publicadas a Cloud CDN) | `T-39` | `analisis-exploratorio.md` (Océano #5) | ✅ Hecho |
-| `T-41` | `[feat:core]` `[feat:ui]` | Implementar grabación y reproducción de **`GhostTrack`** (`GET /v1/ghosts/{capsuleId}` + *Ghost Caret*) | `T-37` | `#9 ERD`, `#7 Happy Path` | ⚪ Pendiente |
+| `T-41` | `[feat:core]` `[feat:ui]` | Implementar grabación y reproducción de **`GhostTrack`** (`GET /v1/ghosts/{capsuleId}` + *Ghost Caret*) | `T-37` | `#9 ERD`, `#7 Happy Path` | ✅ Hecho |
 | `T-42` | `[feat:core]` `[test]` | Implementar `POST /v1/certifications/challenges` y consumo atómico SQL (`409 Conflict`) en `api-go` | `T-37` | `ADR-0005 v1.0.2`, `001_init.sql` | ⚪ Pendiente |
 | `T-43` | `[feat:core]` `[test]` | Implementar `POST /v1/certifications/verify` (IKI síncrono `< 50 ms` + firma Ed25519 Secret Manager) y `GET /v1/badges/{id}/verify` | `T-42` | `ADR-0005`, `#12 STRIDE` | ⚪ Pendiente |
 | `T-44` | `[feat:ui]` `[audit/validate]` | Flujo UI Modo Certificación + botón "Añadir a LinkedIn" + auditoría batch IKI en `analytics-py` | `T-43`, `T-39` | `#7 Happy Path`, `NFR-07` | ⚪ Pendiente |
@@ -213,3 +213,4 @@
 | `v1.8.0` | 2026-12-31 | Baseline | **`T-38` completada (`38/50` tareas = `76%`):** `PubSubTelemetryPublisher` asíncrono en `api-go`, `pubsub-emulator` en Docker, `infra/gcp/pubsub.tf` y `6/6` E2E DB+Auth+Pub/Sub en verde. Siguiente: `T-39` (`services/analytics-py`). |
 | `v1.9.0` | 2026-12-31 | Baseline | **`T-39` completada (`39/50` tareas = `78%`, `85ea55b`):** `services/analytics-py` hexagonal (`--once` / worker), cálculo de `weak_key_profiles` (EMA), `weak_keys[]` en `api-go`, `4/4` `pytest` y `7/7` E2E en verde. Siguiente: `T-40`. |
 | `v1.10.0` | 2026-12-31 | Baseline | **`T-40` completada (`40/50` tareas = `80%`, `2440509`):** curador diario de noticias (`news_curator.py`, 40–70 palabras NFC/ASCII, `NewsPublisherPort`, pipe `--curate-stdin`, `7/7` `pytest`). Siguiente: `T-41` (`GhostTrack` + *Ghost Caret*). |
+| `v1.11.0` | 2026-12-31 | Baseline | **Sprint 5 cerrado al 100% (`41/50` tareas = `82%`, `f1f39c2`):** `T-41` (`GhostTrack` `O(log N)`, `GET /v1/ghosts/{capsuleId}`, Ghost Caret GPU `< 16 ms`, `31/31` Vitest, `9/9` Go tests, `7/7` `pytest`, `7/7` E2E). Siguiente: Sprint 6 (`T-42`–`T-44`, Certificación Ed25519). |

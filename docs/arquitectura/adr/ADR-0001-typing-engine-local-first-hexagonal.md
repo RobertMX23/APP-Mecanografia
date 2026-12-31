@@ -2,7 +2,7 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.2`
+* **Version:** `v1.0.3`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-31`
 
@@ -44,3 +44,4 @@ Cumple el presupuesto `< 16 ms` (`NFR-01`) desde el primer sprint, permite prueb
 | `v1.0.0` | 2026-12-30 | Accepted | Decisión inicial del núcleo hexagonal TS FSM → Rust/WASM. |
 | `v1.0.1` | 2026-12-30 | Accepted | Sincronizado con `contracts/schemas/session-dto.schema.json`, `ADR-0005`, `avancePct`, `ikiMs`, políticas de error y lista completa de adaptadores (`core-hexagonal-c4.md v1.0.1`). |
 | `v1.0.2` | 2026-12-31 | Accepted | Verificada pureza hexagonal (0 imports DOM) tras cierre de `BUG-003` (`15.0u`), `BUG-005` (`everErrored`), `BUG-008` (`Numpad*`) y `BUG-010` (`netWpm`/`cpm` sobre aciertos en `strict`). |
+| `v1.0.3` | 2026-12-31 | Accepted | Incorporado módulo puro `ghost.ts` (`O(log N)` sampler, 0 imports DOM) en `packages/typing-engine` (`T-41`, `f1f39c2`). |

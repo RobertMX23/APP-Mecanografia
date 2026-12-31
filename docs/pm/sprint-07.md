@@ -1,7 +1,7 @@
 # Plan de Sprint 7 (Fase 3 — V2) — Modo Arcade WordTris/CodeTris (Canvas 2D), Core Rust/WASM y Desktop Tauri
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `En progreso`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -27,7 +27,7 @@ Iniciar la **Fase 3 (V2)** elevando retención, gamificación y portabilidad del
 | :-: | :---: | :--- | :--- | :--- | :---: | :--- |
 | **7.1** | `T-45` | `[feat:ui]` `[test]` | **Modo Arcade WordTris / CodeTris (Canvas 2D + SRS + Weak Keys)** | Implementar motor puro `ArcadeEngine` (dual `wordtris`/`codetris`, targeting, partículas, cola SRS e inyección de `weak_key_profiles`), vista `ArcadeView.tsx` HiDPI 60 FPS, High Score en `localStorage` y tests Vitest. | ✅ Hecho | `37/37` Vitest (`3/3` `arcade-engine.test.ts`), `tsc --noEmit`, `vite build` (`44.33 kB` gzip) y Docker `web` en verde (`0b90610`). |
 | **7.1b** | `FEAT-45.1` | `[feat:core]` `[feat:ui]` `[test]` | **Dificultad Adaptativa por Nivel de Usuario (Tier 1–5) + Generador Combinatorio** | Calcular automáticamente el Tier (`1..5`) desde WPM promedio, sesiones y tracks completados (`computeUserArcadeTier`), estratificar vocabularios WordTris/CodeTris por Tier, sintetizar drills combinatorios de bigramas débiles (`buildCombinatorialDrill`) y exponer selector `Auto / Tier 1..5` en `ArcadeView.tsx`. | ✅ Hecho | `38/38` Vitest (`4/4` `arcade-engine.test.ts` con fixtures de Tier 1–5 y drill combinatorio), `vite build` (`45.82 kB` gzip) y Docker `web` en verde (`54b99b0`). |
-| **7.2** | `T-46` | `[feat:core]` | **Port del Núcleo Hexagonal a Rust → WebAssembly (`wasm-bindgen`)** | Crear crate `packages/typing-engine-wasm` en Rust implementando `SessionControllerPort` (Unicode NFC, `Dead` keys, `Backspace`, `ikiMs`, `avancePct`) compilado a `.wasm`. | ⚪ Pendiente | Crate compila a `wasm32-unknown-unknown` y expone interfaz idéntica a `SessionControllerPort`. |
+| **7.2** | `T-46` | `[feat:core]` | **Port del Núcleo Hexagonal a Rust → WebAssembly (`wasm-bindgen`)** | Crear crate `packages/typing-engine-wasm` en Rust implementando `SessionControllerPort` (Unicode NFC, `Dead` keys, `Backspace`, `ikiMs`, `avancePct`) compilado a `.wasm`. | ✅ Hecho | `cargo test` (`3/3` PASS), `.wasm` (`319 KB`) compilado en Docker `rust:1.83-slim` + `WasmSessionControllerAdapter` (`tsc --noEmit` 5/5) (`febad21`). |
 | **7.3** | `T-47` | `[test]` `[audit/validate]` | **Paridad 100% Suite TDD (9 casos borde) en Rust/WASM** | Ejecutar la misma matriz TDD de 9 casos borde contra el módulo WASM + benchmark de latencia `< 16 ms` (`NFR-01`). | ⚪ Pendiente | `9/9` casos borde en verde sobre WASM con paridad bit-a-bit frente a TypeScript. |
 | **7.4** | `T-48` | `[scaffold/chore]` `[feat:ui]` | **Empaquetado Desktop Companion (Tauri + WASM)** | Configurar `apps/desktop-tauri` envolviendo `apps/web` + WASM para Windows/macOS/Linux con persistencia offline. | ⚪ Pendiente | Build desktop local reproducible y documentación de empaquetado actualizada. |
 
@@ -40,7 +40,11 @@ Iniciar la **Fase 3 (V2)** elevando retención, gamificación y portabilidad del
 * **`FEAT-45.1` verificada en vivo (en progreso Sprint 7, commit `54b99b0`):**
   * `npm run typecheck && npm test` → **38/38 PASS** (`4/4` en `arcade-engine.test.ts`: fixtures de `computeUserArcadeTier` Tiers `1..5` + síntesis combinatoria `buildCombinatorialDrill`).
   * `docker compose up -d --build web` → `vite build` **`45.82 kB` gzip** con selector `Auto (mi nivel) / Tier 1..5` en `ArcadeView.tsx`.
-* *(Los Commits de cierre finales del Sprint 7 se consolidarán al completar `T-46`–`T-48`).*
+* **`T-46` verificada en vivo (en progreso Sprint 7, commit `febad21`):**
+  * `docker build -f packages/typing-engine-wasm/Dockerfile.build` (`rust:1.83-slim` + `wasm32-unknown-unknown` + `wasm-bindgen-cli 0.2.99`) + `cargo test` → **3/3 PASS** (`0.00s`).
+  * `cargo build --target wasm32-unknown-unknown --release` + `wasm-bindgen` (`--target nodejs` y `--target web`) → `typing_engine_wasm_bg.wasm` (**`319 KB`** raw).
+  * `npm run typecheck` → **5/5 workspaces PASS** (incluyendo `@app-mecanografia/typing-engine-wasm` implementando `SessionControllerPort`).
+* *(Los Commits de cierre finales del Sprint 7 se consolidarán al completar `T-47`–`T-48`).*
 
 ---
 
@@ -61,3 +65,4 @@ Iniciar la **Fase 3 (V2)** elevando retención, gamificación y portabilidad del
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | En progreso | Apertura del Sprint 7 (Fase 3 `T-45`–`T-48`) y cierre de **`T-45`** (`✅ Hecho`, `0b90610`): Modo Arcade WordTris/CodeTris Canvas 2D con SRS e inyección de `weak_key_profiles`. |
 | `v1.1.0` | 2026-12-31 | En progreso | Registrada y completada **`FEAT-45.1`** (`✅ Hecho`, `54b99b0`): cálculo adaptativo de nivel de usuario (`Tier 1..5`), inventarios estratificados por Tier, generador combinatorio de bigramas débiles y selector `Auto / Tier 1..5` en `ArcadeView.tsx`. |
+| `v1.2.0` | 2026-12-31 | En progreso | **`T-46` completada (`✅ Hecho`, `febad21`):** crate Rust puro `packages/typing-engine-wasm` (`cdylib`+`rlib`), `cargo test` (`3/3`), binario `.wasm` (`319 KB`) compilado en Docker y `WasmSessionControllerAdapter` detrás de `SessionControllerPort`. |

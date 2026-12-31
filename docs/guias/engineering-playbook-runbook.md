@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.9.0`  
+**Versión:** `v1.10.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -312,6 +312,19 @@ flowchart LR
 
 ---
 
+### `KB-017` — Port del Núcleo Hexagonal a Rust → WebAssembly (`wasm-bindgen`) Compilado 100% en Docker
+* **Disciplina:** Systems Engineering (Rust/WASM) + Hexagonal Architecture (`ADR-0001`)
+* **Tema teórico:** *Dual Crate Compilation (`cdylib` + `rlib`), `wasm-bindgen` ABI Pinning, Zero-GC Client Compute & Static CDN Distribution*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Rust and WebAssembly Book — *wasm-bindgen Guide* (https://rustwasm.github.io/wasm-bindgen/) y MDN — *WebAssembly Concepts* (https://developer.mozilla.org/en-US/docs/WebAssembly).
+  2. **Libro de Referencia:** *Programming Rust* — Jim Blandy, Jason Orendorff & Leonora Tindall (O'Reilly) y *Programming WebAssembly with Rust* — Kevin Hoffman (Pragmatic Bookshelf).
+  3. **Curso / Laboratorio Práctico:** Rustlings / Official Rust Book (https://doc.rust-lang.org/book/) y Google Chrome Developers — *WebAssembly Performance & Caching on CDN*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [packages/typing-engine-wasm](../../packages/typing-engine-wasm) compila el mismo núcleo puro en Rust (`src/engine.rs`, `0` DOM) como `rlib` (para `cargo test` y Tauri `T-48`) y como `cdylib` → `.wasm` (`319 KB`) usando `Dockerfile.build` (`rust:1.83-slim`, pin exacto `wasm-bindgen = "=0.2.99"` y `unicode-segmentation = "=1.12.0"` para evitar deriva de edición `edition2024`), envuelto tras [adapter.ts](../../packages/typing-engine-wasm/src/adapter.ts) (`SessionControllerPort`).
+  * **Evidencia V&V:** `cargo test` (`3/3` PASS), `.wasm` (`pkg-node` + `pkg-web`), `tsc --noEmit` (`5/5` workspaces) · Commit `febad21`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -326,3 +339,4 @@ flowchart LR
 | `v1.7.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-014`** (LinkedIn Add-to-Profile Open Badges 3.0 + Auditoría Batch Estadística IKI `NFR-07` — `T-44`, `9aeb477`, cierre Fase 2 `v1.1.0`). |
 | `v1.8.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-015`** (*Architectural Fitness Functions* y detección semántica de drift `OpenAPI↔Go`, `EnvVars`, `0-DOM`, auto-descubrimiento de módulos y gate `--ci`). |
 | `v1.9.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-016`** (Game Loop puro desacoplado de Canvas 2D HiDPI 60 FPS, SRS e inyección `weak_key_profiles` — `T-45`, `0b90610`). |
+| `v1.10.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-017`** (Port del Núcleo Hexagonal a Rust → WebAssembly `wasm-bindgen` compilado en Docker `rust:1.83-slim` detrás de `SessionControllerPort` — `T-46`, `febad21`). |

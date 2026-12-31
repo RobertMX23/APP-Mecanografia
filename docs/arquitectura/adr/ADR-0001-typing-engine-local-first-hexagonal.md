@@ -2,7 +2,7 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.4`
+* **Version:** `v1.0.5`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-31`
 
@@ -46,3 +46,4 @@ Cumple el presupuesto `< 16 ms` (`NFR-01`) desde el primer sprint, permite prueb
 | `v1.0.2` | 2026-12-31 | Accepted | Verificada pureza hexagonal (0 imports DOM) tras cierre de `BUG-003` (`15.0u`), `BUG-005` (`everErrored`), `BUG-008` (`Numpad*`) y `BUG-010` (`netWpm`/`cpm` sobre aciertos en `strict`). |
 | `v1.0.3` | 2026-12-31 | Accepted | Incorporado módulo puro `ghost.ts` (`O(log N)` sampler, 0 imports DOM) en `packages/typing-engine` (`T-41`, `f1f39c2`). |
 | `v1.0.4` | 2026-12-31 | Accepted | Agregado evaluador puro `evaluateGhostOutcome` (4 estados del Ghost Hook `UX-09`, 0 imports DOM, `32/32` Vitest). |
+| `v1.0.5` | 2026-12-31 | Accepted | Materializado el port a **Rust → WebAssembly (`wasm-bindgen`)** en `packages/typing-engine-wasm` (`T-46`, `febad21`, `319 KB` `.wasm`, `0` DOM) detrás de `SessionControllerPort`. |

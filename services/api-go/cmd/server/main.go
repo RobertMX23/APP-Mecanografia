@@ -15,6 +15,7 @@ import (
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/adapters"
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/domain"
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/httpapi"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/ports"
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/repo"
 )
 
@@ -26,13 +27,20 @@ func main() {
 
 	store := repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
 	telemetry := adapters.NewNoopTelemetryPublisher()
-	auth := adapters.NewStaticJWTVerifier(map[string]domain.AuthenticatedUser{
-		"dev-token": {
-			UserID:      "dev-user-001",
-			Email:       "dev@app-mecanografia.dev",
-			DisplayName: "Developer Local",
-		},
-	})
+
+	var auth ports.AuthVerifierPort
+	if emuHost := os.Getenv("FIREBASE_AUTH_EMULATOR_HOST"); emuHost != "" {
+		log.Printf("using Firebase Auth Emulator at %s", emuHost)
+		auth = adapters.NewFirebaseAuthEmulatorVerifier(emuHost)
+	} else {
+		auth = adapters.NewStaticJWTVerifier(map[string]domain.AuthenticatedUser{
+			"dev-token": {
+				UserID:      "dev-user-001",
+				Email:       "dev@app-mecanografia.dev",
+				DisplayName: "Developer Local",
+			},
+		})
+	}
 
 	srv := &http.Server{
 		Addr:              ":" + port,

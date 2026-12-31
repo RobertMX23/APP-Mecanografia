@@ -1493,3 +1493,103 @@ button.btn.amber {
   gap: 8px;
   font-size: 13.5px;
 }
+
+/* T-45: Modo Arcade WordTris / CodeTris Canvas 2D */
+.arcade-mode-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.arcade-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.arcade-stat-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.arcade-stat-val {
+  font-size: 17px;
+  color: var(--text);
+}
+
+.arcade-stat-val.accent {
+  color: var(--accent);
+}
+
+.arcade-hud-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.arcade-weak-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.arcade-stage {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0b1220;
+  transition: border-color 0.12s ease;
+}
+
+.arcade-stage-err {
+  border-color: var(--red);
+}
+
+.arcade-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arcade-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 18, 32, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.arcade-overlay h2 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--text);
+}

@@ -89,6 +89,12 @@ export interface BadgeVerifyResponseDTO {
   readonly create_time: string;
 }
 
+export interface RemoteWeakKeyDTO {
+  readonly bigram_key: string;
+  readonly avg_iki_ms: number;
+  readonly error_rate: number;
+}
+
 export interface RemoteDashboardDTO {
   readonly user_id: string;
   readonly display_name: string;
@@ -99,6 +105,7 @@ export interface RemoteDashboardDTO {
   readonly badge_eligible: boolean;
   readonly completed_capsule_ids: readonly string[];
   readonly recent_sessions?: readonly RemoteSessionRecordDTO[];
+  readonly weak_keys?: readonly RemoteWeakKeyDTO[];
   readonly badges?: readonly RemoteSkillBadgeDTO[];
 }
 

@@ -57,11 +57,11 @@ import { SidebarNav, type AppView } from "./components/SidebarNav.js";
 import { TopBar, type UiTheme } from "./components/TopBar.js";
 import { TypingBoard, type GhostMode } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
+import { ArcadeView } from "./views/ArcadeView.js";
 import { BadgesView, type CertificationFeedback } from "./views/BadgesView.js";
 import { HomeView } from "./views/HomeView.js";
 import { LandingView } from "./views/LandingView.js";
 import { LibraryView } from "./views/LibraryView.js";
-import { RoadmapView } from "./views/RoadmapView.js";
 import { StatsView } from "./views/StatsView.js";
 
 const TRACK_CHIPS: ReadonlyArray<{ readonly id: TrackType; readonly label: string }> = [
@@ -681,9 +681,18 @@ export function App() {
           </Match>
 
           <Match when={activeView() === "arcade"}>
-            <RoadmapView
-              mode="arcade"
-              history={recentHistory}
+            <ArcadeView
+              weakBigrams={() =>
+                (remoteDashboard()?.weak_keys ?? []).map((w) => w.bigram_key)
+              }
+              isAuthenticated={() => authUser() !== null}
+              onGameOver={(snap) => {
+                if (authUser() && snap.clearedCount > 0) {
+                  setSyncNotice(
+                    `Arcade ${snap.mode}: ${snap.score} pts (${snap.clearedCount} bloques)`
+                  );
+                }
+              }}
               onGoPractice={() => setActiveView("practica")}
             />
           </Match>

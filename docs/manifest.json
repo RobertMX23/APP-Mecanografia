@@ -1,8 +1,8 @@
 {
-  "fingerprint": "5c9c6111c7f5e416",
-  "generatedAt": "2026-12-31T14:33:02.131606+00:00",
-  "totalDocs": 32,
-  "totalDiagrams": 15,
+  "fingerprint": "efd93c880f2d1b90",
+  "generatedAt": "2026-12-31T14:42:03.238247+00:00",
+  "totalDocs": 33,
+  "totalDiagrams": 16,
   "docs": [
     {
       "path": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
@@ -175,6 +175,16 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/diagnostico-context-engine.md",
+      "folder": "arquitectura",
+      "label": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-31",
+      "gitSha": "",
+      "diagramCount": 1
+    },
+    {
       "path": "docs/arquitectura/estandar-diagramas.md",
       "folder": "arquitectura",
       "label": "Estándar Visual y de Formato para Diagramas de Arquitectura",
@@ -241,7 +251,7 @@
       "version": "v1.2.9",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "1cd3284",
+      "gitSha": "deb6ded",
       "diagramCount": 0
     },
     {
@@ -520,6 +530,19 @@
       "title": "1. Diagrama de Amenazas y Defensa en Profundidad (flowchart TD)",
       "type": "flowchart",
       "code": "%%{init: {'layout': 'elk', 'flowchart': {'curve': 'linear', 'nodeSpacing': 40, 'rankSpacing': 55}}}%%\nflowchart TD\n    %% =========================================================\n    %% VECTORES DE AMENAZA (STRIDE)\n    %% =========================================================\n    subgraph Threats[\"Vectores de Amenaza (Atacantes / Tramposos)\"]\n        A1[\"T1: Copy-Paste / Autocompletado\\nPegar texto en el Board\"]\n        A2[\"T2: Bots y Macros de Teclado\\nScripts que envían teclas a velocidad inhumana\\no con intervalos artificialmente constantes\"]\n        A3[\"T3: Manipulación de Payload HTTP\\nEditar JSON de POST /v1/sessions\\npara falsificar WPM = 250\"]\n        A4[\"T4: Replay / Spoofing de Identidad\\nReenviar sesiones viejas o falsificar JWT\"]\n        A5[\"T5: Falsificación de Constancia LinkedIn\\nAlterar imagen o URL de verificación\"]\n    end\n\n    %% =========================================================\n    %% CAPAS DE DEFENSA EN PROFUNDIDAD\n    %% =========================================================\n    subgraph DefClient[\"Defensa Capa 1 — Cliente (InputAdapter + IntegrityEvaluator)\"]\n        C1[\"Bloqueo de eventos paste / drop\\n+ Verificación event.isTrusted == true\"]\n        C2[\"Muestreo IKI de alta resolución\\n(performance.now() en cada pulsación)\\nSin bloquear el loop < 16 ms\"]\n    end\n\n    subgraph DefEdge[\"Defensa Capa 2 — Borde GCP (Cloud Armor + Identity Platform)\"]\n        E1[\"Cloud Armor WAF + Rate Limiting\\nBloqueo de tráfico automatizado / IPs abusivas\"]\n        E2[\"Validación estricta de JWT (OAuth)\\n+ Nonce / Challenge de sesión de certificación\"]\n    end\n\n    subgraph DefServer[\"Defensa Capa 3 — Backend Polistack (api-go + analytics-py)\"]\n        S1[\"Re-cálculo Server-Side en api-go\\nNunca confiar en el WPM enviado por el cliente;\\nrecalcular desde KeystrokeBatch + Challenge ID\"]\n        S2[\"Auditoría Estadística IKI (analytics-py)\\n1. IKI mínimo fisiológico (> 15-20 ms sostenido)\\n2. Varianza humana de cadencia (descarta macros constantes)\\n3. Coherencia de physicalCode vs layout ANSI/ISO\"]\n        S3{\"¿integrity_score >= 0.85?\"}\n        S4[\"Firma Criptográfica Ed25519\\nEmisión de Open Badge 3.0 + signature_hash\\n(Llave privada en GCP Secret Manager)\"]\n        S5[\"Rechazar Certificación\\nRegistrar evento en auditoría (BigQuery)\\nsin exponer umbrales internos\"]\n    end\n\n    subgraph DefVerify[\"Defensa Capa 4 — Verificación Pública (LinkedIn)\"]\n        V1[\"GET /v1/badges/{badgeId}/verify\\nVerifica firma Ed25519 + hash contra Cloud SQL\\nMuestra métricas reales, fecha y layout\"]\n    end\n\n    A1 --> C1 --> S1\n    A2 --> C2 --> S2\n    A3 --> E1 --> S1\n    A4 --> E2 --> S1\n    A5 --> V1\n\n    S1 --> S2 --> S3\n    S3 -- \"Sí (Sesión humana verificada)\" --> S4 --> V1\n    S3 -- \"No (Anomalía detectada)\" --> S5"
+    },
+    {
+      "index": 15,
+      "category": "3. Flujos Operativos y Procesos",
+      "docLabel": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
+      "docPath": "docs/arquitectura/diagnostico-context-engine.md",
+      "folder": "arquitectura",
+      "version": "v1.0.0",
+      "docStatus": "Baseline",
+      "updatedAt": "2026-12-31",
+      "title": "4. Ranking: Del Más Sencillo al Más Complejo de Implementar",
+      "type": "flowchart",
+      "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    R1[\"1. Token Optimization\\n(Muy Baja · 1-2 h)\"] --> R2[\"2. Targeted Retrieval\\n(Baja · 3-4 h)\"]\n    R2 --> R3[\"3. Conflict Resolution\\n(Media-Baja · 4-6 h)\"]\n    R3 --> R4[\"4. Data Governance\\n(Media · 1 día)\"]\n    R4 --> R5[\"5. Unified System Context\\n(Media-Alta · 2-3 días)\"]\n    R5 --> R6[\"6. Personalized Relevance\\n(Alta · 1-2 semanas)\"]"
     }
   ]
 }

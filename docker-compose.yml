@@ -1,8 +1,9 @@
 # Local GCP-equivalent stack for APP-Mecanografia (ADR-0003, ADR-0004, ADR-0006)
-# - postgres      (port 5432)       -> Cloud SQL PostgreSQL 16 (contracts/sql/001_init.sql)
-# - firebase-auth (ports 9099/4000) -> GCP Identity Platform / Firebase Auth Emulator + UI
-# - api-go        (port 8081)       -> Cloud Run services/api-go (distroless Go 1.23)
-# - web           (port 3000)       -> Cloud Storage + Cloud CDN SPA (Nginx + SolidJS dist)
+# - postgres        (port 5432)       -> Cloud SQL PostgreSQL 16 (contracts/sql/001_init.sql)
+# - firebase-auth   (ports 9099/4000) -> GCP Identity Platform / Firebase Auth Emulator + UI
+# - pubsub-emulator (port 8085)       -> Cloud Pub/Sub Emulator (T-38 keystroke-events)
+# - api-go          (port 8081)       -> Cloud Run services/api-go (distroless Go 1.23)
+# - web             (port 3000)       -> Cloud Storage + Cloud CDN SPA (Nginx + SolidJS dist)
 # Note: port 8080 is reserved for local docs-server.py
 
 services:
@@ -35,6 +36,20 @@ services:
     volumes:
       - firebase_data:/firebase/data
 
+  pubsub-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    container_name: app-mecanografia-pubsub
+    command:
+      - gcloud
+      - beta
+      - emulators
+      - pubsub
+      - start
+      - --host-port=0.0.0.0:8085
+      - --project=app-mecanografia-local
+    ports:
+      - "8085:8085"
+
   api-go:
     build:
       context: ./services/api-go
@@ -43,14 +58,19 @@ services:
     environment:
       PORT: "8080"
       APP_ENV: dev
+      GCP_PROJECT_ID: app-mecanografia-local
       CLOUD_SQL_DSN: postgres://app_user:app_dev_password@postgres:5432/app_mecanografia?sslmode=disable
       FIREBASE_AUTH_EMULATOR_HOST: firebase-auth:9099
+      PUBSUB_EMULATOR_HOST: pubsub-emulator:8085
+      PUBSUB_TOPIC_KEYSTROKES: keystroke-events
     ports:
       - "8081:8080"
     depends_on:
       postgres:
         condition: service_healthy
       firebase-auth:
+        condition: service_started
+      pubsub-emulator:
         condition: service_started
 
   web:

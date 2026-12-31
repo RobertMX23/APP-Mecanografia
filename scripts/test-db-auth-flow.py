@@ -16,6 +16,7 @@ Uso:
 
 from __future__ import annotations
 
+import base64
 import json
 import subprocess
 import sys
@@ -25,6 +26,7 @@ import urllib.request
 
 AUTH_URL = "http://localhost:9099"
 API_URL = "http://localhost:8081"
+PUBSUB_URL = "http://localhost:8085"
 
 
 def http_json(
@@ -210,9 +212,79 @@ def main() -> int:
             "seed-pos-01",
             "seed-code-c-01",
         }, f"Unexpected completed_capsule_ids: {dash_a}"
-        print("[PASS 5/5] Persistencia tras reinicio de api-go + recent_sessions[] verificada (3/3)")
+        print("[PASS 5/6] Persistencia tras reinicio de api-go + recent_sessions[] verificada (3/3)")
 
-        print("ALL 5 DB + AUTH INTEGRATION FLOW TESTS PASSED!")
+        # 6. Event-Driven Pub/Sub (T-38): POST /v1/sessions con keystroke_batch[] -> pull desde emulador (0 PII)
+        sess_pubsub_id = f"sess-pubsub-{run_id}"
+        pubsub_req = {
+            "session": {
+                "session_id": sess_pubsub_id,
+                "profile_id": f"prof-test-{run_id}",
+                "capsule_id": "seed-fund-01",
+                "error_policy": "flow",
+                "gross_wpm": 54.0,
+                "net_wpm": 52.0,
+                "accuracy_pct": 98.5,
+                "integrity_score": 0.99,
+                "is_certifiable": True,
+            },
+            "keystroke_batch": [
+                {
+                    "seq_idx": 0,
+                    "timestamp_ms": 100.0,
+                    "iki_ms": 0.0,
+                    "physical_code": "KeyJ",
+                    "expected_char": "j",
+                    "actual_char": "j",
+                    "is_correct": True,
+                    "is_dead_key_composed": False,
+                    "caret_index": 0,
+                },
+                {
+                    "seq_idx": 1,
+                    "timestamp_ms": 215.0,
+                    "iki_ms": 115.0,
+                    "physical_code": "KeyF",
+                    "expected_char": "f",
+                    "actual_char": "f",
+                    "is_correct": True,
+                    "is_dead_key_composed": False,
+                    "caret_index": 1,
+                },
+            ],
+        }
+        t0 = time.perf_counter()
+        st_ps, ps_resp = http_json("POST", f"{API_URL}/v1/sessions", pubsub_req, token=token_a)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        assert st_ps == 202 and ps_resp.get("accepted") is True, f"PubSub session failed: {st_ps} {ps_resp}"
+        assert elapsed_ms < 250.0, f"POST /v1/sessions took too long: {elapsed_ms:.1f} ms"
+
+        sub_base = f"{PUBSUB_URL}/v1/projects/app-mecanografia-local/subscriptions/keystroke-events-analytics-sub"
+        found_env = None
+        ack_ids: list[str] = []
+        for _ in range(10):
+            time.sleep(0.25)
+            st_pull, pull_data = http_json("POST", f"{sub_base}:pull", {"maxMessages": 20})
+            if st_pull == 200 and pull_data.get("receivedMessages"):
+                for rm in pull_data["receivedMessages"]:
+                    ack_ids.append(rm["ackId"])
+                    raw = base64.b64decode(rm["message"]["data"]).decode("utf-8")
+                    assert email_a not in raw and "display_name" not in raw, f"NFR-08 PII leak in Pub/Sub: {raw}"
+                    env = json.loads(raw)
+                    if env.get("session_id") == sess_pubsub_id:
+                        found_env = env
+                if found_env:
+                    break
+        if ack_ids:
+            http_json("POST", f"{sub_base}:acknowledge", {"ackIds": ack_ids})
+
+        assert found_env is not None, "Expected keystroke_events message in Pub/Sub emulator"
+        assert found_env.get("event_count") == 2 and found_env.get("schema_version") == "1.0.0", (
+            f"Unexpected Pub/Sub envelope: {found_env}"
+        )
+        print(f"[PASS 6/6] Event-Driven Pub/Sub (T-38) verificado en vivo ({elapsed_ms:.1f} ms, 0 PII, 2 eventos decodificados)")
+
+        print("ALL 6 DB + AUTH + PUBSUB INTEGRATION FLOW TESTS PASSED!")
         return 0
     finally:
         cleanup_test_rows()

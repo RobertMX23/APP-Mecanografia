@@ -38,7 +38,21 @@ func main() {
 		log.Printf("using InMemoryRepository (no CLOUD_SQL_DSN set)")
 		store = repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
 	}
-	telemetry := adapters.NewNoopTelemetryPublisher()
+	var telemetry ports.TelemetryPublisherPort
+	var closeTelemetry func(context.Context) error
+	if emuHost := os.Getenv("PUBSUB_EMULATOR_HOST"); emuHost != "" || os.Getenv("PUBSUB_TOPIC_KEYSTROKES") != "" {
+		ps := adapters.NewPubSubTelemetryPublisher(adapters.PubSubConfig{
+			ProjectID:    os.Getenv("GCP_PROJECT_ID"),
+			TopicID:      os.Getenv("PUBSUB_TOPIC_KEYSTROKES"),
+			EmulatorHost: emuHost,
+		})
+		log.Printf("using PubSubTelemetryPublisher (topic=%s emulator=%s)", os.Getenv("PUBSUB_TOPIC_KEYSTROKES"), emuHost)
+		telemetry = ps
+		closeTelemetry = ps.Close
+	} else {
+		log.Printf("using NoopTelemetryPublisher (no PUBSUB_EMULATOR_HOST / PUBSUB_TOPIC_KEYSTROKES set)")
+		telemetry = adapters.NewNoopTelemetryPublisher()
+	}
 
 	var auth ports.AuthVerifierPort
 	if emuHost := os.Getenv("FIREBASE_AUTH_EMULATOR_HOST"); emuHost != "" {
@@ -74,4 +88,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(ctx)
+	if closeTelemetry != nil {
+		_ = closeTelemetry(ctx)
+	}
 }

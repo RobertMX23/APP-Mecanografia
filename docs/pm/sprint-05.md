@@ -1,8 +1,8 @@
 # Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
-**Estado:** `Planificado`  
+**Versión:** `v1.2.0`  
+**Estado:** `En progreso`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-38`–`T-41`)  
@@ -24,7 +24,7 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 
 | # | IDs Plan Maestro | Etiqueta | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*) |
 | :-: | :---: | :--- | :--- | :--- | :---: | :--- |
-| **5.1** | `T-38` | `[feat:core]` `[test]` | **Event-Driven `TelemetryPublisherPort` (Pub/Sub → BigQuery)** | Activar adaptador Pub/Sub en `services/api-go` (con fallback/emulador local en `docker-compose.yml`), esquema de evento `keystroke_events` sin PII (`NFR-08`) y tests Go (`go test -race`). | ⚪ Pendiente | Publicación asíncrona no bloquea `POST /v1/sessions` (`< 50 ms`) y `go test -race` en verde. |
+| **5.1** | `T-38` | `[feat:core]` `[test]` | **Event-Driven `TelemetryPublisherPort` (Pub/Sub → BigQuery)** | Activar adaptador Pub/Sub en `services/api-go` (con fallback/emulador local en `docker-compose.yml`), esquema de evento `keystroke_events` sin PII (`NFR-08`) y tests Go (`go test -race`). | ✅ Hecho | Publicación asíncrona no bloquea `POST /v1/sessions` (`9.4 ms < 50 ms`) y `6/6` tests Go + E2E Pub/Sub en verde. |
 | **5.2** | `T-39` | `[scaffold/chore]` `[feat:core]` `[test]` | **Scaffold `services/analytics-py` + `weak_key_profiles`** | Estructura Python aislada (`.venv` + `Dockerfile` Cloud Run Job), pipeline de lectura de eventos IKI y cálculo de `weak_key_profiles` (top bigramas lentos/con error) escribiendo a PostgreSQL/BigQuery + `pytest`. | ⚪ Pendiente | `pytest` en verde, `0` dependencias globales y perfil `weak_key_profiles` visible en `GET /v1/users/me/dashboard`. |
 | **5.3** | `T-40` | `[feat:core]` `[test]` | **Curador Diario de Noticias (40–70 palabras)** | Módulo curador en `services/analytics-py` que genera cápsulas limpias normalizadas a Unicode NFC / ASCII (`capsule.schema.json`), publicables a Cloud Storage/CDN y consumibles por `GET /v1/capsules`. | ⚪ Pendiente | Cápsulas curadas pasan validación `capsule.schema.json`, longitud 40–70 palabras y tests NFC/ASCII en verde. |
 | **5.4** | `T-41` | `[feat:core]` `[feat:ui]` `[test]` | **`GhostTrack` + *Ghost Caret* (`< 16 ms`)** | Endpoint `GET /v1/ghosts/{capsuleId}` en `api-go`, grabación/serialización ligera de timeline en `typing-engine` y renderizado de 2.º caret (`translate3d`) en `TypingBoard.tsx` + test E2E Playwright (`NFR-01`). | ⚪ Pendiente | *Ghost Caret* fluido en `localhost:3000` sin degradar `P99 < 16 ms` y CI 5/5 en verde. |
@@ -32,7 +32,11 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 ---
 
 ## 3. Evidencia de Verificación y Cierre
-* *(Pendiente de ejecución — al cerrar Sprint 5 se registrarán aquí los resultados de `go test -race`, `pytest`, `npm test`, Playwright E2E, `validate-pm-docs.py` y los **Commits de cierre** verificables en Git).*
+* **`T-38` verificado en vivo (en progreso Sprint 5):**
+  * `go vet ./... && go test -v ./...` (Docker `golang:1.23-alpine`) → **6/6 PASS** (incluyendo `TestPubSubTelemetryPublisher_AsyncNonBlockingAndZeroPII`).
+  * `terraform -chdir=infra/gcp fmt -check` → **OK** (`infra/gcp/pubsub.tf` + `cloud_run.tf`).
+  * `scripts/test-db-auth-flow.py` → **6/6 PASS** (`POST /v1/sessions` en `9.4 ms`, 0 PII, pull + decode Base64 desde `pubsub-emulator:8085`).
+* *(Los Commits de cierre finales del Sprint 5 se consolidarán al completar `T-39`–`T-41`).*
 
 ---
 
@@ -59,3 +63,4 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Planificado | Apertura del Plan Operativo del Sprint 5 (`T-38`–`T-41`, Fase 2 — V1.1) bajo plantilla canónica de 7 columnas (`AGENTS.md v1.2.0`) e incorporación de la Sección 4: Guía de Comandos Antigravity por tarea. |
 | `v1.1.0` | 2026-12-31 | Planificado | Adoptado estándar oficial de **Matriz de Ejecución Agéntica (6 columnas)** en Sección 4 (`AGENTS.md v1.2.1` + `V&V-5` en `validate-pm-docs.py`), incluyendo `Requiere Skill / Plugin` y `Verificación clave (V&V)`. |
+| `v1.2.0` | 2026-12-31 | En progreso | **`T-38` completada (`✅ Hecho`):** `PubSubTelemetryPublisher` asíncrono (0 PII, REST v1), `pubsub-emulator` en Docker, `infra/gcp/pubsub.tf`, `6/6` Go tests y `6/6` E2E DB+Auth+Pub/Sub en verde. |

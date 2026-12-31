@@ -27,6 +27,11 @@ resource "google_cloud_run_v2_service" "api_go" {
         value = var.project_id
       }
 
+      env {
+        name  = "PUBSUB_TOPIC_KEYSTROKES"
+        value = google_pubsub_topic.keystroke_events.name
+      }
+
       resources {
         limits = {
           cpu    = "1"

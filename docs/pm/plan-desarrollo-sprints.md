@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.7.1`  
+**Versión:** `v1.8.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -41,7 +41,7 @@
 | **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ✅ Completado (`10/10` tareas) |
 | **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ✅ Completado (`8/8` tareas) |
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
-| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | 🟡 Siguiente (`T-38`) |
+| **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | 🔄 En progreso (`1/7` tareas — siguiente: `T-39`) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -170,7 +170,7 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-38` | `[feat:core]` | Activar adaptador **Cloud Pub/Sub → BigQuery** en `TelemetryPublisherPort` (`api-go`) | `T-37` | `ADR-0004`, `#6 Foundations` | ⚪ Pendiente |
+| `T-38` | `[feat:core]` | Activar adaptador **Cloud Pub/Sub → BigQuery** en `TelemetryPublisherPort` (`api-go`) | `T-37` | `ADR-0004`, `#6 Foundations` | ✅ Hecho |
 | `T-39` | `[scaffold/chore]` `[feat:core]` | Scaffold `services/analytics-py` (Cloud Run Jobs) + cálculo de `weak_key_profiles` desde BigQuery | `T-38` | `ADR-0003`, `#13 Dataflow` | ⚪ Pendiente |
 | `T-40` | `[feat:core]` `[test]` | Implementar curador diario de noticias por tema (cápsulas 40–70 palabras publicadas a Cloud CDN) | `T-39` | `analisis-exploratorio.md` (Océano #5) | ⚪ Pendiente |
 | `T-41` | `[feat:core]` `[feat:ui]` | Implementar grabación y reproducción de **`GhostTrack`** (`GET /v1/ghosts/{capsuleId}` + *Ghost Caret*) | `T-37` | `#9 ERD`, `#7 Happy Path` | ⚪ Pendiente |
@@ -210,3 +210,4 @@
 | `v1.6.0` | 2026-12-30 | Baseline | **Sprint 4 y Fase 1 MVP cerrados al 100%** (`T-33`–`T-37` ✅ Hecho; `37/50` tareas = `74%` + Sprint 3.5): Playwright E2E, `deploy-gcp.yml`, `monitoring.tf`, `smoke-test-staging.py`, [release-v1.0.0-mvp.md](./release-v1.0.0-mvp.md) y tag **`v1.0.0-mvp`**. |
 | `v1.7.0` | 2026-12-31 | Baseline | Homologación V&V (`scripts/validate-pm-docs.py`, `AGENTS.md v1.2.0`): unificadas las 7 columnas (con `Estado`) en Sprints 1–4, enlazados todos los tableros `./sprint-*.md`, alineados `2.1`–`2.5` y actualizado Sprint 3.5 a `Completado`. |
 | `v1.7.1` | 2026-12-31 | Baseline | Apertura y enlace del tablero operativo [sprint-05.md](./sprint-05.md) (`v1.0.0`, Fase 2 `T-38`–`T-41`) con Guía de Comandos Antigravity por tarea. |
+| `v1.8.0` | 2026-12-31 | Baseline | **`T-38` completada (`38/50` tareas = `76%`):** `PubSubTelemetryPublisher` asíncrono en `api-go`, `pubsub-emulator` en Docker, `infra/gcp/pubsub.tf` y `6/6` E2E DB+Auth+Pub/Sub en verde. Siguiente: `T-39` (`services/analytics-py`). |

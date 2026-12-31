@@ -1,6 +1,6 @@
 {
-  "fingerprint": "2cb39576d2e93501",
-  "generatedAt": "2026-12-31T16:18:32.516890+00:00",
+  "fingerprint": "4efeba6f132d41e6",
+  "generatedAt": "2026-12-31T16:29:55.119447+00:00",
   "totalDocs": 34,
   "totalDiagrams": 16,
   "docs": [
@@ -218,7 +218,7 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.6",
+      "version": "v1.0.7",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "ececf20",
@@ -238,7 +238,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.7.1",
+      "version": "v1.8.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "7f1b880",
@@ -328,10 +328,10 @@
       "path": "docs/pm/sprint-05.md",
       "folder": "pm",
       "label": "Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*",
-      "version": "v1.1.0",
-      "status": "Planificado",
+      "version": "v1.2.0",
+      "status": "En progreso",
       "updatedAt": "2026-12-31",
-      "gitSha": "7f1b880",
+      "gitSha": "15a7b24",
       "diagramCount": 0
     },
     {

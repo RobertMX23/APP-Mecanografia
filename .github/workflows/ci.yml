@@ -31,5 +31,7 @@ jobs:
         run: npm ci
       - name: Verificar tipos estrictos (tsc --noEmit)
         run: npm run typecheck
-      - name: Ejecutar suite TDD (keyboard-layouts & typing-engine)
+      - name: Ejecutar suite TDD (keyboard-layouts, content-packs & typing-engine)
         run: npm test
+      - name: Compilar SPA SolidJS (apps/web)
+        run: npm run build:web

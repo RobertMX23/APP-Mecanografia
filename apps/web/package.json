@@ -1,0 +1,31 @@
+{
+  "name": "@app-mecanografia/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app-mecanografia/content-packs": "0.1.0",
+    "@app-mecanografia/keyboard-layouts": "0.1.0",
+    "@app-mecanografia/typing-engine": "0.1.0",
+    "solid-js": "^1.9.5"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0",
+    "vite-plugin-solid": "^2.11.2"
+  },
+  "x-architecture": {
+    "layer": "presentation-client",
+    "adrs": ["ADR-0001", "ADR-0002", "ADR-0004", "ADR-0006"],
+    "contracts": [
+      "docs/arquitectura/diagramas/core-hexagonal-c4.md",
+      "docs/arquitectura/diagramas/user-happy-path.md",
+      "docs/arquitectura/diagramas/flujo-input-board-caret.md"
+    ]
+  }
+}

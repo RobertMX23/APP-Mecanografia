@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.3.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -38,8 +38,8 @@
 | Sprint / Fase Principal | Archivos asignados | % del universo | Estado |
 | :--- | :---: | :---: | :---: |
 | **Sprint 1** *(Scaffold, Contratos Core, CI, `keyboard-layouts`, `typing-engine`)* | **12** | 28.6% | ✅ Completado (`14/14` tareas) |
-| **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | 🟡 Siguiente |
-| **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ⚪ Planificado |
+| **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ✅ Completado (`10/10` tareas) |
+| **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | 🟡 Siguiente |
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ⚪ Planificado |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ⚪ Planificado |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
@@ -128,22 +128,22 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-15` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Progresivo (`jjj/kkk` → frases positivas, poesía, correos) + tests NFC | `T-12` | `analisis-exploratorio.md` (Sec. 7.4) | 🟡 Siguiente |
-| `T-16` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Código (**C, C++, Lisp**) y **AI-Era (JSON/Scripts/Prompts)** + tests ASCII | `T-15` | `analisis-exploratorio.md` (Océanos #3 y #4) | ⚪ Pendiente |
-| `T-17` | `[scaffold/chore]` | Scaffold `apps/web` (Vite + TypeScript + SolidJS + `x-architecture`) + *smoke test* build | `T-14` | `ADR-0002`, `ADR-0006` | ⚪ Pendiente |
-| `T-18` | `[feat:core]` | Implementar adaptadores cliente: `DomInputAdapter`, `BrowserClockAdapter` y `IndexedDbStorageAdapter` | `T-17` | `#10a Core Hexagonal`, `NFR-05` | ⚪ Pendiente |
-| `T-19` | `[feat:ui]` | Implementar `TypingBoard.tsx` con mutación granular `O(1)`, caret `translate3d` y resaltado de sintaxis | `T-18` | `ADR-0002`, `#4 Secuencia < 16 ms` | ⚪ Pendiente |
-| `T-20` | `[feat:ui]` | Implementar `VisualKeyboard.tsx` (ANSI/ISO/JIS dinámico sincronizado por `KeyboardEvent.code` + dedo) | `T-10`, `T-19` | `ADR-0001`, `#3 Flujo` | ⚪ Pendiente |
-| `T-21` | `[feat:ui]` | Implementar `Landing.tsx` (*Try-before-Login* sin muro de registro + barra rápida ANSI/ISO y Track) | `T-19`, `T-16` | `#7 User Happy Path v1.1.0` | ⚪ Pendiente |
-| `T-22` | `[feat:ui]` | Implementar `LiveHud.tsx` (`avancePct`, WPM, precisión, racha) y `SessionSummary.tsx` (mapa de calor IKI) | `T-19` | `#13 Dataflow` | ⚪ Pendiente |
-| `T-23` | `[feat:core]` | Persistir sesiones Guest y `KeyboardProfile` en `IndexedDB` con cola *offline* | `T-18`, `T-22` | `ADR-0004`, `NFR-05` | ⚪ Pendiente |
-| `T-24` | `[test]` `[audit/validate]` | Pruebas de componentes UI + verificación de presupuesto `< 16 ms` local + cierre Sprint 2 | `T-23` | `NFR-01`, `NFR-02` | ⚪ Pendiente |
+| `T-15` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Progresivo (`jjj/kkk` → frases positivas, poesía, correos) + tests NFC | `T-12` | `analisis-exploratorio.md` (Sec. 7.4) | ✅ Hecho |
+| `T-16` | `[feat:core]` `[test]` | Implementar `packages/content-packs`: Track Código (**C, C++, Lisp**) y **AI-Era (JSON/Scripts/Prompts)** + tests ASCII | `T-15` | `analisis-exploratorio.md` (Océanos #3 y #4) | ✅ Hecho |
+| `T-17` | `[scaffold/chore]` | Scaffold `apps/web` (Vite + TypeScript + SolidJS + `x-architecture`) + *smoke test* build | `T-14` | `ADR-0002`, `ADR-0006` | ✅ Hecho |
+| `T-18` | `[feat:core]` | Implementar adaptadores cliente: `DomInputAdapter`, `BrowserClockAdapter` y `IndexedDbStorageAdapter` | `T-17` | `#10a Core Hexagonal`, `NFR-05` | ✅ Hecho |
+| `T-19` | `[feat:ui]` | Implementar `TypingBoard.tsx` con mutación granular `O(1)`, caret `translate3d` y resaltado de sintaxis | `T-18` | `ADR-0002`, `#4 Secuencia < 16 ms` | ✅ Hecho |
+| `T-20` | `[feat:ui]` | Implementar `VisualKeyboard.tsx` (ANSI/ISO/JIS dinámico sincronizado por `KeyboardEvent.code` + dedo) | `T-10`, `T-19` | `ADR-0001`, `#3 Flujo` | ✅ Hecho |
+| `T-21` | `[feat:ui]` | Implementar `Landing.tsx` (*Try-before-Login* sin muro de registro + barra rápida ANSI/ISO y Track) | `T-19`, `T-16` | `#7 User Happy Path v1.1.0` | ✅ Hecho |
+| `T-22` | `[feat:ui]` | Implementar `LiveHud.tsx` (`avancePct`, WPM, precisión, racha) y `SessionSummary.tsx` (mapa de calor IKI) | `T-19` | `#13 Dataflow` | ✅ Hecho |
+| `T-23` | `[feat:core]` | Persistir sesiones Guest y `KeyboardProfile` en `IndexedDB` con cola *offline* | `T-18`, `T-22` | `ADR-0004`, `NFR-05` | ✅ Hecho |
+| `T-24` | `[test]` `[audit/validate]` | Pruebas de componentes UI + verificación de presupuesto `< 16 ms` local + cierre Sprint 2 | `T-23` | `NFR-01`, `NFR-02` | ✅ Hecho |
 
 ### Sprint 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP (`T-25` a `T-32` · 🟢 Fase 1)
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-25` | `[scaffold/chore]` | Scaffold `services/api-go` (`go.mod`, `Dockerfile` distroless, router, healthcheck `/healthz`) | `T-05` | `ADR-0003`, `#11 CI/CD` | ⚪ Pendiente |
+| `T-25` | `[scaffold/chore]` | Scaffold `services/api-go` (`go.mod`, `Dockerfile` distroless, router, healthcheck `/healthz`) | `T-05` | `ADR-0003`, `#11 CI/CD` | 🟡 Siguiente |
 | `T-26` | `[feat:core]` | Implementar repositorio PostgreSQL (`001_init.sql`) y puerto `TelemetryPublisherPort` (modo ligero MVP) | `T-25` | `ADR-0004`, `001_init.sql` | ⚪ Pendiente |
 | `T-27` | `[feat:core]` `[test]` | Implementar middleware JWT (GCP Identity Platform) + `GET /v1/capsules` y `GET /v1/users/me/dashboard` | `T-26` | `openapi/v1.yaml v1.0.1` | ⚪ Pendiente |
 | `T-28` | `[feat:core]` `[test]` | Implementar `POST /v1/auth/merge-guest` (transacción ACID `UPSERT keyboard_profiles` → `ON CONFLICT DO NOTHING`) | `T-27` | `ATAM v1.0.1`, `#8 Secuencia` | ⚪ Pendiente |
@@ -199,3 +199,4 @@
 | `v1.0.0` | 2026-12-30 | Baseline | Creación del Plan Maestro Estandarizado de Sprints (Scrum + Kanban + Contract-First) cubriendo los 42 archivos del repositorio. |
 | `v1.1.0` | 2026-12-30 | Baseline | Agregado catálogo correlacionado de **50 tareas (`T-01` a `T-50`)** con dependencias progresivas y enlace a `AGENTS.md`. |
 | `v1.2.0` | 2026-12-30 | Baseline | Sprint 1 cerrado al 100% (`T-01` a `T-14` ✅ Hecho; `12/12` tests TDD y `tsc --noEmit` en verde). `T-15` marcada como siguiente (Sprint 2). |
+| `v1.3.0` | 2026-12-30 | Baseline | Sprint 2 cerrado al 100% (`T-15` a `T-24` ✅ Hecho; `16/16` tests TDD, `apps/web` SolidJS `14.78 kB gzip`). `T-25` marcada como siguiente (Sprint 3). |

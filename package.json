@@ -8,6 +8,8 @@
     "apps/*"
   ],
   "scripts": {
+    "dev:web": "npm run dev --workspace=@app-mecanografia/web",
+    "build:web": "npm run build --workspace=@app-mecanografia/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "test:watch": "vitest",

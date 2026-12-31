@@ -1,7 +1,7 @@
 {
-  "fingerprint": "2bba207164f02ba3",
-  "generatedAt": "2026-12-30T23:56:50.069466+00:00",
-  "totalDocs": 24,
+  "fingerprint": "0dc9ddbbd05d4850",
+  "generatedAt": "2026-12-31T00:13:14.227166+00:00",
+  "totalDocs": 25,
   "totalDiagrams": 15,
   "docs": [
     {
@@ -197,7 +197,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -207,6 +207,15 @@
       "folder": "pm",
       "label": "Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal",
       "version": "v1.2.0",
+      "status": "Completado",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/sprint-02.md",
+      "folder": "pm",
+      "label": "Plan de Sprint 2 — `content-packs`, Landing *Try-before-Login* y Board `< 16 ms` (SolidJS)",
+      "version": "v1.1.0",
       "status": "Completado",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

@@ -26,6 +26,8 @@ import (
 const (
 	defaultQueueSize     = 256
 	defaultPublishTimout = 3 * time.Second
+	defaultMaxRetries    = 2
+	defaultTokenRefresh  = 60 * time.Second
 	schemaVersionV1      = "1.0.0"
 )
 
@@ -48,8 +50,10 @@ type PubSubConfig struct {
 	EmulatorHost string // e.g. "pubsub-emulator:8085" (if empty, uses https://pubsub.googleapis.com)
 	Subscription string // optional default pull subscription created in emulator mode
 	QueueSize    int
+	MaxRetries   int
+	RetryBackoff time.Duration // base backoff for transient 5xx/429 errors (default 100ms)
 	HTTPClient   *http.Client
-	TokenFunc    func(ctx context.Context) (string, error) // optional Bearer token provider for GCP prod
+	TokenFunc    func(ctx context.Context) (token string, expiresIn time.Duration, err error) // optional Bearer token provider
 }
 
 type publishJob struct {
@@ -59,12 +63,15 @@ type publishJob struct {
 // PubSubTelemetryPublisher implements ports.TelemetryPublisherPort asynchronously
 // so POST /v1/sessions remains non-blocking (< 50 ms) regardless of Pub/Sub latency.
 type PubSubTelemetryPublisher struct {
-	cfg      PubSubConfig
-	baseURL  string
-	client   *http.Client
-	queue    chan publishJob
-	stopOnce sync.Once
-	wg       sync.WaitGroup
+	cfg         PubSubConfig
+	baseURL     string
+	client      *http.Client
+	queue       chan publishJob
+	stopOnce    sync.Once
+	wg          sync.WaitGroup
+	tokenMu     sync.Mutex
+	cachedToken string
+	tokenExpiry time.Time
 }
 
 // NewPubSubTelemetryPublisher initializes the async worker and, when running against
@@ -81,6 +88,12 @@ func NewPubSubTelemetryPublisher(cfg PubSubConfig) *PubSubTelemetryPublisher {
 	}
 	if cfg.QueueSize <= 0 {
 		cfg.QueueSize = defaultQueueSize
+	}
+	if cfg.MaxRetries <= 0 {
+		cfg.MaxRetries = defaultMaxRetries
+	}
+	if cfg.RetryBackoff <= 0 {
+		cfg.RetryBackoff = 100 * time.Millisecond
 	}
 	client := cfg.HTTPClient
 	if client == nil {
@@ -164,9 +177,22 @@ func (p *PubSubTelemetryPublisher) Close(ctx context.Context) error {
 func (p *PubSubTelemetryPublisher) worker() {
 	defer p.wg.Done()
 	for job := range p.queue {
-		ctx, cancel := context.WithTimeout(context.Background(), defaultPublishTimout)
-		status, err := p.publishREST(ctx, job.envelope)
-		cancel()
+		var status int
+		var err error
+		for attempt := 0; attempt <= p.cfg.MaxRetries; attempt++ {
+			ctx, cancel := context.WithTimeout(context.Background(), defaultPublishTimout)
+			status, err = p.publishREST(ctx, job.envelope)
+			cancel()
+			if err == nil {
+				break
+			}
+			// Retry only on network errors (status == 0), HTTP 429, or transient 5xx
+			retryable := status == 0 || status == http.StatusTooManyRequests || status >= 500
+			if !retryable || attempt == p.cfg.MaxRetries {
+				break
+			}
+			time.Sleep(p.cfg.RetryBackoff * time.Duration(attempt+1))
+		}
 		if err != nil {
 			p.logEvent("WARNING", "telemetry_publish_error", job.envelope.SessionID, job.envelope.EventCount, status, err.Error())
 		} else {
@@ -282,32 +308,63 @@ func (p *PubSubTelemetryPublisher) ensureEmulatorResources(ctx context.Context) 
 }
 
 func (p *PubSubTelemetryPublisher) resolveGCPToken(ctx context.Context) (string, error) {
+	p.tokenMu.Lock()
+	if p.cachedToken != "" && time.Now().Before(p.tokenExpiry) {
+		tok := p.cachedToken
+		p.tokenMu.Unlock()
+		return tok, nil
+	}
+	p.tokenMu.Unlock()
+
+	var accessToken string
+	var ttl time.Duration
+	var err error
+
 	if p.cfg.TokenFunc != nil {
-		return p.cfg.TokenFunc(ctx)
+		accessToken, ttl, err = p.cfg.TokenFunc(ctx)
+		if err != nil {
+			return "", err
+		}
+	} else {
+		// Cloud Run Metadata Server token (zero external SDK dependency)
+		req, reqErr := http.NewRequestWithContext(
+			ctx,
+			http.MethodGet,
+			"http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+			nil,
+		)
+		if reqErr != nil {
+			return "", reqErr
+		}
+		req.Header.Set("Metadata-Flavor", "Google")
+		resp, doErr := p.client.Do(req)
+		if doErr != nil {
+			return "", fmt.Errorf("gcp metadata token: %w", doErr)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		var tok struct {
+			AccessToken string `json:"access_token"`
+			ExpiresIn   int    `json:"expires_in"`
+		}
+		if decErr := json.NewDecoder(resp.Body).Decode(&tok); decErr != nil {
+			return "", decErr
+		}
+		accessToken = tok.AccessToken
+		if tok.ExpiresIn > 0 {
+			ttl = time.Duration(tok.ExpiresIn) * time.Second
+		}
 	}
-	// Cloud Run Metadata Server token (zero external SDK dependency)
-	req, err := http.NewRequestWithContext(
-		ctx,
-		http.MethodGet,
-		"http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
-		nil,
-	)
-	if err != nil {
-		return "", err
+
+	if accessToken != "" {
+		if ttl <= defaultTokenRefresh {
+			ttl = 5 * time.Minute
+		}
+		p.tokenMu.Lock()
+		p.cachedToken = accessToken
+		p.tokenExpiry = time.Now().Add(ttl - defaultTokenRefresh)
+		p.tokenMu.Unlock()
 	}
-	req.Header.Set("Metadata-Flavor", "Google")
-	resp, err := p.client.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("gcp metadata token: %w", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	var tok struct {
-		AccessToken string `json:"access_token"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&tok); err != nil {
-		return "", err
-	}
-	return tok.AccessToken, nil
+	return accessToken, nil
 }
 
 func (p *PubSubTelemetryPublisher) logEvent(

@@ -105,3 +105,78 @@ func TestPubSubTelemetryPublisher_AsyncNonBlockingAndZeroPII(t *testing.T) {
 		t.Fatalf("unexpected envelope: %+v", received[0])
 	}
 }
+
+func TestPubSubTelemetryPublisher_RetriesTransient503(t *testing.T) {
+	var mu sync.Mutex
+	attempts := 0
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut {
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
+		mu.Lock()
+		attempts++
+		cur := attempts
+		mu.Unlock()
+		if cur < 3 {
+			http.Error(w, "service unavailable", http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"messageIds":["msg-retry-ok"]}`))
+	}))
+	defer srv.Close()
+
+	pub := NewPubSubTelemetryPublisher(PubSubConfig{
+		ProjectID:    "test-proj",
+		TopicID:      "keystroke-events",
+		EmulatorHost: srv.URL,
+		MaxRetries:   2,
+		RetryBackoff: 10 * time.Millisecond,
+	})
+
+	_ = pub.PublishKeystrokeBatch(context.Background(), "sess-retry-01", []domain.KeystrokeEvent{
+		{SeqIdx: 0, TimestampMs: 50, PhysicalCode: "KeyA", ExpectedChar: "a", ActualChar: "a", IsCorrect: true},
+	})
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	_ = pub.Close(ctx)
+
+	mu.Lock()
+	defer mu.Unlock()
+	if attempts != 3 {
+		t.Fatalf("expected 3 attempts (2 retries after 503), got %d", attempts)
+	}
+}
+
+func TestPubSubTelemetryPublisher_CachesGCPToken(t *testing.T) {
+	tokenCalls := 0
+	pub := NewPubSubTelemetryPublisher(PubSubConfig{
+		ProjectID: "prod-proj",
+		TopicID:   "keystroke-events",
+		TokenFunc: func(_ context.Context) (string, time.Duration, error) {
+			tokenCalls++
+			return "gcp-oauth-token-123", 1 * time.Hour, nil
+		},
+	})
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		_ = pub.Close(ctx)
+	}()
+
+	tok1, err := pub.resolveGCPToken(context.Background())
+	if err != nil || tok1 != "gcp-oauth-token-123" {
+		t.Fatalf("unexpected first token: %q err=%v", tok1, err)
+	}
+	tok2, err := pub.resolveGCPToken(context.Background())
+	if err != nil || tok2 != "gcp-oauth-token-123" {
+		t.Fatalf("unexpected second token: %q err=%v", tok2, err)
+	}
+	if tokenCalls != 1 {
+		t.Fatalf("expected cached token (1 call), got %d calls", tokenCalls)
+	}
+}

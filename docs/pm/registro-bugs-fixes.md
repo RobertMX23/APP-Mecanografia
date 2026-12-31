@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.6`  
+**Versión:** `v1.2.7`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -36,7 +36,8 @@
 | **`BUG-007`** | 🟡 Media | Sprint 3.5 · `apps/web` (`styles.css`) | **Delimitadores pendientes en cian (`--cyan` `#39c5cf`) se confunden con letras ya tecleadas en verde (`--green` `#3fb950`):** En cápsulas de Código/JSON, los símbolos `{ } [ ] " :` pendientes tenían tono muy cercano al verde de acierto. | Ninguno *(actualizado `estandar-ui-ux.md v1.0.4`)* | Cambiado `.char.delim` a `--purple` (`#a371f7` / `#7c3aed` / `#bd93f9`), opuesto al semáforo verde/ámbar/rojo, con transición limpia al teclear. | ✅ Cerrado (`e99cc1c`) |
 | **`BUG-008`** | 🟢 Baja | Sprint 4 · `packages/keyboard-layouts` | **Teclas del teclado numérico mostraban códigos crudos (`Numpad0`, `NumpadSubtract`) en el Resumen IKI:** `formatCodeDisplayLabel()` no contemplaba códigos `Numpad*` al pulsar el bloque numérico. | Ninguno | Agregado mapa humano `NUMPAD_DISPLAY_LABELS` (`Num 0`–`Num 9`, `Num -`, `Num +`, `Num *`, `Num /`, `Num .`, `Num ↵`) en `logical.ts` + test de regresión en `layouts.test.ts`. | ✅ Cerrado (`11a196d`) |
 | **`BUG-009`** | 🟡 Media | Sprint 4 · `content-packs` / `apps/web` | **`"Probar gratis sin registro"` entraba directo a `AI Agents` en vez de elegir ejercicio:** `loadCatalogModules()` ordenaba alfabéticamente (`ai_agents` antes que `fundamentos`) y saltaba directo al Board sin mostrar el selector de ejercicios. | Ninguno | Orden pedagógico fijo en `catalog-loader.ts` (`fundamentos` primero) + `"Probar gratis sin registro"` abre **Inicio (Centro de Entrenamiento)** para elegir modo/track + test TDD. | ✅ Cerrado (`b68280b`) |
-| **`BUG-010`** | 🟠 Alta | Sprint 4 · `typing-engine` / `apps/web` | **`WPM Neto (203)` y `CPM (1052)` inflados con `0.0%` precisión en `Modo Strict` + falta aviso de `Shift`:** Al pulsar repetidamente una tecla errónea en `strict` (ej. `l` en vez de `L` mayúscula), `totalTyped` sumaba todos los fallos mientras `uncorrectedErrors` solo descontaba `1` posición; además el teclado visual no resaltaba `Shift` para mayúsculas. | Ninguno | Corregido `metrics.ts` (`netWpm = max(0, (correctTyped/5 - uncorrectedErrors) / min)` y `cpm = correctTyped / min`, garantizando `0` con `0%` precisión) + aviso `Shift + [L]` en `VisualKeyboard.tsx` + test de regresión TDD (`29/29`). | ✅ Cerrado (`29/29` TDD) |
+| **`BUG-010`** | 🟠 Alta | Sprint 4 · `typing-engine` / `apps/web` | **`WPM Neto (203)` y `CPM (1052)` inflados con `0.0%` precisión en `Modo Strict` + falta aviso de `Shift`:** Al pulsar repetidamente una tecla errónea en `strict` (ej. `l` en vez de `L` mayúscula), `totalTyped` sumaba todos los fallos mientras `uncorrectedErrors` solo descontaba `1` posición; además el teclado visual no resaltaba `Shift` para mayúsculas. | Ninguno | Corregido `metrics.ts` (`netWpm = max(0, (correctTyped/5 - uncorrectedErrors) / min)` y `cpm = correctTyped / min`, garantizando `0` con `0%` precisión) + aviso `Shift + [L]` en `VisualKeyboard.tsx` + test de regresión TDD (`29/29`). | ✅ Cerrado (`77823b6`) |
+| **`BUG-011`** | 🟡 Media | Sprint 4 · `apps/web` (`IndexedDB` / `styles.css`) | **Fuga de historial local tras `"Cerrar sesión"` + pill `🔒 Developer` partido en 2 líneas:** `handleSignOut()` solo limpiaba el token de `localStorage` y dejaba sesiones previas en `IndexedDB`, mostrándolas al siguiente visitante Guest (`NFR-08`). | Ninguno | Agregado `clearLocalSessions()` en `IndexedDbStorageAdapter` invocado en `handleSignOut()` (reset a `0 / 3` limpio) + `white-space: nowrap; flex-shrink: 0` en `.track-pill`. | ✅ Cerrado (`29/29` TDD + Docker) |
 
 ---
 
@@ -54,3 +55,4 @@
 | `v1.2.4` | 2026-12-30 | Baseline | Registro y cierre de `BUG-008` (etiquetas humanas `Num 0`..`Num -` para teclas `Numpad*` en `formatCodeDisplayLabel` + test TDD). |
 | `v1.2.5` | 2026-12-30 | Baseline | Registro y cierre de `BUG-009` (orden pedagógico en `catalog-loader.ts` y selector de ejercicios en `Inicio` tras `"Probar gratis sin registro"`). |
 | `v1.2.6` | 2026-12-30 | Baseline | Registro y cierre de `BUG-010` (`netWpm`/`cpm` inflados con `0%` precisión en `Modo Strict` + aviso visual `Shift` para mayúsculas + test TDD `29/29`). |
+| `v1.2.7` | 2026-12-30 | Baseline | Registro y cierre de `BUG-011` (limpieza de `IndexedDB` al cerrar sesión por privacidad `NFR-08` + `nowrap` en `.track-pill`). |

@@ -814,6 +814,8 @@ button.btn.amber {
   font-weight: 700;
   padding: 2px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .track-pill-blue { color: var(--accent); background: var(--accent-soft); }
 .track-pill-green { color: var(--green); background: var(--green-soft); }

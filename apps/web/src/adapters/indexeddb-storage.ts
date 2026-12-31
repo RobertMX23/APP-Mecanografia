@@ -145,4 +145,19 @@ export class IndexedDbStorageAdapter implements TelemetrySinkPort {
       // ignore
     }
   }
+
+  public async clearLocalSessions(): Promise<void> {
+    if (typeof indexedDB === "undefined") return;
+    try {
+      const db = await openDb();
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_SESSIONS, "readwrite");
+        const req = tx.objectStore(STORE_SESSIONS).clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      // ignore
+    }
+  }
 }

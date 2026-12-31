@@ -187,7 +187,10 @@ export function App() {
 
   const handleSignOut = () => {
     clearStoredAuthSession();
+    void storage.clearLocalSessions();
     setAuthUser(null);
+    setRecentHistory([]);
+    setLastSummary(null);
     setSyncNotice(null);
     setEnteredApp(false);
   };

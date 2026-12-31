@@ -3,11 +3,12 @@
  * @contract docs/arquitectura/estandar-ui-ux.md
  */
 
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import {
   SUPPORTED_LAYOUT_IDS,
   type PhysicalStandard
 } from "@app-mecanografia/keyboard-layouts";
+import type { AuthSession } from "../adapters/firebase-auth.js";
 
 export type UiTheme = "dark" | "light" | "terminal";
 
@@ -15,9 +16,11 @@ export interface TopBarProps {
   readonly physical: () => PhysicalStandard;
   readonly layoutId: () => string;
   readonly theme: () => UiTheme;
+  readonly authUser: () => AuthSession | null;
   readonly onPhysicalChange: (next: PhysicalStandard) => void;
   readonly onLayoutChange: (next: string) => void;
   readonly onThemeChange: (next: UiTheme) => void;
+  readonly onOpenAuth: () => void;
 }
 
 export function TopBar(props: TopBarProps) {
@@ -62,6 +65,21 @@ export function TopBar(props: TopBarProps) {
           <option value="light">Tema Claro</option>
           <option value="terminal">Tema Terminal</option>
         </select>
+
+        <Show
+          when={props.authUser()}
+          fallback={
+            <button class="btn primary" type="button" onClick={props.onOpenAuth}>
+              Ya tengo cuenta
+            </button>
+          }
+        >
+          {(user) => (
+            <span class="pill-auth" title={user().email}>
+              {user().displayName}
+            </span>
+          )}
+        </Show>
       </div>
     </header>
   );

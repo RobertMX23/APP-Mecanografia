@@ -2,7 +2,7 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.1`
+* **Version:** `v1.0.2`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-30`
 
@@ -34,9 +34,11 @@ Adoptamos la **Opción 3** (Persistencia Polistack) activando los componentes de
 * **Fase 2 (V1.1):** Activación de **Cloud Pub/Sub → BigQuery** sobre `TelemetryPublisherPort` sin cambiar código de negocio.
 * **Fase 3 (V2):** Activación de **Memorystore Redis** para rankings globales.
 
-Contratos ACID obligatorios (cierre ATAM `v1.0.1`):
-1. En `POST /v1/auth/merge-guest`: `UPSERT keyboard_profiles` antes de `INSERT typing_sessions` dentro de una misma transacción ACID.
-2. En `/v1/sessions` y `/v1/auth/merge-guest`: idempotencia vía `INSERT ... ON CONFLICT (session_id) DO NOTHING`.
+Contratos ACID obligatorios (cierre ATAM `v1.0.1`) y flujo condicional Guest/Login (`user-happy-path.md v1.1.0`):
+1. **Entrada sin fricción (`U2`–`U3`):** El cliente ofrece acceso inmediato al tablero en Modo Guest **y** un botón visible **"Ya tengo cuenta"** en la barra superior (`TopBar`) para Login directo.
+2. **Momento ¡Ajá! (`B3`–`A1`):** Al completar una cápsula en Modo Guest, el resumen muestra el CTA **"Guardar progreso (Iniciar sesión)"**.
+3. **Merge condicional ACID (`A4`–`A5`):** En `POST /v1/auth/merge-guest`, solo se invoca si existen sesiones Guest en `IndexedDB`, ejecutando `UPSERT keyboard_profiles` antes de `INSERT typing_sessions` dentro de una misma transacción ACID. Tras login directo o merge exitoso, el cliente dirige al **Dashboard (`D1`)**.
+4. **Idempotencia:** En `/v1/sessions` y `/v1/auth/merge-guest`, idempotencia vía `INSERT ... ON CONFLICT (session_id) DO NOTHING`.
 
 ### Rationale
 Cada motor maneja exactamente el patrón de carga para el que fue diseñado, manteniendo costos de MVP mínimos y una ruta de escalado sin migraciones traumáticas.
@@ -53,3 +55,4 @@ Cada motor maneja exactamente el patrón de carga para el que fue diseñado, man
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Accepted | Decisión inicial de persistencia polistack por patrón de acceso en GCP. |
 | `v1.0.1` | 2026-12-30 | Accepted | Agregada `certification_challenges` (8 tablas SQL), convención singular/plural, contratos ACID/idempotencia ATAM y `TelemetryPublisherPort` (Fase 1 → Fase 2). |
+| `v1.0.2` | 2026-12-30 | Accepted | Alineado explícitamente con `user-happy-path.md v1.1.0`: botón "Ya tengo cuenta" en `TopBar` (`U2/U3`), CTA "Guardar progreso" en Resumen Guest (`B3→A1`), merge condicional (`A4`) y redirección al Dashboard (`D1`). |

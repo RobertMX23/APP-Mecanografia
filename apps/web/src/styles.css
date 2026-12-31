@@ -908,3 +908,17 @@ button.btn.amber {
   border-radius: 8px;
   padding: 8px 10px;
 }
+
+.guest-cta-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  color: var(--text);
+}

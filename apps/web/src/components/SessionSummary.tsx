@@ -12,6 +12,8 @@ export interface SessionSummaryProps {
   readonly session: () => StoredGuestSession | null;
   readonly layoutId: () => string;
   readonly recentHistory: () => readonly StoredGuestSession[];
+  readonly isAuthenticated: () => boolean;
+  readonly onOpenAuth: () => void;
   readonly onRetry: () => void;
   readonly onNextCapsule: () => void;
   readonly onPracticeErrors: (chars: readonly string[]) => void;
@@ -165,6 +167,17 @@ export function SessionSummary(props: SessionSummaryProps) {
                 </Show>
               </div>
             </div>
+
+            <Show when={!props.isAuthenticated()}>
+              <div class="guest-cta-banner">
+                <span>
+                  <strong>Momento de guardar tu avance:</strong> inicia sesión o crea cuenta para sincronizar tu progreso, activar Ghost y certificar tus habilidades.
+                </span>
+                <button class="btn primary" type="button" onClick={props.onOpenAuth}>
+                  Guardar progreso (Iniciar sesión) →
+                </button>
+              </div>
+            </Show>
           </section>
         );
       }}

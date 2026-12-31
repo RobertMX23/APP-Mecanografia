@@ -131,25 +131,28 @@ export function App() {
     setAuthUser(session);
     setAuthModalOpen(false);
     const localSessions = recentHistory().map((s) => s.summary);
-    const res = await httpSync.mergeGuest({
-      guestId: `guest-${session.uid.slice(0, 8)}`,
-      profileId: `prof-${physical()}-${layoutId()}`,
-      profile: {
-        physical: physical(),
-        layoutId: layoutId(),
-        charsetMode: activeCapsule().charsetMode
-      },
-      sessions: localSessions
-    });
-    if (res.ok) {
+    // ADR-0004 v1.0.2 / user-happy-path.md A4->A5: merge condicional solo si hay sesiones Guest
+    if (localSessions.length > 0) {
+      const res = await httpSync.mergeGuest({
+        guestId: `guest-${session.uid.slice(0, 8)}`,
+        profileId: `prof-${physical()}-${layoutId()}`,
+        profile: {
+          physical: physical(),
+          layoutId: layoutId(),
+          charsetMode: activeCapsule().charsetMode
+        },
+        sessions: localSessions
+      });
       setSyncNotice(
-        localSessions.length > 0
+        res.ok
           ? `Merge OK (${localSessions.length} fusionadas)`
-          : "Conectado a api-go"
+          : "Autenticado (sync local)"
       );
     } else {
-      setSyncNotice("Autenticado (sync local)");
+      setSyncNotice("Conectado a api-go");
     }
+    // user-happy-path.md A4/A5 -> D1: dirigir al Dashboard tras login/merge
+    setActiveView("inicio");
   };
 
   const handleSignOut = () => {
@@ -274,6 +277,7 @@ export function App() {
           physical={physical}
           layoutId={layoutId}
           theme={theme}
+          authUser={authUser}
           onPhysicalChange={(next) => {
             setPhysical(next);
             launchCapsule(activeCapsule());
@@ -283,6 +287,7 @@ export function App() {
             launchCapsule(activeCapsule());
           }}
           onThemeChange={applyTheme}
+          onOpenAuth={() => setAuthModalOpen(true)}
         />
 
         <Switch>
@@ -377,6 +382,8 @@ export function App() {
                   session={lastSummary}
                   layoutId={layoutId}
                   recentHistory={recentHistory}
+                  isAuthenticated={() => authUser() !== null}
+                  onOpenAuth={() => setAuthModalOpen(true)}
                   onRetry={() => launchCapsule(activeCapsule())}
                   onNextCapsule={nextCapsuleInCatalog}
                   onPracticeErrors={startErrorDrill}

@@ -1,7 +1,7 @@
 # Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.2.1`  
 **Estado:** `En progreso`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -33,7 +33,7 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 
 ## 3. Evidencia de Verificación y Cierre
 * **`T-38` verificado en vivo (en progreso Sprint 5):**
-  * `go vet ./... && go test -v ./...` (Docker `golang:1.23-alpine`) → **6/6 PASS** (incluyendo `TestPubSubTelemetryPublisher_AsyncNonBlockingAndZeroPII`).
+  * `go vet ./... && go test -v ./...` (Docker `golang:1.23-alpine`) → **8/8 PASS** (incluyendo `AsyncNonBlockingAndZeroPII`, `RetriesTransient503` y `CachesGCPToken`, commit hardening `9684c82`).
   * `terraform -chdir=infra/gcp fmt -check` → **OK** (`infra/gcp/pubsub.tf` + `cloud_run.tf`).
   * `scripts/test-db-auth-flow.py` → **6/6 PASS** (`POST /v1/sessions` en `9.4 ms`, 0 PII, pull + decode Base64 desde `pubsub-emulator:8085`).
 * *(Los Commits de cierre finales del Sprint 5 se consolidarán al completar `T-39`–`T-41`).*
@@ -64,3 +64,4 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 | `v1.0.0` | 2026-12-31 | Planificado | Apertura del Plan Operativo del Sprint 5 (`T-38`–`T-41`, Fase 2 — V1.1) bajo plantilla canónica de 7 columnas (`AGENTS.md v1.2.0`) e incorporación de la Sección 4: Guía de Comandos Antigravity por tarea. |
 | `v1.1.0` | 2026-12-31 | Planificado | Adoptado estándar oficial de **Matriz de Ejecución Agéntica (6 columnas)** en Sección 4 (`AGENTS.md v1.2.1` + `V&V-5` en `validate-pm-docs.py`), incluyendo `Requiere Skill / Plugin` y `Verificación clave (V&V)`. |
 | `v1.2.0` | 2026-12-31 | En progreso | **`T-38` completada (`✅ Hecho`):** `PubSubTelemetryPublisher` asíncrono (0 PII, REST v1), `pubsub-emulator` en Docker, `infra/gcp/pubsub.tf`, `6/6` Go tests y `6/6` E2E DB+Auth+Pub/Sub en verde. |
+| `v1.2.1` | 2026-12-31 | En progreso | **Hardening GCP de `T-38` (`9684c82`):** caché de token OAuth2 Metadata Server (`expires_in - 60 s`) y reintentos acotados con backoff ante errores `5xx`/`429` (`8/8` Go tests + `6/6` E2E PASS). |

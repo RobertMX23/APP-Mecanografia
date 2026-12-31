@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.7`  
+**Versión:** `v1.0.8`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -123,3 +123,4 @@
 | `v1.0.5` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`8026dae`): documentado endpoint `/healthz` y variable `FIREBASE_AUTH_EMULATOR_HOST` para emulador Auth local. |
 | `v1.0.6` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`34e1e0d` / `BUG-012`): documentado campo aditivo `recent_sessions[]` en `GET /v1/users/me/dashboard` y logging JSON estructurado (0 tokens/PII). |
 | `v1.0.7` | 2026-12-31 | Baseline | Sincronizado con `T-38`: documentado `PUBSUB_EMULATOR_HOST` (Docker local) y sobre `KeystrokeTelemetryEnvelope` (`0` PII) en `PUBSUB_TOPIC_KEYSTROKES`. |
+| `v1.0.8` | 2026-12-31 | Baseline | Hardening GCP de `PubSubTelemetryPublisher` (`9684c82`): caché de token OAuth2 (Cloud Run Metadata Server) y reintentos acotados ante `5xx`/`429` (`8/8` tests Go). |

@@ -28,6 +28,18 @@ export interface SyncSessionResult {
   readonly deduplicated?: boolean;
 }
 
+export interface RemoteSessionRecordDTO {
+  readonly session_id: string;
+  readonly capsule_id: string;
+  readonly error_policy: string;
+  readonly gross_wpm: number;
+  readonly net_wpm: number;
+  readonly accuracy_pct: number;
+  readonly integrity_score: number;
+  readonly is_certifiable: boolean;
+  readonly create_time: string;
+}
+
 export interface RemoteDashboardDTO {
   readonly user_id: string;
   readonly display_name: string;
@@ -37,6 +49,13 @@ export interface RemoteDashboardDTO {
   readonly best_net_wpm: number;
   readonly badge_eligible: boolean;
   readonly completed_capsule_ids: readonly string[];
+  readonly recent_sessions?: readonly RemoteSessionRecordDTO[];
+}
+
+export interface FetchDashboardResult {
+  readonly ok: boolean;
+  readonly status: number;
+  readonly dashboard: RemoteDashboardDTO | null;
 }
 
 export function computeBackoffDelayMs(
@@ -150,9 +169,9 @@ export class HttpSyncAdapter {
     );
   }
 
-  public async fetchDashboard(): Promise<RemoteDashboardDTO | null> {
+  public async fetchDashboard(): Promise<FetchDashboardResult> {
     const token = await this.getAuthToken();
-    if (!token) return null;
+    if (!token) return { ok: false, status: 401, dashboard: null };
     try {
       const res = await this.fetchImpl(`${this.baseUrl}/v1/users/me/dashboard`, {
         method: "GET",
@@ -160,10 +179,11 @@ export class HttpSyncAdapter {
           Authorization: `Bearer ${token}`
         }
       });
-      if (!res.ok) return null;
-      return (await res.json()) as RemoteDashboardDTO;
+      if (!res.ok) return { ok: false, status: res.status, dashboard: null };
+      const dashboard = (await res.json()) as RemoteDashboardDTO;
+      return { ok: true, status: res.status, dashboard };
     } catch {
-      return null;
+      return { ok: false, status: 0, dashboard: null };
     }
   }
 

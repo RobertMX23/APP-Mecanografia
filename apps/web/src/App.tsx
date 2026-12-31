@@ -143,14 +143,67 @@ export function App() {
     baseUrl: API_BASE_URL,
     getAuthToken: () => authUser()?.idToken ?? null
   });
+  const handleSessionExpired = () => {
+    clearStoredAuthSession();
+    setAuthUser(null);
+    setRemoteDashboard(null);
+    setSyncNotice(null);
+    openAuthModal(
+      "Tu sesión expiró o el servidor se reinició. Vuelve a iniciar sesión para cargar y guardar tu avance en PostgreSQL."
+    );
+  };
+
   const refreshRemoteDashboard = async () => {
     if (!authUser()) {
       setRemoteDashboard(null);
       return;
     }
-    const dash = await httpSync.fetchDashboard();
-    if (dash) {
-      setRemoteDashboard(dash);
+    const res = await httpSync.fetchDashboard();
+    if (res.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+    if (res.ok && res.dashboard) {
+      setRemoteDashboard(res.dashboard);
+      // BUG-012: hidratar recentHistory (Estadísticas + Inicio) desde PostgreSQL
+      const remoteRows = res.dashboard.recent_sessions ?? [];
+      if (remoteRows.length > 0) {
+        setRecentHistory((prevLocal) => {
+          const byId = new Map<string, StoredGuestSession>();
+          for (const item of prevLocal) {
+            byId.set(item.summary.sessionId, item);
+          }
+          for (const r of remoteRows) {
+            if (!byId.has(r.session_id)) {
+              byId.set(r.session_id, {
+                summary: {
+                  sessionId: r.session_id,
+                  capsuleId: r.capsule_id,
+                  status: "COMPLETED",
+                  grossWpm: r.gross_wpm,
+                  netWpm: r.net_wpm,
+                  cpm: Math.round(r.net_wpm * 5),
+                  accuracyPct: r.accuracy_pct,
+                  avancePct: 100,
+                  correctedErrors: 0,
+                  uncorrectedErrors: 0,
+                  integrityScore: r.integrity_score,
+                  isCertifiable: r.is_certifiable,
+                  totalKeystrokes: 0,
+                  elapsedMs: 0
+                },
+                savedAtIso: r.create_time,
+                synced: true,
+                slowKeys: [],
+                errorChars: []
+              });
+            }
+          }
+          return [...byId.values()]
+            .sort((a, b) => b.savedAtIso.localeCompare(a.savedAtIso))
+            .slice(0, 30);
+        });
+      }
     }
   };
 
@@ -161,7 +214,9 @@ export function App() {
       void httpSync
         .syncSession(saved.summary, `prof-${physical()}-${layoutId()}`, policy())
         .then((res) => {
-          if (res.ok) {
+          if (res.status === 401) {
+            handleSessionExpired();
+          } else if (res.ok) {
             setSyncNotice("Guardado en PostgreSQL (202)");
             void refreshRemoteDashboard();
           }

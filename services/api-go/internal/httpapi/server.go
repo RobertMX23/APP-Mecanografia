@@ -7,6 +7,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -48,7 +49,18 @@ func NewServer(
 	return s
 }
 
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (sr *statusRecorder) WriteHeader(code int) {
+	sr.status = code
+	sr.ResponseWriter.WriteHeader(code)
+}
+
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	start := time.Now()
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key")
 	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
@@ -56,7 +68,25 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
-	s.mux.ServeHTTP(w, r)
+	rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+	s.mux.ServeHTTP(rec, r)
+
+	// Structured JSON access log for Cloud Logging (NFR-08: zero tokens / zero PII)
+	severity := "INFO"
+	if rec.status >= 500 {
+		severity = "ERROR"
+	} else if rec.status >= 400 {
+		severity = "WARNING"
+	}
+	entry, _ := json.Marshal(map[string]any{
+		"severity":   severity,
+		"method":     r.Method,
+		"path":       r.URL.Path,
+		"status":     rec.status,
+		"latency_ms": time.Since(start).Milliseconds(),
+		"timestamp":  time.Now().UTC().Format(time.RFC3339Nano),
+	})
+	log.Println(string(entry))
 }
 
 func (s *Server) handleHealthz(w http.ResponseWriter, _ *http.Request) {

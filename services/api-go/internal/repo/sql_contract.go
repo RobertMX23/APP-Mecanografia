@@ -160,6 +160,7 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 	)
 
 	completedSet := make(map[string]struct{})
+	recent := make([]domain.TypingSessionRecord, 0)
 	for _, s := range r.sessions {
 		if s.UserID != user.UserID {
 			continue
@@ -176,6 +177,7 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		if s.IsCertifiable && s.IntegrityScore >= 0.85 && s.AccuracyPct >= 95.0 {
 			eligible = true
 		}
+		recent = append(recent, s)
 	}
 
 	completedIDs := make([]string, 0, len(completedSet))
@@ -209,6 +211,7 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		BestNetWPM:          bestWPM,
 		BadgeEligible:       eligible,
 		CompletedCapsuleIDs: completedIDs,
+		RecentSessions:      recent,
 		WeakKeys:            wk,
 		UpdateTime:          time.Now().UTC(),
 	}, nil

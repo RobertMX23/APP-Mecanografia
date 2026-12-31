@@ -114,10 +114,11 @@ type UserDashboardResponse struct {
 	AvgNetWPM           float64       `json:"avg_net_wpm"`
 	AvgAccuracyPct      float64       `json:"avg_accuracy_pct"`
 	BestNetWPM          float64       `json:"best_net_wpm"`
-	BadgeEligible       bool          `json:"badge_eligible"`
-	CompletedCapsuleIDs []string      `json:"completed_capsule_ids"`
-	WeakKeys            []WeakKeyStat `json:"weak_keys"`
-	UpdateTime          time.Time     `json:"update_time"`
+	BadgeEligible       bool                  `json:"badge_eligible"`
+	CompletedCapsuleIDs []string              `json:"completed_capsule_ids"`
+	RecentSessions      []TypingSessionRecord `json:"recent_sessions"`
+	WeakKeys            []WeakKeyStat         `json:"weak_keys"`
+	UpdateTime          time.Time             `json:"update_time"`
 }
 
 // AuthenticatedUser represents a verified GCP Identity Platform principal.

@@ -344,6 +344,46 @@ WHERE ts.user_id = $1;`, userUUID)
 		}
 	}
 
+	recentRows, err := r.db.QueryContext(ctx, `
+SELECT
+    ts.session_id::text,
+    c.source_type,
+    ts.error_policy,
+    ts.gross_wpm,
+    ts.net_wpm,
+    ts.accuracy_pct,
+    ts.integrity_score,
+    ts.is_certifiable,
+    ts.completed_at
+FROM typing_sessions ts
+JOIN content_capsules c ON c.capsule_id = ts.capsule_id
+WHERE ts.user_id = $1
+ORDER BY ts.completed_at DESC
+LIMIT 20;`, userUUID)
+	if err != nil {
+		return domain.UserDashboardResponse{}, err
+	}
+	defer recentRows.Close()
+
+	recentSessions := make([]domain.TypingSessionRecord, 0)
+	for recentRows.Next() {
+		var rec domain.TypingSessionRecord
+		if err := recentRows.Scan(
+			&rec.SessionID,
+			&rec.CapsuleID,
+			&rec.ErrorPolicy,
+			&rec.GrossWPM,
+			&rec.NetWPM,
+			&rec.AccuracyPct,
+			&rec.IntegrityScore,
+			&rec.IsCertifiable,
+			&rec.CreateTime,
+		); err == nil {
+			rec.UserID = user.UserID
+			recentSessions = append(recentSessions, rec)
+		}
+	}
+
 	displayName := user.DisplayName
 	if len(displayName) > 63 {
 		displayName = displayName[:63]
@@ -358,6 +398,7 @@ WHERE ts.user_id = $1;`, userUUID)
 		BestNetWPM:          math.Round(bestWPM*100) / 100,
 		BadgeEligible:       eligible,
 		CompletedCapsuleIDs: completedIDs,
+		RecentSessions:      recentSessions,
 		WeakKeys:            []domain.WeakKeyStat{},
 		UpdateTime:          time.Now().UTC(),
 	}, nil

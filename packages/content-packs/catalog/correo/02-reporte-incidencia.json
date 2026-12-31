@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-correo-02",
+  "title": "Correo técnico: reporte de incidencia",
+  "trackType": "correo",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 6,
+  "validateNewlines": true,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Buen día,\nDetectamos un incremento de latencia P95 (340 ms) en Cloud Run a las 14:15.\nAplicamos rollback preventivo y el servicio volvió a 95 ms estables.\nQuedo atento a comentarios."
+}

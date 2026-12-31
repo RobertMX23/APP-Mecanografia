@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-poesia-03",
+  "title": "Poesía: signos de admiración y diálogo",
+  "trackType": "poesia",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 6,
+  "validateNewlines": true,
+  "syntaxHint": "plain",
+  "rawTextNfc": "¿Dónde nace la música del viento?\n¡En el pulso sereno de tus manos!\nCada verso preciso es un momento\nque une ritmos cercanos y lejanos."
+}

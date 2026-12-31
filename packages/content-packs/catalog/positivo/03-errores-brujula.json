@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-pos-03",
+  "title": "Dominio técnico: errores como brújula",
+  "trackType": "positivo",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 5,
+  "validateNewlines": false,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Cada error registrado no es un fracaso, sino una señal exacta de qué tecla necesita refuerzo. Convierte tus puntos débiles en tu mayor ventaja."
+}

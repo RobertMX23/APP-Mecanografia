@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.11.0`  
+**Versión:** `v1.11.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -101,7 +101,7 @@
 
 | Fase | Semáforo | Sprints estimados | Alcance clave | Referencias principales |
 | :--- | :---: | :---: | :--- | :--- |
-| **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) · [sprint-05.md](./sprint-05.md) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
+| **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) · [sprint-05.md](./sprint-05.md) · [sprint-06.md](./sprint-06.md) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
 | **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
 | **Fase 4 (Escala)** | 🔵 | **Sprints 9+** (`7–9 sem`) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
 
@@ -214,3 +214,4 @@
 | `v1.9.0` | 2026-12-31 | Baseline | **`T-39` completada (`39/50` tareas = `78%`, `85ea55b`):** `services/analytics-py` hexagonal (`--once` / worker), cálculo de `weak_key_profiles` (EMA), `weak_keys[]` en `api-go`, `4/4` `pytest` y `7/7` E2E en verde. Siguiente: `T-40`. |
 | `v1.10.0` | 2026-12-31 | Baseline | **`T-40` completada (`40/50` tareas = `80%`, `2440509`):** curador diario de noticias (`news_curator.py`, 40–70 palabras NFC/ASCII, `NewsPublisherPort`, pipe `--curate-stdin`, `7/7` `pytest`). Siguiente: `T-41` (`GhostTrack` + *Ghost Caret*). |
 | `v1.11.0` | 2026-12-31 | Baseline | **Sprint 5 cerrado al 100% (`41/50` tareas = `82%`, `f1f39c2`):** `T-41` (`GhostTrack` `O(log N)`, `GET /v1/ghosts/{capsuleId}`, Ghost Caret GPU `< 16 ms`, `31/31` Vitest, `9/9` Go tests, `7/7` `pytest`, `7/7` E2E). Siguiente: Sprint 6 (`T-42`–`T-44`, Certificación Ed25519). |
+| `v1.11.1` | 2026-12-31 | Baseline | Apertura y enlace del tablero operativo [sprint-06.md](./sprint-06.md) (`v1.0.0`, cierre Fase 2 `T-42`–`T-44`) bajo estándar `V&V-5` (`AGENTS.md v1.2.1`). |

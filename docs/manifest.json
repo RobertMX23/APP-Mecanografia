@@ -1,7 +1,7 @@
 {
-  "fingerprint": "d5b27208637f7e86",
-  "generatedAt": "2026-12-31T19:57:16.201735+00:00",
-  "totalDocs": 35,
+  "fingerprint": "6b7cda4f16602d30",
+  "generatedAt": "2026-12-31T20:07:08.733286+00:00",
+  "totalDocs": 36,
   "totalDiagrams": 17,
   "docs": [
     {
@@ -141,7 +141,7 @@
       "version": "v1.0.5",
       "status": "Accepted",
       "updatedAt": "2026-12-31",
-      "gitSha": "1cc8475",
+      "gitSha": "09aba3e",
       "diagramCount": 0
     },
     {
@@ -248,7 +248,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.11.0",
+      "version": "v1.11.1",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "c0d66d8",
@@ -342,6 +342,16 @@
       "status": "Completado",
       "updatedAt": "2026-12-31",
       "gitSha": "c0d66d8",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/sprint-06.md",
+      "folder": "pm",
+      "label": "Plan de Sprint 6 (Cierre Fase 2 — V1.1) — Certificación Antifraude (`409 Conflict`), Firma Ed25519 (Open Badges 3.0) y LinkedIn",
+      "version": "v1.0.0",
+      "status": "Planificado",
+      "updatedAt": "2026-12-31",
+      "gitSha": "",
       "diagramCount": 0
     },
     {

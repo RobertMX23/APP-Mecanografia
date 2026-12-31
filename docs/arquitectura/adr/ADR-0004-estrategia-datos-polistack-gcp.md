@@ -2,9 +2,9 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.4`
+* **Version:** `v1.0.5`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
-* **Date:** `2026-12-30`
+* **Date:** `2026-12-31`
 
 ## Context
 Una sola sesión de mecanografía de 1 minuto a 80 WPM genera ~400 eventos de pulsación (`KeystrokeEvent`). Almacenar cada pulsación individual directamente en una base relacional transaccional saturaría Cloud SQL al escalar, mientras que depender únicamente de NoSQL dificultaría las consultas relacionales ACID de usuarios, perfiles, cápsulas, *challenges* de certificación y credenciales verificables.
@@ -61,3 +61,4 @@ Cada motor maneja exactamente el patrón de carga para el que fue diseñado, man
 | `v1.0.2` | 2026-12-30 | Accepted | Alineado explícitamente con `user-happy-path.md v1.1.0`: botón "Ya tengo cuenta" en `TopBar` (`U2/U3`), CTA "Guardar progreso" en Resumen Guest (`B3→A1`), merge condicional (`A4`) y redirección al Dashboard (`D1`). |
 | `v1.0.3` | 2026-12-30 | Accepted | Formalizada política RBAC / Entitlements (*Metered Guest Trial*): límite de 1 cápsula de muestra para `guest` y bloqueo 🔒 con Auth Gate en Siguiente cápsula, Texto Personalizado, Repasar errores y tracks avanzados. |
 | `v1.0.4` | 2026-12-30 | Accepted | Extendido bloqueo 🔒 de *Metered Guest Trial* a `repeat_capsule` (Repetir cápsula) una vez completada la muestra gratuita de `guest`. |
+| `v1.0.5` | 2026-12-31 | Accepted | Sincronizado con `BUG-016` (`728c42e`): el cliente web consume `/v1/` same-origin vía reverse proxy Nginx hacia `api-go:8080` (paridad 1:1 con GCP Cloud Load Balancer y 0 conflictos IPv6 locales). |

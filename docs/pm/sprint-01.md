@@ -1,12 +1,12 @@
 # Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.2.1`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-01`–`T-14`)  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.1.0`)  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.0`)  
 **Fase:** Fase 1 (MVP — 🟢 Ítem #1 del Semáforo)  
 **Duración estimada:** `3 – 4 semanas`
 
@@ -53,3 +53,4 @@ Construir el **cimiento técnico y runtime escalable** del monorepo polistack (`
 | `v1.0.2` | 2026-12-30 | En progreso | Adoptadas etiquetas estándar Kanban/Scrum y enlace al Plan Maestro (`plan-desarrollo-sprints.md`). |
 | `v1.1.0` | 2026-12-30 | Completado | Sprint 1 cerrado al 100% (`1.1–1.6` / `T-01–T-14`): CI, `keyboard-layouts` y `typing-engine` con `12/12` tests TDD y `tsc --noEmit` en verde. |
 | `v1.2.0` | 2026-12-30 | Completado | Agregada columna `IDs Plan Maestro` (`T-01`–`T-14`) y Sección 3 con evidencia de cierre (37 archivos, `.venv\`, `AGENTS.md v1.1.0`, resultados de tests y commits). |
+| `v1.2.1` | 2026-12-31 | Completado | Homologación V&V (`validate-pm-docs.py`): referencia actualizada a `AGENTS.md v1.2.0` (plantilla canónica de 7 columnas verificada). |

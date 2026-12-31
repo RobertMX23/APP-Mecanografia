@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Contexto y Gobierno para Agentes (APP-Mecanografia)
 
-**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.1.1` · **Baseline Arquitectura:** `arch-v1.0.0`  
+**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.2.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
 **Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` + el sprint activo antes de modificar código.
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Mapa Rápido de Lectura (3 segundos de contexto)
 1. **Índice completo (docs y diagramas):** `docs/manifest.json`
 2. **Plan Maestro (50 tareas `T-01`..`T-50`):** `docs/pm/plan-desarrollo-sprints.md`
-3. **Sprint activo y Registro de Bugs:** `docs/pm/sprint-02.5-ux-ui.md` · `docs/pm/registro-bugs-fixes.md`
+3. **Estado actual y Registro de Bugs:** `Fase 1 MVP cerrada (v1.0.0-mvp)` · Siguiente: `Fase 2 (T-38)` · `docs/pm/registro-bugs-fixes.md`
 4. **Fuente Contract-First (ley vertical):** `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml`, `contracts/schemas/session-dto.schema.json`
 5. **Inventario de variables y endpoints:** `docs/arquitectura/inventario-variables-contratos.md`
 6. **Decisiones (ADRs Google Cloud):** `docs/arquitectura/adr/ADR-0001` .. `ADR-0006`
@@ -41,7 +41,12 @@
 * **Regla Scrum (*Vertical Slicing*):** Toda tarea `[feat:*]` se entrega junto con su `[test]` / *smoke test* en verde; nunca se dejan pruebas para otro sprint.
 * **Límite Kanban:** WIP máximo **2 tareas** en curso simultáneamente (`Backlog → Ready → In Progress → Review/CI → Done`).
 * **Progresividad:** Respetar la columna `Dep.` en `docs/pm/plan-desarrollo-sprints.md`; no iniciar una tarea si su dependencia previa no está en `✅ Hecho`.
-* **Registro de Bugs (IEEE 1044 / SWEBOK):** Todo defecto detectado se registra con ID correlativo (`BUG-XXX`) en `docs/pm/registro-bugs-fixes.md`, evaluando impacto en `contracts/`/`ADRs` y cerrándolo solo con **test de regresión en verde** + commit SHA.
+* **Registro de Bugs (IEEE 1044 / SWEBOK):** Todo defecto detectado se registra con ID correlativo (`BUG-XXX`, 3 dígitos) en `docs/pm/registro-bugs-fixes.md`, evaluando impacto en `contracts/`/`ADRs` y cerrándolo solo con **test de regresión en verde** + commit SHA.
+* **Plantilla Canónica de Tablas PM (verificada por `scripts/validate-pm-docs.py`):**
+  * **Tablero operativo `docs/pm/sprint-*.md` (Sección 2, 7 columnas exactas):** `# | IDs Plan Maestro | Etiqueta | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*)`.
+  * **Evidencia obligatoria `docs/pm/sprint-*.md` (Sección 3):** resultados de comandos + línea `Commits de cierre` con SHAs reales verificables en Git.
+  * **Plan Maestro `docs/pm/plan-desarrollo-sprints.md` (Sec. 3–6, 7 columnas exactas):** `ID | Etiqueta | Subtarea / Vertical Slice | Estado | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación)` + enlace al tablero `./sprint-0X.md`.
+  * **Catálogo Atómico `T-01`..`T-50` (Sec. 8, 6 columnas exactas):** `ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado`.
 
 ---
 
@@ -69,6 +74,7 @@ Para ejecutar cualquier tarea `T-XX` con máxima precisión, usar esta ficha com
 ```powershell
 .\.venv\Scripts\python.exe scripts/docs-server.py --port 8080     # Hub + Visor ELK + Inventario + Lector
 .\.venv\Scripts\python.exe scripts/sync-architecture.py --check   # Verifica sincronía SQL <-> ERD
+.\.venv\Scripts\python.exe scripts/validate-pm-docs.py            # Valida esquema 7 cols, SHAs Git y coherencia PM
 npm run typecheck                                                 # Verifica tipos estrictos TS
 npm test                                                          # Ejecuta suite TDD de packages/*
 ```

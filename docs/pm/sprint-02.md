@@ -1,12 +1,12 @@
 # Plan de Sprint 2 — `content-packs`, Landing *Try-before-Login* y Board `< 16 ms` (SolidJS)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.1.1`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-15`–`T-24`)  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.1.0`)  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.0`)  
 **Fase:** Fase 1 (MVP — 🟢 Ítems #2, #3 y #4 del Semáforo)  
 **Duración estimada:** `3 – 4 semanas`
 
@@ -37,7 +37,8 @@ Entregar la **primera versión visual jugable y *local-first* (`< 16 ms`)** en n
   * `npm test` (`vitest run`) → **3 archivos / 16 tests pasados (`26 ms`)**.
   * `npm run build:web` (`vite build`) → **OK en `1.10 s`** (`JS: 14.78 kB gzip`, `CSS: 1.66 kB gzip`).
   * `.\.venv\Scripts\python.exe scripts/sync-architecture.py --check` → **OK (8 tablas SQL + BigQuery)**.
-* **URL local de prueba en vivo:** `http://localhost:5173/` (`npm run dev:web`).
+* **URL local de prueba en vivo:** `http://localhost:5173/` (`npm run dev:web`) · actualmente servido en Docker `http://localhost:3000/`.
+* **Commits de cierre en `origin/main`:** `de22378` (Sprint 2 `T-15`–`T-24`: `content-packs`, `apps/web` SolidJS `< 16 ms`, `IndexedDB` y `16/16` tests TDD).
 
 ---
 
@@ -47,3 +48,4 @@ Entregar la **primera versión visual jugable y *local-first* (`< 16 ms`)** en n
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | En progreso | Creación del plan detallado del Sprint 2 (`T-15`–`T-24`) bajo formato estándar `AGENTS.md v1.1.0`. |
 | `v1.1.0` | 2026-12-30 | Completado | Sprint 2 cerrado al 100% (`T-15`–`T-24`): `content-packs` (10 cápsulas), `apps/web` SolidJS (`14.78 kB gzip`), `16/16` tests TDD y `tsc` en verde. |
+| `v1.1.1` | 2026-12-31 | Completado | Homologación V&V (`validate-pm-docs.py`): agregados commits SHA de cierre (`de22378`) y referencia a `AGENTS.md v1.2.0`. |

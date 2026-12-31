@@ -1,6 +1,6 @@
 {
-  "fingerprint": "561d976e75d22123",
-  "generatedAt": "2026-12-31T14:56:55.141891+00:00",
+  "fingerprint": "c33d2c48e42ceebe",
+  "generatedAt": "2026-12-31T15:39:33.455601+00:00",
   "totalDocs": 33,
   "totalDiagrams": 16,
   "docs": [
@@ -201,7 +201,7 @@
       "version": "v1.0.8",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "4d6d3ac",
+      "gitSha": "ececf20",
       "diagramCount": 0
     },
     {
@@ -221,7 +221,7 @@
       "version": "v1.0.6",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "4d6d3ac",
+      "gitSha": "ececf20",
       "diagramCount": 0
     },
     {
@@ -238,9 +238,9 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.6.0",
+      "version": "v1.7.0",
       "status": "Baseline",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "20fa492",
       "diagramCount": 0
     },
@@ -268,9 +268,9 @@
       "path": "docs/pm/sprint-01.md",
       "folder": "pm",
       "label": "Plan de Sprint 1 — Scaffold, Contratos, Motor Code→Diagrama y Core Hexagonal",
-      "version": "v1.2.0",
+      "version": "v1.2.1",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "9d4e9e9",
       "diagramCount": 0
     },
@@ -278,9 +278,9 @@
       "path": "docs/pm/sprint-02.5-ux-ui.md",
       "folder": "pm",
       "label": "Plan de Sprint 2.5 — UX/UI Polish, Ergonomía Visual y Registro de Fixes",
-      "version": "v1.2.1",
+      "version": "v1.3.0",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "c196aa1",
       "diagramCount": 0
     },
@@ -288,9 +288,9 @@
       "path": "docs/pm/sprint-02.md",
       "folder": "pm",
       "label": "Plan de Sprint 2 — `content-packs`, Landing *Try-before-Login* y Board `< 16 ms` (SolidJS)",
-      "version": "v1.1.0",
+      "version": "v1.1.1",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "de22378",
       "diagramCount": 0
     },
@@ -298,7 +298,7 @@
       "path": "docs/pm/sprint-03.5-catalogo-vistas.md",
       "folder": "pm",
       "label": "Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)",
-      "version": "v1.2.1",
+      "version": "v1.3.0",
       "status": "Completado",
       "updatedAt": "2026-12-31",
       "gitSha": "4d6d3ac",
@@ -308,9 +308,9 @@
       "path": "docs/pm/sprint-03.md",
       "folder": "pm",
       "label": "Plan de Sprint 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP Base",
-      "version": "v1.1.0",
+      "version": "v1.1.1",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "219dce0",
       "diagramCount": 0
     },
@@ -318,9 +318,9 @@
       "path": "docs/pm/sprint-04.md",
       "folder": "pm",
       "label": "Plan de Sprint 4 — Cierre MVP: E2E `< 16 ms`, *Offline-First*, SLOs y Release `v1.0.0-mvp`",
-      "version": "v1.1.0",
+      "version": "v1.1.1",
       "status": "Completado",
-      "updatedAt": "2026-12-30",
+      "updatedAt": "2026-12-31",
       "gitSha": "20fa492",
       "diagramCount": 0
     },

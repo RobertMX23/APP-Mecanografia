@@ -1,12 +1,12 @@
 # Plan de Sprint 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP Base
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.1.1`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-25`–`T-32`)  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.1.1`)  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.0`)  
 **Fase:** Fase 1 (MVP — 🟢 Backend Go + Sync + Infraestructura GCP)  
 **Duración estimada:** `2 – 3 semanas`
 
@@ -36,6 +36,7 @@ Construir el servicio núcleo en **Go (`services/api-go`, `ADR-0003`)** bajo **C
 * `terraform -chdir=infra/gcp fmt -check` → **OK (Terraform `v1.16.6`)**.
 * `.\.venv\Scripts\python.exe scripts/sync-architecture.py --check` → **OK (8 tablas SQL + BigQuery)**.
 * `services/api-go` (`go vet` + `go test -race ./...`) → **Configurado y automatizado en GitHub Actions CI (`go-api` job)**.
+* **Commits de cierre en `origin/main`:** `219dce0` (Sprint 3 `T-25`–`T-32`: `services/api-go`, `HttpSyncAdapter`, `infra/gcp` Terraform y CI Go/Terraform).
 
 ---
 
@@ -45,3 +46,4 @@ Construir el servicio núcleo en **Go (`services/api-go`, `ADR-0003`)** bajo **C
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | En progreso | Apertura del plan operativo del Sprint 3 (`T-25`–`T-32`) bajo `AGENTS.md v1.1.1`. |
 | `v1.1.0` | 2026-12-30 | Completado | Sprint 3 cerrado al 100% (`T-25`–`T-32`): `services/api-go` hexagonal + tests, `HttpSyncAdapter` (`22/22` TDD), `infra/gcp` Terraform y CI Go/Terraform en verde. |
+| `v1.1.1` | 2026-12-31 | Completado | Homologación V&V (`validate-pm-docs.py`): agregados commits SHA de cierre (`219dce0`) y referencia a `AGENTS.md v1.2.0`. |

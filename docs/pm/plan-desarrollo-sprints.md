@@ -1,10 +1,10 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.6.0`  
+**Versión:** `v1.7.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2026-12-31`  
 **Guía de Agentes:** [AGENTS.md](../../AGENTS.md)  
 **Propósito:** Estandarizar la estructura de **Sprints, Épicas, Historias (*Vertical Slices*), Subtareas, Microtareas (DoD)** y el agrupamiento por etiquetas técnicas tomando como base el **universo completo de 42 archivos** del repositorio (`0` archivos huérfanos).
 
@@ -62,36 +62,38 @@
 ---
 
 ## 4. SPRINT 2 — Landing *Try-before-Login*, Board `< 16 ms`, Guest `IndexedDB` y 4 Tracks MVP (`v0.2.0`)
-* **Semáforo:** 🟢 Fase 1 (MVP — Ítems #2, #3 y #4) · **Duración estimada:** `3 – 4 semanas`
+* **Semáforo:** 🟢 Fase 1 (MVP — Ítems #2, #3 y #4) · **Duración estimada:** `3 – 4 semanas` · **Tablero operativo:** [sprint-02.md](./sprint-02.md) · **Sprint UX/UI derivado:** [sprint-02.5-ux-ui.md](./sprint-02.5-ux-ui.md) (`v1.3.0`, Completado)
 
-| ID | Etiqueta | Subtarea / Vertical Slice | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| **2.1** | `[feat:core]` `[test]` | `packages/content-packs` *(4 Tracks semilla offline)* | `analisis-exploratorio.md` (Sec. 7.4), `inventario-variables-contratos.md` | **Crear:** `packages/content-packs/src/tracks/` (`fundamentos`, `positivo`, `poesia-correos`, `codigo-c-cpp-lisp`, `ai-agents-json`) + tests | Todas las cápsulas normalizadas a NFC/ASCII y validadas con tests. |
-| **2.2** | `[scaffold/chore]` `[feat:ui]` | Scaffold `apps/web` (SolidJS + Vite) y Adaptadores | `ADR-0002`, `core-hexagonal-c4.md` (`DomInputAdapter`, `BrowserClockAdapter`, `IndexedDbStorageAdapter`) | **Crear:** `apps/web/{package.json,vite.config.ts,index.html,src/adapters/*}` | *Smoke test* build SPA + persistencia local en `IndexedDB`. |
-| **2.3** | `[feat:ui]` `[test]` | Landing *Try-before-Login* + Board `< 16 ms` + Teclado Visual | `user-happy-path.md` (`v1.1.0`), `flujo-input-board-caret.md`, `dataflow-progreso-usuario.md`, `nfrs-slos.md` (`NFR-01`) | **Crear:** `apps/web/src/components/` (`Landing.tsx`, `TypingBoard.tsx`, `VisualKeyboard.tsx`, `LiveHud.tsx`, `SessionSummary.tsx`) | Caret `translate3d`, resaltado sintaxis C/C++/Lisp/JSON, teclado físico ANSI/ISO y resumen inmediato sin registro. |
+| ID | Etiqueta | Subtarea / Vertical Slice | Estado | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
+| :-: | :--- | :--- | :---: | :--- | :--- | :--- |
+| **2.1** | `[feat:core]` `[test]` | `packages/content-packs` *(4 Tracks semilla offline)* | ✅ Hecho | `analisis-exploratorio.md` (Sec. 7.4), `inventario-variables-contratos.md` | **Crear:** `packages/content-packs/src/tracks/` (`fundamentos`, `positivo`, `poesia-correos`, `codigo-c-cpp-lisp`, `ai-agents-json`) + tests | Todas las cápsulas normalizadas a NFC/ASCII y validadas con tests (`4/4`). |
+| **2.2** | `[scaffold/chore]` `[feat:core]` | Scaffold `apps/web` (SolidJS + Vite) y Adaptadores | ✅ Hecho | `ADR-0002`, `core-hexagonal-c4.md` (`DomInputAdapter`, `BrowserClockAdapter`, `IndexedDbStorageAdapter`) | **Crear:** `apps/web/{package.json,vite.config.ts,index.html,src/adapters/*}` | *Smoke test* build SPA + persistencia local en `IndexedDB`. |
+| **2.3** | `[feat:ui]` | Board `< 16 ms` + Teclado Visual ANSI/ISO/JIS | ✅ Hecho | `flujo-input-board-caret.md`, `nfrs-slos.md` (`NFR-01`) | **Crear:** `apps/web/src/components/{TypingBoard.tsx,VisualKeyboard.tsx}` | Caret `translate3d`, resaltado de sintaxis y tecla ISO `IntlBackslash`. |
+| **2.4** | `[feat:ui]` `[feat:core]` | Landing *Try-before-Login* + HUD + Guest `IndexedDB` | ✅ Hecho | `user-happy-path.md` (`v1.1.0`), `dataflow-progreso-usuario.md`, `NFR-05` | **Crear:** `apps/web/src/{App.tsx,components/LiveHud.tsx,components/SessionSummary.tsx}` | Flujo completo sin red e historial persistente en navegador. |
+| **2.5** | `[test]` `[audit/validate]` | Verificación y Cierre Sprint 2 | ✅ Hecho | `NFR-01`, `NFR-02`, `.github/workflows/ci.yml` | **Editar:** `.github/workflows/ci.yml`, `docs/pm/sprint-02.md` | `16/16` tests TDD, `tsc --noEmit` y `vite build` (`14.78 kB gzip`) en verde. |
 
 ---
 
 ## 5. SPRINT 3 — `services/api-go`, Cloud SQL, Guest Merge ACID y Terraform GCP Base (`v0.3.0`)
-* **Semáforo:** 🟢 Fase 1 (MVP) · **Duración estimada:** `2 – 3 semanas`
+* **Semáforo:** 🟢 Fase 1 (MVP) · **Duración estimada:** `2 – 3 semanas` · **Tablero operativo:** [sprint-03.md](./sprint-03.md)
 
-| ID | Etiqueta | Subtarea / Vertical Slice | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| **3.1** | `[scaffold/chore]` `[contract]` | Scaffold `services/api-go` + Migraciones SQL | `ADR-0003`, `ADR-0004`, `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml` | **Crear:** `services/api-go/{go.mod,Dockerfile,cmd/server/main.go,internal/repo/postgres.go,internal/ports/telemetry.go}` | `go test ./...` + migración `001_init.sql` aplicada en PostgreSQL local. |
-| **3.2** | `[feat:core]` `[test]` | Endpoints MVP (`capsules`, `merge-guest`, `sessions`, `dashboard`) | `contracts/openapi/v1.yaml` (`v1.0.1`), `auditoria-atam-stress-test.md` | **Crear:** `services/api-go/internal/handlers/{capsules,merge_guest,sessions,dashboard}.go` + tests | Transacción ACID (`UPSERT keyboard_profiles` → `INSERT typing_sessions ON CONFLICT DO NOTHING`) + idempotencia + `HttpSyncAdapter` con *exponential backoff*. |
-| **3.3** | `[scaffold/chore]` `[audit/validate]` | Terraform Base GCP (`infra/gcp/`) + CI Go | `foundations-arquitectura-gcp.md`, `cicd-despliegue-gcp.md`, `nfrs-slos.md` (`NFR-09`) | **Crear:** `infra/gcp/{main.tf,variables.tf,cloud_run.tf,cloud_sql.tf,cdn_storage.tf}` · **Editar:** `.github/workflows/ci.yml` | `terraform fmt/validate`, Cloud Run `min-instances=0` y alertas de presupuesto GCP. |
+| ID | Etiqueta | Subtarea / Vertical Slice | Estado | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
+| :-: | :--- | :--- | :---: | :--- | :--- | :--- |
+| **3.1** | `[scaffold/chore]` `[contract]` | Scaffold `services/api-go` + Migraciones SQL | ✅ Hecho | `ADR-0003`, `ADR-0004`, `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml` | **Crear:** `services/api-go/{go.mod,Dockerfile,cmd/server/main.go,internal/repo/*,internal/ports/*}` | `go test ./...` + migración `001_init.sql` aplicada en PostgreSQL local. |
+| **3.2** | `[feat:core]` `[test]` | Endpoints MVP (`capsules`, `merge-guest`, `sessions`, `dashboard`) | ✅ Hecho | `contracts/openapi/v1.yaml` (`v1.0.1`), `auditoria-atam-stress-test.md` | **Crear:** `services/api-go/internal/httpapi/{server.go,server_test.go}`, `apps/web/src/adapters/http-sync.ts` | Transacción ACID (`UPSERT keyboard_profiles` → `ON CONFLICT DO NOTHING`) + idempotencia + `HttpSyncAdapter` con *exponential backoff*. |
+| **3.3** | `[scaffold/chore]` `[audit/validate]` | Terraform Base GCP (`infra/gcp/`) + CI Go | ✅ Hecho | `foundations-arquitectura-gcp.md`, `cicd-despliegue-gcp.md`, `nfrs-slos.md` (`NFR-09`) | **Crear:** `infra/gcp/{versions.tf,variables.tf,cloud_run.tf,cloud_sql.tf,cdn_storage.tf,billing.tf,outputs.tf}` · **Editar:** `.github/workflows/ci.yml` | `terraform fmt/validate`, Cloud Run `min-instances=0` y alertas de presupuesto GCP. |
 
-> **Sprint Adicional Planificado (entre Sprint 3 y Sprint 4 — sin alterar `T-01`–`T-50`):** [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, `Planificado / Backlog`) — Catálogo *Plug-and-Play* `.json` (`CAT-01`) y las 6 vistas de producto (`VIEW-01`–`VIEW-06`: Inicio/Hub, Práctica, Biblioteca + *Custom Mode*, Estadísticas/Dashboard, Medallas y Competencia/Arcade) con revisión de cobertura al cierre de Sprint 3.
+> **Sprint Adicional Completado (entre Sprint 3 y Sprint 4 — sin alterar `T-01`–`T-50`):** [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.3.0`, ✅ **Completado**) — Catálogo *Plug-and-Play* `.json` (`CAT-01`: 18 ejercicios = 3 × 6 tracks) y las 6 vistas de producto (`VIEW-01`–`VIEW-06`: Inicio/Hub, Práctica, Biblioteca + *Custom Mode*, Estadísticas/Dashboard, Medallas y Competencia/Arcade).
 
 ---
 
 ## 6. SPRINT 4 — Cierre MVP: E2E `< 16 ms`, *Offline-First*, SLOs y Deploy `dev/staging` (`v1.0.0-mvp`)
-* **Semáforo:** 🟢 Fase 1 (Cierre MVP) · **Duración estimada:** `1 – 2 semanas`
+* **Semáforo:** 🟢 Fase 1 (Cierre MVP) · **Duración estimada:** `1 – 2 semanas` · **Tablero operativo:** [sprint-04.md](./sprint-04.md)
 
-| ID | Etiqueta | Subtarea / Vertical Slice | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
-| :-: | :--- | :--- | :--- | :--- | :--- |
-| **4.1** | `[test]` `[audit/validate]` | Suite E2E Playwright (`< 16 ms P99` y *Offline-First*) | `nfrs-slos.md` (`NFR-01`–`NFR-05`), `auditoria-atam-stress-test.md` | **Crear:** `apps/web/e2e/{latency.spec.ts,offline-sync.spec.ts}` | Verifica P99 `< 16 ms` y sincronización tras reconexión sin duplicados. |
-| **4.2** | `[scaffold/chore]` `[audit/validate]` | Deploy MVP en `dev` / `staging` + Smoke Test GCP | `cicd-despliegue-gcp.md` (`#11`), `nfrs-slos.md` (`NFR-10`) | **Editar:** `.github/workflows/ci.yml` · **Crear:** `docs/pm/release-v1.0.0-mvp.md` | Despliegue en Cloud CDN + Cloud Run, *smoke test* HTTP 200 y dashboards Cloud Monitoring. |
+| ID | Etiqueta | Subtarea / Vertical Slice | Estado | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación) |
+| :-: | :--- | :--- | :---: | :--- | :--- | :--- |
+| **4.1** | `[test]` `[audit/validate]` | Suite E2E Playwright (`< 16 ms P99` y *Offline-First*) | ✅ Hecho | `nfrs-slos.md` (`NFR-01`–`NFR-05`), `auditoria-atam-stress-test.md` | **Crear:** `apps/web/e2e/{latency.spec.ts,offline-sync.spec.ts}` | Verifica P99 `< 16 ms` y sincronización tras reconexión sin duplicados. |
+| **4.2** | `[scaffold/chore]` `[audit/validate]` | Deploy MVP en `dev` / `staging` + Smoke Test GCP | ✅ Hecho | `cicd-despliegue-gcp.md` (`#11`), `nfrs-slos.md` (`NFR-10`) | **Crear:** `.github/workflows/deploy-gcp.yml`, `infra/gcp/monitoring.tf`, `scripts/smoke-test-staging.py`, `docs/pm/release-v1.0.0-mvp.md` | Despliegue en Cloud CDN + Cloud Run, *smoke test* HTTP 200, dashboards Cloud Monitoring y tag `v1.0.0-mvp`. |
 
 ---
 
@@ -206,3 +208,4 @@
 | `v1.4.1` | 2026-12-30 | Baseline | Enlazado sprint adicional planificado [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, Catálogo `.json` + 6 vistas) sin modificar ni renumerar `T-01`–`T-50`. |
 | `v1.5.0` | 2026-12-30 | Baseline | **Sprint 3 cerrado al 100%** (`T-25`–`T-32` ✅ Hecho; `32/50` tareas completadas): `services/api-go` (AIP-148 + ACID), `HttpSyncAdapter` (`22/22` TDD), `infra/gcp` Terraform y CI Go/Terraform. |
 | `v1.6.0` | 2026-12-30 | Baseline | **Sprint 4 y Fase 1 MVP cerrados al 100%** (`T-33`–`T-37` ✅ Hecho; `37/50` tareas = `74%` + Sprint 3.5): Playwright E2E, `deploy-gcp.yml`, `monitoring.tf`, `smoke-test-staging.py`, [release-v1.0.0-mvp.md](./release-v1.0.0-mvp.md) y tag **`v1.0.0-mvp`**. |
+| `v1.7.0` | 2026-12-31 | Baseline | Homologación V&V (`scripts/validate-pm-docs.py`, `AGENTS.md v1.2.0`): unificadas las 7 columnas (con `Estado`) en Sprints 1–4, enlazados todos los tableros `./sprint-*.md`, alineados `2.1`–`2.5` y actualizado Sprint 3.5 a `Completado`. |

@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-pos-01",
+  "title": "Aprendizaje positivo: ritmo y precisión",
+  "trackType": "positivo",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 3,
+  "validateNewlines": false,
+  "syntaxHint": "plain",
+  "rawTextNfc": "La velocidad llega sola cuando priorizas la precisión y el ritmo constante. Cada pulsación limpia construye memoria muscular duradera."
+}

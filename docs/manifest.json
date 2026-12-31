@@ -1,6 +1,6 @@
 {
-  "fingerprint": "dc2768a5f5a18f02",
-  "generatedAt": "2026-12-31T01:18:05.965237+00:00",
+  "fingerprint": "52e34c9acf99ece9",
+  "generatedAt": "2026-12-31T01:25:08.271265+00:00",
   "totalDocs": 30,
   "totalDiagrams": 15,
   "docs": [
@@ -251,8 +251,8 @@
       "path": "docs/pm/sprint-03.5-catalogo-vistas.md",
       "folder": "pm",
       "label": "Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)",
-      "version": "v1.0.0",
-      "status": "Planificado / Backlog",
+      "version": "v1.2.0",
+      "status": "Completado",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
     },

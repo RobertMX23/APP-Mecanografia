@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-poesia-01",
+  "title": "Poesía: ritmo, tildes y saltos de línea",
+  "trackType": "poesia",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 5,
+  "validateNewlines": true,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Sobre el silencio claro del teclado,\ndanzan las sílabas sin mirar atrás;\ncada latido exacto y ordenado\nabre un camino nuevo de compás."
+}

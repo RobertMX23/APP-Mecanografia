@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-ai-prompt-01",
+  "title": "AI Agent Prompt: etiquetas XML y restricciones",
+  "trackType": "ai_agents",
+  "language": "bilingual",
+  "charsetMode": "unicode",
+  "difficultyLevel": 6,
+  "validateNewlines": true,
+  "syntaxHint": "prompt",
+  "rawTextNfc": "<role>Principal Cloud Architect</role>\n<constraints>Latencia < 16 ms; 0 imports DOM; validar Unicode NFC.</constraints>\n<output>JSON estricto con métricas y diagnóstico.</output>"
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app-mecanografia.dev/schemas/capsule.schema.json",
+  "title": "ContentCapsule",
+  "description": "Esquema canónico para ejercicios plug-and-play en packages/content-packs/catalog/**/*.json (Contract-First — ADR-0006)",
+  "type": "object",
+  "required": [
+    "capsuleId",
+    "title",
+    "trackType",
+    "language",
+    "charsetMode",
+    "difficultyLevel",
+    "validateNewlines",
+    "syntaxHint",
+    "rawTextNfc"
+  ],
+  "properties": {
+    "capsuleId": { "type": "string", "minLength": 3, "maxLength": 64 },
+    "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+    "trackType": {
+      "type": "string",
+      "enum": [
+        "fundamentos",
+        "positivo",
+        "poesia",
+        "narrativa",
+        "correo",
+        "noticias",
+        "codigo",
+        "ai_agents",
+        "certificacion"
+      ]
+    },
+    "language": { "type": "string", "enum": ["es", "en", "bilingual"] },
+    "charsetMode": { "type": "string", "enum": ["ascii", "unicode"] },
+    "difficultyLevel": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "validateNewlines": { "type": "boolean" },
+    "syntaxHint": {
+      "type": "string",
+      "enum": ["plain", "c", "cpp", "lisp", "json", "cli", "prompt"]
+    },
+    "rawTextNfc": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": false
+}

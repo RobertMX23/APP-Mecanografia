@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-code-c-01",
+  "title": "C: punteros y bucle seguro",
+  "trackType": "codigo",
+  "language": "en",
+  "charsetMode": "ascii",
+  "difficultyLevel": 6,
+  "validateNewlines": true,
+  "syntaxHint": "c",
+  "rawTextNfc": "int sum_array(const int *arr, size_t n) {\n  int total = 0;\n  for (size_t i = 0; i < n; ++i) { total += arr[i]; }\n  return total;\n}"
+}

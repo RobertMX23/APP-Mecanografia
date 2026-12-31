@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-code-cpp-01",
+  "title": "C++20: templates y std::vector",
+  "trackType": "codigo",
+  "language": "en",
+  "charsetMode": "ascii",
+  "difficultyLevel": 7,
+  "validateNewlines": true,
+  "syntaxHint": "cpp",
+  "rawTextNfc": "template <typename T>\nT clamp_val(const T& v, const T& lo, const T& hi) {\n  return (v < lo) ? lo : (hi < v ? hi : v);\n}"
+}

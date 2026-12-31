@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-correo-01",
+  "title": "Correo profesional: respuesta ejecutiva",
+  "trackType": "correo",
+  "language": "es",
+  "charsetMode": "unicode",
+  "difficultyLevel": 5,
+  "validateNewlines": true,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Hola equipo,\nConfirmo que el despliegue en staging quedó validado a las 10:30.\nPueden revisar métricas en ops@app-mecanografia.dev.\nSaludos, Roberto."
+}

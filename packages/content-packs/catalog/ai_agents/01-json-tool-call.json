@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-ai-json-01",
+  "title": "JSON: tool-call payload estructurado",
+  "trackType": "ai_agents",
+  "language": "en",
+  "charsetMode": "ascii",
+  "difficultyLevel": 6,
+  "validateNewlines": true,
+  "syntaxHint": "json",
+  "rawTextNfc": "{\n  \"tool\": \"verify_typing_session\",\n  \"args\": { \"layout\": \"ISO\", \"min_integrity\": 0.85, \"tags\": [\"nfc\", \"iki\"] }\n}"
+}

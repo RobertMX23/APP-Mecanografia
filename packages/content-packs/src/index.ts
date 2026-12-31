@@ -9,6 +9,7 @@ import { PROGRESSIVE_CAPSULES } from "./tracks/progresivo.js";
 import type { SeedContentCapsule, TrackType } from "./types.js";
 
 export * from "./types.js";
+export * from "./catalog-loader.js";
 export { PROGRESSIVE_CAPSULES } from "./tracks/progresivo.js";
 export { CODE_CAPSULES } from "./tracks/codigo.js";
 export { AI_ERA_CAPSULES } from "./tracks/ai-era.js";

@@ -1,0 +1,11 @@
+{
+  "capsuleId": "seed-code-lisp-01",
+  "title": "Common Lisp: paréntesis y recursión",
+  "trackType": "codigo",
+  "language": "en",
+  "charsetMode": "ascii",
+  "difficultyLevel": 7,
+  "validateNewlines": true,
+  "syntaxHint": "lisp",
+  "rawTextNfc": "(defun factorial (n)\n  (if (<= n 1)\n      1\n      (* n (factorial (- n 1)))))"
+}

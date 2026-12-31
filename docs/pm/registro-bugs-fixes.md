@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.9`  
+**Versión:** `v1.2.10`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -39,6 +39,7 @@
 | **`BUG-010`** | 🟠 Alta | Sprint 4 · `typing-engine` / `apps/web` | **`WPM Neto (203)` y `CPM (1052)` inflados con `0.0%` precisión en `Modo Strict` + falta aviso de `Shift`:** Al pulsar repetidamente una tecla errónea en `strict` (ej. `l` en vez de `L` mayúscula), `totalTyped` sumaba todos los fallos mientras `uncorrectedErrors` solo descontaba `1` posición; además el teclado visual no resaltaba `Shift` para mayúsculas. | Ninguno | Corregido `metrics.ts` (`netWpm = max(0, (correctTyped/5 - uncorrectedErrors) / min)` y `cpm = correctTyped / min`, garantizando `0` con `0%` precisión) + aviso `Shift + [L]` en `VisualKeyboard.tsx` + test de regresión TDD (`29/29`). | ✅ Cerrado (`77823b6`) |
 | **`BUG-011`** | 🟡 Media | Sprint 4 · `apps/web` (`IndexedDB` / `styles.css`) | **Fuga de historial local tras `"Cerrar sesión"` + pill `🔒 Developer` partido en 2 líneas:** `handleSignOut()` solo limpiaba el token de `localStorage` y dejaba sesiones previas en `IndexedDB`, mostrándolas al siguiente visitante Guest (`NFR-08`). | Ninguno | Agregado `clearLocalSessions()` en `IndexedDbStorageAdapter` invocado en `handleSignOut()` (reset a `0 / 3` limpio) + `white-space: nowrap; flex-shrink: 0` en `.track-pill`. | ✅ Cerrado (`1408af8`) |
 | **`BUG-012`** | 🟠 Alta | Sprint 4 · `api-go` / `apps/web` | **Desfase memoria/`IndexedDB`/PostgreSQL en Login y Estadísticas:** (1) `StatsView` solo leía `IndexedDB` y aparecía vacía tras re-login porque `GET /v1/users/me/dashboard` no incluía `recent_sessions[]`; (2) un JWT expirado (`401`) dejaba la UI en estado "fantasma" autenticado sin sincronizar. | Menor (campo aditivo `recent_sessions[]` en `GET /v1/users/me/dashboard`; 0 breaking changes en SQL/OpenAPI) | Agregado `recent_sessions[]` (últimas 20 sesiones) desde PostgreSQL + logging JSON estructurado (0 tokens/PII) en `api-go`, hidratación completa de `StatsView`/`HomeView` y cierre automático de sesión fantasma ante `401` en `apps/web` + suite E2E `scripts/test-db-auth-flow.py` (`5/5` PASS) + `5/5` Go tests + `29/29` Vitest. | ✅ Cerrado (`34e1e0d`) |
+| **`BUG-013`** | 🟡 Media | Gobierno PM · `docs/pm/` (`AGENTS.md`) | **Inconsistencias estructurales en tablas del Plan Maestro y Sprints (22 desviaciones):** Sprints 2–4 del Plan Maestro carecían de columna `Estado` y enlaces `./sprint-0X.md`; `sprint-04` usaba `ID Plan Maestro` en singular; `sprint-02.5`/`03.5` tenían esquemas *ad-hoc* e IDs legacy (`BUG-01`/`BUG-02`); faltaban SHAs de cierre en `sprint-02`..`04` y nota de `Sprint 3.5` figuraba `Planificado`. | Ninguno *(plantilla canónica de 7 columnas fijada en `AGENTS.md v1.2.0`)* | Homologados `plan-desarrollo-sprints.md` (`v1.7.0`) y los 6 `sprint-*.md` al esquema exacto de 7 columnas con SHAs reales en Git + validador determinista de regresión `scripts/validate-pm-docs.py` (`22 errores → 0 errores`, `EXIT=0`). | ✅ Cerrado (`06a884c`) |
 
 ---
 
@@ -59,3 +60,4 @@
 | `v1.2.7` | 2026-12-30 | Baseline | Registro y cierre de `BUG-011` (limpieza de `IndexedDB` al cerrar sesión por privacidad `NFR-08` + `nowrap` en `.track-pill`). |
 | `v1.2.8` | 2026-12-31 | En progreso | Apertura de `BUG-012` (hidratación de `recent_sessions[]` desde PostgreSQL en Estadísticas, manejo automático de JWT `401` y pruebas de flujo DB/Auth). |
 | `v1.2.9` | 2026-12-31 | Baseline | Cierre de `BUG-012` (`34e1e0d`) con `recent_sessions[]` en `api-go`, hidratación de `StatsView`/`HomeView`, manejo de `401` y suite `scripts/test-db-auth-flow.py` (`5/5` PASS). |
+| `v1.2.10` | 2026-12-31 | Baseline | Registro y cierre de `BUG-013` (`06a884c`): estandarización de tablas de 7 columnas, enlaces y SHAs verificables en `docs/pm/` + validador de regresión `scripts/validate-pm-docs.py` (`0 errores`). |

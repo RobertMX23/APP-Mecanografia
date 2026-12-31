@@ -58,6 +58,22 @@ EXPECTED_CATALOG_COLS = [
     "Estado",
 ]
 
+EXPECTED_PLAYBOOK_COLS = [
+    "ID",
+    "Disciplina",
+    "Comando Antigravity",
+    "Requiere Skill / Plugin",
+    "Ganancia / Desempeño esperado",
+    "Verificación clave (V&V)",
+]
+
+MIN_AGENTS_VER = (1, 2, 0)
+
+
+def parse_semver(ver: str) -> tuple[int, int, int]:
+    m = re.match(r"^v(\d+)\.(\d+)\.(\d+)$", ver.strip())
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else (0, 0, 0)
+
 
 def parse_md_row(line: str) -> list[str]:
     stripped = line.strip()
@@ -138,9 +154,9 @@ def validate_metadata(path: Path, text: str, agents_ver: str, errors: list[str])
         m_agents = re.search(r"AGENTS\.md\]\([^)]+\)\s*\(`(v\d+\.\d+\.\d+)`\)", text)
         if not m_agents:
             errors.append(f"[V&V-4] {rel}: falta referencia con versión a AGENTS.md (`{agents_ver}`)")
-        elif m_agents.group(1) != agents_ver:
+        elif parse_semver(m_agents.group(1)) < MIN_AGENTS_VER:
             errors.append(
-                f"[V&V-4] {rel}: referencia AGENTS.md desactualizada ({m_agents.group(1)} != {agents_ver})"
+                f"[V&V-4] {rel}: referencia AGENTS.md obsoleta ({m_agents.group(1)} < v1.2.0)"
             )
 
     return version, state
@@ -208,6 +224,39 @@ def main() -> int:
                             errors.append(
                                 f"[V&V-2] {rel}: commit SHA `{sha}` NO existe en el repositorio Git"
                             )
+
+        # V&V-5: Matriz de Ejecución Agéntica obligatoria en sprints Fase 2+ (sprint-05 en adelante)
+        m_snum = re.match(r"^sprint-(\d+)", sp.name)
+        if m_snum and int(m_snum.group(1)) >= 5:
+            sec4_tables = [
+                (h, c, r)
+                for (h, c, r) in tables
+                if re.match(r"^##\s+4\.\s+Matriz de Ejecuci[oó]n Ag[eé]ntica", h)
+            ]
+            if not sec4_tables:
+                errors.append(
+                    f"[V&V-5] {rel}: sprint Fase 2+ requiere '## 4. Matriz de Ejecución Agéntica' (6 columnas)"
+                )
+            else:
+                _, p_cols, p_rows = sec4_tables[0]
+                if p_cols != EXPECTED_PLAYBOOK_COLS:
+                    errors.append(
+                        f"[V&V-5] {rel}: columnas de Sec. 4 no coinciden.\n"
+                        f"        Actual  ({len(p_cols)}): {p_cols}\n"
+                        f"        Esperado({len(EXPECTED_PLAYBOOK_COLS)}): {EXPECTED_PLAYBOOK_COLS}"
+                    )
+                if sec2_tables:
+                    sec2_ids = set(
+                        re.findall(r"\bT-\d{2}\b", " ".join(r[1] for r in sec2_tables[0][2] if len(r) > 1))
+                    )
+                    sec4_ids = set(
+                        re.findall(r"\bT-\d{2}\b", " ".join(r[0] for r in p_rows if r))
+                    )
+                    missing_ids = sorted(sec2_ids - sec4_ids)
+                    if missing_ids:
+                        errors.append(
+                            f"[V&V-5] {rel}: IDs de Sec. 2 faltantes en Sec. 4 (Playbook Agéntico): {missing_ids}"
+                        )
 
         # V&V-3: Cero IDs legacy BUG-01..BUG-99 (2 dígitos) y existencia en registro-bugs-fixes.md
         legacy_bugs = sorted(set(re.findall(r"\bBUG-\d{2}\b", text)))

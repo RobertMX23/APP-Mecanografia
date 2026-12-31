@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Contexto y Gobierno para Agentes (APP-Mecanografia)
 
-**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.2.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
+**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.2.1` · **Baseline Arquitectura:** `arch-v1.0.0`  
 **Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` + el sprint activo antes de modificar código.
 
 ---
@@ -45,6 +45,7 @@
 * **Plantilla Canónica de Tablas PM (verificada por `scripts/validate-pm-docs.py`):**
   * **Tablero operativo `docs/pm/sprint-*.md` (Sección 2, 7 columnas exactas):** `# | IDs Plan Maestro | Etiqueta | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*)`.
   * **Evidencia obligatoria `docs/pm/sprint-*.md` (Sección 3):** resultados de comandos + línea `Commits de cierre` con SHAs reales verificables en Git.
+  * **Matriz de Ejecución Agéntica `docs/pm/sprint-05+.md` (Sección 4, obligatorio desde Fase 2, 6 columnas exactas):** `ID | Disciplina | Comando Antigravity | Requiere Skill / Plugin | Ganancia / Desempeño esperado | Verificación clave (V&V)` (cada `T-XX` de la Sec. 2 debe existir en la Sec. 4).
   * **Plan Maestro `docs/pm/plan-desarrollo-sprints.md` (Sec. 3–6, 7 columnas exactas):** `ID | Etiqueta | Subtarea / Vertical Slice | Estado | Archivos de Referencia (Entrada) | Salida — **Crear / Editar** | Microtareas / DoD (Validación)` + enlace al tablero `./sprint-0X.md`.
   * **Catálogo Atómico `T-01`..`T-50` (Sec. 8, 6 columnas exactas):** `ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado`.
 

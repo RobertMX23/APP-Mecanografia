@@ -1,12 +1,12 @@
 # Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Planificado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
 **Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-38`–`T-41`)  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.0`)  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
 **Fase:** Fase 2 (V1.1 — 🟡 Sprints 5–6: Analítica Python, Curador Diario y *GhostTrack*; Sprint 6 cubrirá `T-42`–`T-44` Certificación Ed25519)  
 **Duración estimada:** `3 – 4 semanas`
 
@@ -36,20 +36,20 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 
 ---
 
-## 4. Guía de Comandos Antigravity Recomendados por Tarea (Fase 2)
+## 4. Matriz de Ejecución Agéntica (Playbook Antigravity — Estándar Fase 2+)
 
-> **Uso:** escribe el comando al inicio de tu mensaje en el chat para activar el modo óptimo de ejecución según la disciplina de cada tarea.
+> **Uso:** cada `ID` de la Sección 2 tiene aquí su estrategia de ejecución óptima en Antigravity (disciplina, comando `/`, skill/plugin requerido, ganancia esperada y prueba V&V falseable).
 
-| ID | Bloque / Tarea | Disciplina principal | Comando recomendado | Por qué maximiza el desempeño |
-| :-: | :--- | :--- | :---: | :--- |
-| **`T-38`** | Adaptador Pub/Sub → BigQuery (`api-go`) | Backend + Data Pipeline | **`/plan`** | Cruza Go, contrato de eventos y emulador local; alinear pasos antes de codificar evita rehacer interfaces. |
-| **`T-39`** | Scaffold `services/analytics-py` + `weak_key_profiles` | Data Pipeline + ML | **`/grill-me`** → **`/plan`** | Nuevo servicio Python; 3 preguntas rápidas fijan el algoritmo de bigramas y contrato OLAP→OLTP. |
-| **`T-40`** | Curador diario de noticias (40–70 palabras) | Data Pipeline + Contenido | **`/plan`** *(+ `/schedule` opcional)* | Define fuentes, normalización NFC/ASCII y pruebas antes de programar ejecución diaria. |
-| **`T-41`** | `GhostTrack` + *Ghost Caret* (`< 16 ms`) | Frontend + UX/UI | **`/boost`** + **`/browser`** | Pensamiento profundo para animar 2 carets sin violar `NFR-01` (`< 16 ms`) + verificación visual real. |
-| **`T-42`** *(Sprint 6)* | `POST /v1/certifications/challenges` (`409 Conflict`) | Database + Cybersecurity | **`/boost`** | Concurrencia ACID, prevención de *replay attacks* y verificación con `go test -race`. |
-| **`T-43`** *(Sprint 6)* | `POST /v1/certifications/verify` (IKI + **Ed25519**) | Cybersecurity + Backend | **`/grill-me`** + **`/boost`** | Máxima criticidad criptográfica (`ADR-0005`): formato Open Badges 3.0, llaves y umbral IKI. |
-| **`T-44`** *(Sprint 6)* | UI Certificación + LinkedIn + auditoría batch IKI | Frontend + Backend + ML | **`/teamwork`** + **`/browser`** | Paraleliza los 3 servicios (`web`, `api-go`, `analytics-py`) con validación E2E visual. |
-| **Cierre** | Cierre de Sprint + V&V PM + Drift | Gobierno / SRE | **`/compact`** + **`/learn`** | Libera ventana de contexto al cerrar el sprint y persiste reglas nuevas aprendidas. |
+| ID | Disciplina | Comando Antigravity | Requiere Skill / Plugin | Ganancia / Desempeño esperado | Verificación clave (V&V) |
+| :-: | :--- | :---: | :--- | :--- | :--- |
+| **`T-38`** | Backend + Data Pipeline | **`/plan`** | `Ninguno` *(Go Docker + Pub/Sub emulador)* | Alinea contrato de eventos e interfaz `TelemetryPublisherPort` antes de codificar, evitando retrabajo. | `go test -race ./...` + `POST /v1/sessions` `< 50 ms` sin PII (`NFR-08`). |
+| **`T-39`** | Data Pipeline + ML | **`/grill-me`** → **`/plan`** | `Ninguno` *(`.venv` + `pytest`)* | 3 preguntas de diseño fijan el algoritmo de bigramas y el esquema OLAP → OLTP desde el primer intento. | `pytest` en verde + `weak_key_profiles` devuelto en `GET /v1/users/me/dashboard`. |
+| **`T-40`** | Data Pipeline + Contenido | **`/plan`** | `automation` *(opcional, si se programa curación diaria)* | Define fuentes, normalización NFC/ASCII y longitud 40–70 palabras antes de automatizar la ejecución. | Validación `capsule.schema.json` + tests NFC/ASCII en verde. |
+| **`T-41`** | Frontend + UX/UI | **`/boost`** + **`/browser`** | `chrome-devtools-plugin` *(opcional para profiling FPS)* | Protege el presupuesto `< 16 ms` (`NFR-01`) al animar un 2.º caret simultáneo y valida fluidez visual real. | Playwright E2E `NFR-01` (`< 16 ms` / CI 5/5 en verde) + inspección visual en `:3000`. |
+| **`T-42`** *(Sprint 6)* | Database + Cybersecurity | **`/boost`** | `Ninguno` *(PostgreSQL 16 + `go test -race`)* | Previene *race conditions* y *replay attacks* en el consumo atómico de `challenge_id` (`409 Conflict`). | Test concurrente de doble consumo (`201` + `409 Conflict`) en PostgreSQL real. |
+| **`T-43`** *(Sprint 6)* | Cybersecurity + Backend | **`/grill-me`** + **`/boost`** | `Ninguno` *(Ed25519 + Open Badges 3.0)* | Garantiza rigor criptográfico (`ADR-0005`), firma verificable y umbral IKI síncrono `< 50 ms`. | Verificación criptográfica Ed25519 en `GET /v1/badges/{id}/verify` + rechazo anti-bot. |
+| **`T-44`** *(Sprint 6)* | Frontend + Backend + ML | **`/teamwork`** + **`/browser`** | `github` *(opcional para revisión PR/CI)* | Paraleliza `apps/web`, `api-go` y `analytics-py` con cierre E2E visual del botón "Añadir a LinkedIn". | Flujo E2E completo de certificación + 5/5 jobs en GitHub Actions. |
+| **Cierre** | Gobierno / SRE | **`/compact`** + **`/learn`** | `Ninguno` | Libera ventana de contexto al cerrar el sprint y persiste aprendizajes técnicos para Fase 3. | `validate-pm-docs.py` (`EXIT=0`) + `--check-drift` (`HEALTHY`). |
 
 ---
 
@@ -58,3 +58,4 @@ Activar la capa **Event-Driven / OLAP (`ADR-0003`, `ADR-0004`)** sin afectar el 
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Planificado | Apertura del Plan Operativo del Sprint 5 (`T-38`–`T-41`, Fase 2 — V1.1) bajo plantilla canónica de 7 columnas (`AGENTS.md v1.2.0`) e incorporación de la Sección 4: Guía de Comandos Antigravity por tarea. |
+| `v1.1.0` | 2026-12-31 | Planificado | Adoptado estándar oficial de **Matriz de Ejecución Agéntica (6 columnas)** en Sección 4 (`AGENTS.md v1.2.1` + `V&V-5` en `validate-pm-docs.py`), incluyendo `Requiere Skill / Plugin` y `Verificación clave (V&V)`. |

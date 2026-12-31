@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.8.0`  
+**Versión:** `v1.9.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -299,6 +299,19 @@ flowchart LR
 
 ---
 
+### `KB-016` — Game Loop Puro Desacoplado de Canvas 2D HiDPI (60 FPS), Mecánica SRS e Inyección `weak_key_profiles`
+* **Disciplina:** Frontend Engineering + Game Loop Architecture (`ADR-0002`)
+* **Tema teórico:** *Headless Deterministic Game State Simulation, HiDPI `devicePixelRatio` Canvas 2D Rendering & Spaced Repetition (SRS) Adaptive Practice*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** MDN — *Optimizing Canvas (`devicePixelRatio` & `requestAnimationFrame`)* (https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas).
+  2. **Libro de Referencia:** *Game Programming Patterns* — Robert Nystrom (Cap. *Game Loop* & *Update Method*, https://gameprogrammingpatterns.com/game-loop.html).
+  3. **Curso / Laboratorio Práctico:** Google Web.dev — *Animations & 60 FPS Performance* y Harvard CS50G — *Introduction to Game Development*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [arcade-engine.ts](../../apps/web/src/arcade/arcade-engine.ts) implementa el estado del juego (`WordTris`/`CodeTris`, targeting del bloque más bajo, cola **SRS** para reinyectar bloques fallados e inyección ponderada de `weak_key_profiles` desde `analytics-py`) 100% puro y determinista (inyectando `randomFn`), permitiendo testearlo en `5 ms` con Vitest sin DOM; [ArcadeView.tsx](../../apps/web/src/views/ArcadeView.tsx) solo proyecta el snapshot en Canvas 2D HiDPI a 60 FPS.
+  * **Evidencia V&V:** `37/37` Vitest (`3/3` `arcade-engine.test.ts`), `tsc --noEmit`, `vite build` (`44.33 kB` gzip) · Commit `0b90610`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -312,3 +325,4 @@ flowchart LR
 | `v1.6.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-013`** (Firma Ed25519 Open Badges 3.0, JSON canónico sobre PostgreSQL `JSONB` y evaluación anti-bot IKI síncrona `< 50 ms` — `T-43`, `a58fb9c`). |
 | `v1.7.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-014`** (LinkedIn Add-to-Profile Open Badges 3.0 + Auditoría Batch Estadística IKI `NFR-07` — `T-44`, `9aeb477`, cierre Fase 2 `v1.1.0`). |
 | `v1.8.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-015`** (*Architectural Fitness Functions* y detección semántica de drift `OpenAPI↔Go`, `EnvVars`, `0-DOM`, auto-descubrimiento de módulos y gate `--ci`). |
+| `v1.9.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-016`** (Game Loop puro desacoplado de Canvas 2D HiDPI 60 FPS, SRS e inyección `weak_key_profiles` — `T-45`, `0b90610`). |

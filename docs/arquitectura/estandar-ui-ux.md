@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.14`  
+**Versión:** `v1.0.15`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -81,3 +81,4 @@
 | `v1.0.12` | 2026-12-31 | Baseline | **Ghost en Nivel Superior (`UX-10`):** marcador flotante `👻` con puntero sobre la línea (`offsetTop - 22px`, `line-height: 2.05`), selector de modo (`Off` / `Tu récord` / `Pacer 45` / `Pacer 60`) y badge `🏆 XX WPM` por ejercicio. |
 | `v1.0.13` | 2026-12-31 | Baseline | Sincronizado con `BUG-016` (`728c42e`): cliente web `apps/web` enruta `/v1/` same-origin vía Nginx hacia `api-go:8080` (0 latencia CORS). |
 | `v1.0.14` | 2026-12-31 | Baseline | Sincronizado con `T-44` (`9aeb477`, `v1.1.0`): vista dedicada `BadgesView.tsx` (Modo Certificación Oficial con banner TTL, tarjetas Open Badges 3.0, botón "Añadir a LinkedIn" y verificador público Ed25519 `0` PII). |
+| `v1.0.15` | 2026-12-31 | Baseline | Sincronizado con `T-45` (`0b90610`, Fase 3): vista `ArcadeView.tsx` Canvas 2D HiDPI a 60 FPS (WordTris / CodeTris, HUD de puntaje/combo/vidas, chips de `weak_key_profiles` y partículas). |

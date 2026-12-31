@@ -1,0 +1,58 @@
+# Plan de Sprint 7 (Fase 3 — V2) — Modo Arcade WordTris/CodeTris (Canvas 2D), Core Rust/WASM y Desktop Tauri
+
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `En progreso`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
+**Última actualización:** `2026-12-31`  
+**Plan Maestro:** [plan-desarrollo-sprints.md](./plan-desarrollo-sprints.md) (`T-45`–`T-48`)  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
+**Referencias:** [ADR-0001](../arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md) · [ADR-0002](../arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md) · [estandar-ui-ux.md](../arquitectura/estandar-ui-ux.md)  
+**Fase:** Fase 3 (V2 — 🟠 `v2.0.0`: Arcade adaptativo SRS + Rust/WASM + Desktop Tauri)  
+**Duración estimada:** `4 – 6 semanas`
+
+---
+
+## 1. Objetivo del Sprint
+Iniciar la **Fase 3 (V2)** elevando retención, gamificación y portabilidad del núcleo hexagonal:
+1. **Modo Arcade WordTris / CodeTris (Canvas 2D a 60 FPS):** bloques descendentes con targeting automático, mecánica **SRS** e inyección adaptativa de `weak_key_profiles` (`T-45`).
+2. **Núcleo Rust → WebAssembly (`wasm-bindgen`):** portar el core puro detrás de `SessionControllerPort` (`T-46`) y probar paridad 100% contra la suite TDD de 9 casos borde (`T-47`).
+3. **Desktop Companion (Tauri + WASM):** empaquetado multiplataforma ligero (`T-48`).
+
+---
+
+## 2. Tablero de Tareas del Sprint 7
+
+| # | IDs Plan Maestro | Etiqueta | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*) |
+| :-: | :---: | :--- | :--- | :--- | :---: | :--- |
+| **7.1** | `T-45` | `[feat:ui]` `[test]` | **Modo Arcade WordTris / CodeTris (Canvas 2D + SRS + Weak Keys)** | Implementar motor puro `ArcadeEngine` (dual `wordtris`/`codetris`, targeting, partículas, cola SRS e inyección de `weak_key_profiles`), vista `ArcadeView.tsx` HiDPI 60 FPS, High Score en `localStorage` y tests Vitest. | ✅ Hecho | `37/37` Vitest (`3/3` `arcade-engine.test.ts`), `tsc --noEmit`, `vite build` (`44.33 kB` gzip) y Docker `web` en verde (`0b90610`). |
+| **7.2** | `T-46` | `[feat:core]` | **Port del Núcleo Hexagonal a Rust → WebAssembly (`wasm-bindgen`)** | Crear crate `packages/typing-engine-wasm` en Rust implementando `SessionControllerPort` (Unicode NFC, `Dead` keys, `Backspace`, `ikiMs`, `avancePct`) compilado a `.wasm`. | ⚪ Pendiente | Crate compila a `wasm32-unknown-unknown` y expone interfaz idéntica a `SessionControllerPort`. |
+| **7.3** | `T-47` | `[test]` `[audit/validate]` | **Paridad 100% Suite TDD (9 casos borde) en Rust/WASM** | Ejecutar la misma matriz TDD de 9 casos borde contra el módulo WASM + benchmark de latencia `< 16 ms` (`NFR-01`). | ⚪ Pendiente | `9/9` casos borde en verde sobre WASM con paridad bit-a-bit frente a TypeScript. |
+| **7.4** | `T-48` | `[scaffold/chore]` `[feat:ui]` | **Empaquetado Desktop Companion (Tauri + WASM)** | Configurar `apps/desktop-tauri` envolviendo `apps/web` + WASM para Windows/macOS/Linux con persistencia offline. | ⚪ Pendiente | Build desktop local reproducible y documentación de empaquetado actualizada. |
+
+---
+
+## 3. Evidencia de Verificación y Cierre
+* **`T-45` verificada en vivo (en progreso Sprint 7, commit `0b90610`):**
+  * `npm run typecheck && npm test` → **37/37 PASS** (`9/9` suites Vitest, incluyendo `apps/web/tests/arcade-engine.test.ts`: targeting + combo, inyección `weak_key_profiles` y cola `SRS`).
+  * `docker compose up -d --build web` → `vite build` **`44.33 kB` gzip** (`5.30 kB` CSS gzip) servido en `http://localhost:3000/` (pestaña **Competencia**).
+* *(Los Commits de cierre finales del Sprint 7 se consolidarán al completar `T-46`–`T-48`).*
+
+---
+
+## 4. Matriz de Ejecución Agéntica (Playbook Antigravity — Estándar Fase 2+)
+
+| ID | Disciplina | Comando Antigravity | Requiere Skill / Plugin | Ganancia / Desempeño esperado | Verificación clave (V&V) |
+| :-: | :--- | :---: | :--- | :--- | :--- |
+| **`T-45`** | Frontend + Game Loop (Canvas 2D) | **`/boost`** | `Ninguno` *(Canvas 2D HiDPI + SolidJS + Vitest)* | Separa motor puro `ArcadeEngine` (testeable sin DOM) del render `rAF` a 60 FPS inyectando `weak_key_profiles` y SRS. | `37/37` Vitest + `tsc --noEmit` + bundle `< 150 kB` gzip en Docker `web`. |
+| **`T-46`** | Systems Engineering (Rust/WASM) | **`/plan`** + **`/boost`** | `Ninguno` *(Cargo + `wasm-bindgen`)* | Garantiza portabilidad `ADR-0001` y rendimiento determinista detrás de `SessionControllerPort`. | `cargo test` + `wasm-pack build` limpio sin dependencias DOM. |
+| **`T-47`** | QA / Verification & Validation | **`/boost`** | `Ninguno` *(Vitest + WASM)* | Demuestra paridad 100% entre core TS y core Rust/WASM en los 9 casos borde. | `9/9` casos borde TDD en verde sobre ambos motores. |
+| **`T-48`** | Desktop / Packaging (Tauri) | **`/plan`** | `Ninguno` *(Tauri CLI)* | Empaqueta la SPA + WASM en binario ligero multiplataforma. | Build Tauri verificado + `docs-server.py --check-drift --ci` en verde. |
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-31 | En progreso | Apertura del Sprint 7 (Fase 3 `T-45`–`T-48`) y cierre de **`T-45`** (`✅ Hecho`, `0b90610`): Modo Arcade WordTris/CodeTris Canvas 2D con SRS e inyección de `weak_key_profiles`. |

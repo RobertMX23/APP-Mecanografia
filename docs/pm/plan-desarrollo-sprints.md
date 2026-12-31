@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.14.0`  
+**Versión:** `v1.15.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -42,6 +42,7 @@
 | **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ✅ Completado (`8/8` tareas) |
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ✅ Completado (`7/7` tareas — Sprints 5 y 6 ✅, **`v1.1.0`**) |
+| **Fase 3 (V2)** *(Arcade WordTris/CodeTris, Rust/WASM, Desktop Tauri)* | **0** *(expansión)* | 0.0% | 🔄 En progreso (`1/4` tareas — `T-45` ✅, siguiente: `T-46`) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -102,7 +103,7 @@
 | Fase | Semáforo | Sprints estimados | Alcance clave | Referencias principales |
 | :--- | :---: | :---: | :--- | :--- |
 | **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) · [sprint-05.md](./sprint-05.md) · [sprint-06.md](./sprint-06.md) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
-| **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
+| **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) · [sprint-07.md](./sprint-07.md) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
 | **Fase 4 (Escala)** | 🔵 | **Sprints 9+** (`7–9 sem`) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
 
 ## 8. Catálogo Maestro Correlacionado de 50 Tareas (`T-01` a `T-50`)
@@ -182,7 +183,7 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-45` | `[feat:ui]` `[test]` | Implementar Modo Arcade **WordTris / CodeTris** (Canvas 2D, mecánica SRS + inyección de `weak_key_profiles`) | `T-39` | `ADR-0002`, `analisis-exploratorio.md` | ⚪ Pendiente |
+| `T-45` | `[feat:ui]` `[test]` | Implementar Modo Arcade **WordTris / CodeTris** (Canvas 2D, mecánica SRS + inyección de `weak_key_profiles`) | `T-39` | `ADR-0002`, `analisis-exploratorio.md` | ✅ Hecho |
 | `T-46` | `[feat:core]` | Portar el núcleo de `packages/typing-engine` a **Rust → WebAssembly (`wasm-bindgen`)** tras `SessionControllerPort` | `T-14` | `ADR-0001`, `#10a Core Hexagonal` | ⚪ Pendiente |
 | `T-47` | `[test]` `[audit/validate]` | Ejecutar la misma suite TDD de 9 casos borde contra el módulo **Rust/WASM** (paridad 100%) | `T-46` | `ADR-0001`, `#3 Matriz TDD` | ⚪ Pendiente |
 | `T-48` | `[scaffold/chore]` `[feat:ui]` | Empaquetar versión **Desktop Companion (Tauri + WASM)** multiplataforma (Windows/macOS/Linux) | `T-47` | `ADR-0001`, Océano #9 | ⚪ Pendiente |
@@ -218,3 +219,4 @@
 | `v1.12.0` | 2026-12-31 | Baseline | **`T-42` completada (`42/50` tareas = `84%`, `ce0e8df`):** `POST /v1/certifications/challenges` + consumo atómico SQL (`409 Conflict`), test concurrente 10 goroutines y `8/8` E2E PostgreSQL real. Siguiente: `T-43` (Ed25519 + IKI `< 50 ms`). |
 | `v1.13.0` | 2026-12-31 | Baseline | **`T-43` completada (`43/50` tareas = `86%`, `a58fb9c`):** `POST /v1/certifications/verify` (IKI síncrono `< 1 ms` + firma Ed25519 Open Badges 3.0), `GET /v1/badges/{id}/verify` público (0 PII), `13/13` tests Go y `9/9` E2E PostgreSQL real. Siguiente: `T-44` (UI Certificación + LinkedIn + cierre Fase 2 `v1.1.0`). |
 | `v1.14.0` | 2026-12-31 | Baseline | **Sprint 6 y Fase 2 cerrados al 100% (`44/50` tareas = `88%`, `9aeb477`, tag `v1.1.0`):** `T-44` (`BadgesView.tsx` + Modo Certificación + botón LinkedIn + verificador público Ed25519 + `badges[]` en `api-go` + auditor batch IKI en `analytics-py`). Siguiente: Fase 3 (`T-45` WordTris/CodeTris Canvas 2D + `T-46`–`T-48` Rust/WASM y Tauri). |
+| `v1.15.0` | 2026-12-31 | Baseline | **Inicio de Fase 3 y `T-45` completada (`45/50` tareas = `90%`, `0b90610`):** abierto [sprint-07.md](./sprint-07.md) (`v1.0.0`) y entregado Modo Arcade **WordTris / CodeTris** (Canvas 2D HiDPI 60 FPS + SRS + inyección `weak_key_profiles`, `37/37` Vitest). Siguiente: `T-46` (Rust/WASM). |

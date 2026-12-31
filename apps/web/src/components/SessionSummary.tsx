@@ -44,6 +44,10 @@ export function SessionSummary(props: SessionSummaryProps) {
           return "var(--red)";
         };
 
+        const sessionCount = () => props.recentHistory().length;
+        const sessionLabel = () =>
+          sessionCount() === 1 ? "1 sesión guardada" : `${sessionCount()} sesiones guardadas`;
+
         return (
           <section class={`summary-card ${tierClass()}`} aria-label="Resumen de sesión">
             <div class="summary-header">
@@ -51,7 +55,7 @@ export function SessionSummary(props: SessionSummaryProps) {
                 <div class="summary-title-row">
                   <h2 class="summary-title">¡Sesión completada!</h2>
                   <span class="summary-badge">
-                    Guardado local · {props.recentHistory().length} sesión(es)
+                    Guardado local · {sessionLabel()}
                   </span>
                 </div>
                 <p class="summary-subtitle">
@@ -69,7 +73,7 @@ export function SessionSummary(props: SessionSummaryProps) {
                   </button>
                 </Show>
                 <button class="btn" type="button" onClick={props.onRetry}>
-                  Repetir (Esc)
+                  Repetir cápsula (Esc)
                 </button>
                 <button class="btn primary" type="button" onClick={props.onNextCapsule}>
                   Siguiente cápsula →
@@ -83,7 +87,7 @@ export function SessionSummary(props: SessionSummaryProps) {
                 <div class="hero-value" style={{ color: "var(--accent)" }}>
                   {current().summary.netWpm.toFixed(1)}
                 </div>
-                <span class="hero-hint">Palabras limpias / min</span>
+                <span class="hero-hint">Palabras limpias por minuto</span>
               </div>
               <div class="summary-hero-box">
                 <span class="stat-label">Precisión</span>
@@ -95,7 +99,7 @@ export function SessionSummary(props: SessionSummaryProps) {
               <div class="summary-hero-box">
                 <span class="stat-label">CPM</span>
                 <div class="hero-value">{cpmValue().toFixed(0)}</div>
-                <span class="hero-hint">Teclas / min</span>
+                <span class="hero-hint">Teclas por minuto</span>
               </div>
             </div>
 
@@ -107,9 +111,9 @@ export function SessionSummary(props: SessionSummaryProps) {
               <div class="sub-metric">
                 <span class="stat-label">Errores</span>
                 <strong>
-                  <span style={{ color: "var(--amber)" }}>{correctedCount()} corr</span>
+                  <span style={{ color: "var(--amber)" }}>{correctedCount()} corregidos</span>
                   <span style={{ color: "var(--muted)" }}> · </span>
-                  <span style={{ color: "var(--red)" }}>{uncorrectedCount()} sin corr</span>
+                  <span style={{ color: "var(--red)" }}>{uncorrectedCount()} sin corregir</span>
                 </strong>
               </div>
               <div class="sub-metric">

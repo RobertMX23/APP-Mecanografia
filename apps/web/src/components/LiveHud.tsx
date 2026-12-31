@@ -43,7 +43,7 @@ export function LiveHud(props: LiveHudProps) {
             <span class="stat-value">{props.metrics().currentStreak}</span>
           </div>
           <div class="stat">
-            <span class="stat-label">IKI Prom.</span>
+            <span class="stat-label">IKI Promedio</span>
             <span class="stat-value">{props.metrics().avgIkiMs.toFixed(0)} ms</span>
           </div>
         </div>

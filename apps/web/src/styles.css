@@ -1157,3 +1157,90 @@ button.btn.amber {
 .btn-locked {
   opacity: 0.88;
 }
+
+/* UX-07: Animated translucent SVG hand guide overlay */
+.btn-xs {
+  padding: 3px 9px !important;
+  font-size: 11px !important;
+}
+
+.btn-xs.active-toggle {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.kb-stage {
+  position: relative;
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.kb-stage.has-hands {
+  padding-bottom: 58px;
+}
+
+.hand-guide-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+.hand-palm {
+  fill: var(--surface);
+  fill-opacity: 0.42;
+  stroke: var(--muted);
+  stroke-opacity: 0.52;
+  stroke-width: 2;
+}
+
+.finger-body {
+  stroke: var(--muted);
+  stroke-opacity: 0.52;
+  transition: all 95ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.finger-fill {
+  stroke: var(--surface);
+  stroke-opacity: 0.46;
+  transition: all 95ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.finger-nail {
+  fill: var(--muted);
+  fill-opacity: 0.35;
+  transition: all 95ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hand-finger.is-active .finger-body {
+  stroke: var(--accent);
+  stroke-opacity: 0.95;
+}
+
+.hand-finger.is-active .finger-fill {
+  stroke: var(--accent);
+  stroke-opacity: 0.28;
+}
+
+.hand-finger.is-active .finger-nail {
+  fill: var(--accent);
+  fill-opacity: 0.85;
+}
+
+.pulse-outer {
+  fill: var(--accent);
+  fill-opacity: 0.2;
+}
+
+.pulse-inner {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-opacity: 0.85;
+}

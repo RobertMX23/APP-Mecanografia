@@ -4,13 +4,14 @@
  * Teclado visual ANSI/ISO/JIS con guía de siguiente tecla, colores por dedo y Mapa de Calor IKI.
  */
 
-import { For, createMemo } from "solid-js";
+import { For, createMemo, createSignal } from "solid-js";
 import {
   createKeyboardLayoutService,
   type FingerId,
   type KeyGeometry,
   type PhysicalStandard
 } from "@app-mecanografia/keyboard-layouts";
+import { HandGuideOverlay } from "./HandGuideOverlay.js";
 
 export interface VisualKeyboardProps {
   readonly physicalStandard: () => PhysicalStandard;
@@ -40,6 +41,8 @@ function heatClass(avgIkiMs: number | undefined): string {
 }
 
 export function VisualKeyboard(props: VisualKeyboardProps) {
+  const [showHands, setShowHands] = createSignal(true);
+
   const rows = createMemo(() => {
     const geom = layoutService.getPhysicalGeometry(props.physicalStandard());
     const byRow = new Map<number, KeyGeometry[]>();
@@ -86,43 +89,61 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
           Estándar físico: <strong>{props.physicalStandard()}</strong> · Layout:{" "}
           <strong>{props.layoutId()}</strong>
         </span>
-        <span>{statusHint()}</span>
+        <div class="controls-row">
+          <span>{statusHint()}</span>
+          <button
+            class={`btn btn-xs${showHands() ? " active-toggle" : ""}`}
+            type="button"
+            onClick={() => setShowHands((v) => !v)}
+          >
+            Manos guía: {showHands() ? "Activado" : "Oculto"}
+          </button>
+        </div>
       </div>
 
-      <div class="kb-rows">
-        <For each={rows()}>
-          {(rowKeys) => (
-            <div class="kb-row">
-              <For each={rowKeys}>
-                {(keyGeo) => {
-                  const lbl = () => labels().get(keyGeo.code);
-                  const finger = () =>
-                    layoutService.resolveFingerForCode(keyGeo.code, props.physicalStandard());
-                  const isPressed = () => props.pressedCode() === keyGeo.code;
-                  const isTarget = () => {
-                    if (props.heatmap()) return false;
-                    if (props.targetCode() === keyGeo.code) return true;
+      <div class={`kb-stage${showHands() && !props.heatmap() ? " has-hands" : ""}`}>
+        <div class="kb-rows">
+          <For each={rows()}>
+            {(rowKeys) => (
+              <div class="kb-row">
+                <For each={rowKeys}>
+                  {(keyGeo) => {
+                    const lbl = () => labels().get(keyGeo.code);
+                    const finger = () =>
+                      layoutService.resolveFingerForCode(keyGeo.code, props.physicalStandard());
+                    const isPressed = () => props.pressedCode() === keyGeo.code;
+                    const isTarget = () => {
+                      if (props.heatmap()) return false;
+                      if (props.targetCode() === keyGeo.code) return true;
+                      return (
+                        needsShift() &&
+                        (keyGeo.code === "ShiftLeft" || keyGeo.code === "ShiftRight")
+                      );
+                    };
+                    const heat = () => heatClass(props.heatmap()?.get(keyGeo.code));
                     return (
-                      needsShift() &&
-                      (keyGeo.code === "ShiftLeft" || keyGeo.code === "ShiftRight")
+                      <div
+                        class={`kb-key ${fingerClass(finger())}${keyGeo.isHomeRow ? " home-row" : ""}${isTarget() ? " target" : ""}${isPressed() ? " pressed" : ""} ${heat()}`}
+                        style={{ flex: `${keyGeo.widthUnits} 1 0%` }}
+                        title={keyGeo.code}
+                      >
+                        {lbl()?.shift && <span class="kb-key-shift">{lbl()?.shift}</span>}
+                        <span>{lbl()?.normal ?? keyGeo.code.replace("Key", "")}</span>
+                      </div>
                     );
-                  };
-                  const heat = () => heatClass(props.heatmap()?.get(keyGeo.code));
-                  return (
-                    <div
-                      class={`kb-key ${fingerClass(finger())}${keyGeo.isHomeRow ? " home-row" : ""}${isTarget() ? " target" : ""}${isPressed() ? " pressed" : ""} ${heat()}`}
-                      style={{ flex: `${keyGeo.widthUnits} 1 0%` }}
-                      title={keyGeo.code}
-                    >
-                      {lbl()?.shift && <span class="kb-key-shift">{lbl()?.shift}</span>}
-                      <span>{lbl()?.normal ?? keyGeo.code.replace("Key", "")}</span>
-                    </div>
-                  );
-                }}
-              </For>
-            </div>
-          )}
-        </For>
+                  }}
+                </For>
+              </div>
+            )}
+          </For>
+        </div>
+
+        <HandGuideOverlay
+          physicalStandard={props.physicalStandard}
+          targetCode={props.targetCode}
+          needsShift={needsShift}
+          visible={() => showHands() && !props.heatmap()}
+        />
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.5`  
+**Versión:** `v1.0.6`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -43,6 +43,7 @@
 * Toda fila física (`row 0` a `row 4`) en **ANSI**, **ISO** y **JIS** debe sumar **exactamente `15.0` unidades (`15.0u`)** de ancho total.
 * En el renderizador (`VisualKeyboard.tsx`), cada tecla usa ancho proporcional (`flex: <widthUnits> 1 0`) dentro de un contenedor uniforme (`max-width: 820px`), garantizando bordes izquierdo y derecho 100% alineados en las 5 filas.
 * Esta invariante (`sum(row) === 15.0`) se valida automáticamente con **test unitario de regresión** en `packages/keyboard-layouts/tests/layouts.test.ts`.
+* **Guía animada de manos translúcidas (`UX-07`):** Overlay SVG nativo (`pointer-events: none`, 0 dependencias externas) sincronizado por coordenadas exactas `15.0u` y `resolveFingerForCode()`, que extiende el dedo asignado hasta la tecla objetivo (y el meñique opuesto a `Shift` en mayúsculas/símbolos), con interruptor activable/desactivable en la cabecera del teclado.
 
 ---
 
@@ -69,3 +70,4 @@
 | `v1.0.3` | 2026-12-30 | Baseline | Ajustada proporción tipográfica de Resultados (`34px` Hero / `14.5px` secundaria / `13.5px` pills) y regla de palabras completas sin abreviaturas forzadas. |
 | `v1.0.4` | 2026-12-30 | Baseline | Regla cromática para delimitadores de código/JSON: usar `--purple` (nunca `--cyan`) para diferenciar claramente de `--green` (`BUG-007`). |
 | `v1.0.5` | 2026-12-30 | Baseline | Diferenciación visual entre Modos rápidos y Tracks del catálogo (`UX-06`: acentos cromáticos, íconos, escala tipográfica `24px`/`16px`/`13.5px` y CTA primario único). |
+| `v1.0.6` | 2026-12-30 | Baseline | Agregada guía animada de manos translúcidas SVG (`UX-07`: `HandGuideOverlay.tsx`, 0 dependencias, soporte ANSI/ISO/JIS y `Shift` automático). |

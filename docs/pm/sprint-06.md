@@ -1,7 +1,7 @@
 # Plan de Sprint 6 (Cierre Fase 2 — V1.1) — Certificación Antifraude (`409 Conflict`), Firma Ed25519 (Open Badges 3.0) y LinkedIn
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `En progreso`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -26,7 +26,7 @@ Cerrar oficialmente la **Fase 2 (V1.1)** entregando el diferenciador clave de **
 | # | IDs Plan Maestro | Etiqueta | Bloque | Tareas concretas | Estado | Criterio de Aceptación (*Definition of Done*) |
 | :-: | :---: | :--- | :--- | :--- | :---: | :--- |
 | **6.1** | `T-42` | `[feat:core]` `[test]` | **Retos Atómicos `POST /v1/certifications/challenges` (`409 Conflict`)** | Implementar creación de reto con TTL (`expire_time`, `certification_challenges` en `001_init.sql`) y consumo atómico SQL (`UPDATE ... WHERE consumed_at IS NULL AND expires_at > NOW() RETURNING`) devolviendo `409 Conflict` si ya fue usado/expirado + test concurrente `-race`. | ✅ Hecho | `10/10` tests Go (`10 goroutines → 1×200 + 9×409`) y `8/8` E2E PostgreSQL real en verde (`ce0e8df`). |
-| **6.2** | `T-43` | `[feat:core]` `[test]` | **Verificación IKI (`< 50 ms`) + Firma Ed25519 (`Open Badges 3.0`)** | Implementar `POST /v1/certifications/verify` (evaluador IKI anti-bot síncrono `< 50 ms`, firma **Ed25519** con llave configurable/Secret Manager, persistencia en `skill_badges`) y `GET /v1/badges/{id}/verify` (verificación pública criptográfica). | ⚪ Pendiente | Firma Ed25519 verificada criptográficamente, rechazo de patrones bot (`integrity_score < 0.85`) y `go test -race` en verde. |
+| **6.2** | `T-43` | `[feat:core]` `[test]` | **Verificación IKI (`< 50 ms`) + Firma Ed25519 (`Open Badges 3.0`)** | Implementar `POST /v1/certifications/verify` (evaluador IKI anti-bot síncrono `< 50 ms`, firma **Ed25519** con llave configurable/Secret Manager, persistencia en `skill_badges`) y `GET /v1/badges/{id}/verify` (verificación pública criptográfica). | ✅ Hecho | `13/13` tests Go (`cert` + `httpapi` + tamper + anti-bot `422`), `9/9` E2E PostgreSQL `JSONB` (0 PII) en verde (`a58fb9c`). |
 | **6.3** | `T-44` | `[feat:ui]` `[audit/validate]` | **UI Certificación + Botón LinkedIn + Auditoría Batch IKI** | Conectar vista **Medallas** (`apps/web`) al flujo completo de reto → examen → emisión de badge → botón **"Añadir a LinkedIn"** + tarea de auditoría batch IKI en `services/analytics-py` + release tag **`v1.1.0`**. | ⚪ Pendiente | Flujo E2E completo verificado en `localhost:3000`, `pytest` + `vitest` + `go test` + CI 5/5 en verde y tag `v1.1.0`. |
 
 ---
@@ -35,7 +35,10 @@ Cerrar oficialmente la **Fase 2 (V1.1)** entregando el diferenciador clave de **
 * **`T-42` verificada en vivo (en progreso Sprint 6, commit `ce0e8df`):**
   * `go vet ./... && go test -v ./...` → **10/10 PASS** (`TestCertificationChallengeAtomicConsumeAnd409Conflict`: 10 goroutines concurrentes → `1×200 OK` + `9×409 Conflict`).
   * `scripts/test-db-auth-flow.py` → **8/8 PASS** en PostgreSQL 16 real (`201 Created → 409 cross-user → 200 OK → 409 replay`).
-* *(Los Commits de cierre finales del Sprint 6 se consolidarán al completar `T-43` y `T-44`).*
+* **`T-43` verificada en vivo (en progreso Sprint 6, commit `a58fb9c`):**
+  * `go vet ./... && go test -v ./...` → **13/13 PASS** (`internal/cert`: `EvaluateIKISync` humano vs macro-bot, `Ed25519Signer` firma + verificación + detección de manipulación; `internal/httpapi`: `POST /v1/certifications/verify` `201 Created`, `GET /v1/badges/{id}/verify` `200 OK` sin JWT y 0 PII, rechazo anti-bot `422 Unprocessable Entity`).
+  * `scripts/test-db-auth-flow.py` → **9/9 PASS** en PostgreSQL 16 real (firma Ed25519 re-canonizada sobre `JSONB`, verificación pública `verified: true` con `0` PII y rechazo macro-bot `422`).
+* *(Los Commits de cierre finales del Sprint 6 se consolidarán al completar `T-44`).*
 
 ---
 
@@ -56,3 +59,4 @@ Cerrar oficialmente la **Fase 2 (V1.1)** entregando el diferenciador clave de **
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Planificado | Apertura del Plan Operativo del Sprint 6 (`T-42`–`T-44`, cierre de Fase 2 `v1.1.0`) bajo estándar `AGENTS.md v1.2.1` (7 cols Sec. 2 + Matriz Agéntica 6 cols Sec. 4). |
 | `v1.1.0` | 2026-12-31 | En progreso | **`T-42` completada (`✅ Hecho`, `ce0e8df`):** `POST /v1/certifications/challenges`, consumo atómico SQL `UPDATE ... RETURNING` (`409 Conflict`), test concurrente 10 goroutines y `8/8` E2E PostgreSQL real en verde. |
+| `v1.2.0` | 2026-12-31 | En progreso | **`T-43` completada (`✅ Hecho`, `a58fb9c`):** `POST /v1/certifications/verify` (IKI síncrono `< 1 ms` + firma Ed25519 Open Badges 3.0 con JSON canónico para `JSONB`), `GET /v1/badges/{id}/verify` público (0 PII), `13/13` tests Go y `9/9` E2E PostgreSQL real en verde. |

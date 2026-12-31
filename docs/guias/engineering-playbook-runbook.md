@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.5.0`  
+**Versión:** `v1.6.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -260,6 +260,19 @@ flowchart LR
 
 ---
 
+### `KB-013` — Firma Ed25519 (Open Badges 3.0), JSON Canónico sobre PostgreSQL `JSONB` y Anti-Bot IKI Síncrono (`< 50 ms`)
+* **Disciplina:** Cybersecurity & Cryptography + Backend Engineering (`api-go`)
+* **Tema teórico:** *EdDSA (RFC 8032 Ed25519), W3C Verifiable Credentials / Open Badges 3.0, JSON Canonicalization over `JSONB` & Zero-Trust Biometric Cadence Checks*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** IETF RFC 8032 — *Edwards-Curve Digital Signature Algorithm (EdDSA / Ed25519)* (https://datatracker.ietf.org/doc/html/rfc8032), Go stdlib `crypto/ed25519` (https://pkg.go.dev/crypto/ed25519) y 1EdTech — *Open Badges v3.0 / W3C Verifiable Credentials* (https://www.imsglobal.org/spec/ob/v3p0/).
+  2. **Libro de Referencia:** *Real-World Cryptography* — David Wong (Manning, Cap. 7 *Signatures & Ed25519*) y *Serious Cryptography* — Jean-Philippe Aumasson (No Starch Press).
+  3. **Curso / Laboratorio Práctico:** Stanford Online / Coursera — *Cryptography I* (Dan Boneh) y Google Cloud Skills Boost — *Manage Secrets with Secret Manager on Cloud Run*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [certifier.go](../../services/api-go/internal/cert/certifier.go) valida cadencia humana síncrona en `< 1 ms` (`avg_iki >= 25 ms`, `stddev_iki >= 8 ms` anti-macro, timestamps monótonos, `accuracy >= 95%`, `integrity >= 0.85`), firma la credencial Open Badges 3.0 con `crypto/ed25519` (llave de `BADGE_ED25519_PRIVATE_KEY` en Secret Manager o semilla determinista en dev local) y aplica `canonicalizeJSON` (`Unmarshal → Marshal`) antes de firmar y antes de verificar, evitando que el reformateo de espacios/orden de llaves de PostgreSQL `JSONB::text` rompa la firma.
+  * **Evidencia V&V:** `13/13` tests Go (`cert` + `httpapi`: firma, manipulación detectada, anti-bot `422`) + `9/9` E2E PostgreSQL real (`verified: true`, `0` PII en `GET /v1/badges/{id}/verify`) · Commit `a58fb9c`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -270,3 +283,4 @@ flowchart LR
 | `v1.3.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-010`** (Curación NFC/ASCII 40–70 palabras, pipes `stdin→stdout` y publicación Cloud CDN — `T-40`, `2440509`). |
 | `v1.4.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-011`** (Ghost Caret GPU `translate3d` en `rAF`, `0` re-renders y búsqueda binaria `O(log N)` — `T-41`, `f1f39c2`). |
 | `v1.5.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-012`** (Consumo atómico SQL `UPDATE ... RETURNING`, prevención TOCTOU y `409 Conflict` — `T-42`, `ce0e8df`). |
+| `v1.6.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-013`** (Firma Ed25519 Open Badges 3.0, JSON canónico sobre PostgreSQL `JSONB` y evaluación anti-bot IKI síncrona `< 50 ms` — `T-43`, `a58fb9c`). |

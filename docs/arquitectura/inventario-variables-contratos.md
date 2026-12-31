@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.11`  
+**Versión:** `v1.0.12`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -129,3 +129,4 @@
 | `v1.0.9` | 2026-12-31 | Baseline | Sincronizado con `T-39` (`85ea55b`): agregadas variables de `services/analytics-py` (`PUBSUB_SUBSCRIPTION_ANALYTICS`, `LOCAL_OLAP_JSONL_PATH`) e hidratación de `weak_keys[]` desde `weak_key_profiles` en `api-go`. |
 | `v1.0.10` | 2026-12-31 | Baseline | Sincronizado con `T-41` (`f1f39c2`): implementado `GET /v1/ghosts/{capsuleId}` (`GhostTrackResponse` con `keyframes[]` + `Cache-Control: max-age=300`) en `api-go`. |
 | `v1.0.11` | 2026-12-31 | Baseline | Sincronizado con `T-42` (`ce0e8df`): implementados `POST /v1/certifications/challenges` (`201 Created`) y consumo atómico SQL (`409 Conflict` anti-replay) en `api-go`. |
+| `v1.0.12` | 2026-12-31 | Baseline | Sincronizado con `T-43` (`a58fb9c`): implementados `POST /v1/certifications/verify` (`201 Created` / `422 Unprocessable Entity` anti-bot IKI + firma Ed25519 Open Badges 3.0) y `GET /v1/badges/{badgeId}/verify` público (`0` PII, JSON canónico sobre PostgreSQL `JSONB`). |

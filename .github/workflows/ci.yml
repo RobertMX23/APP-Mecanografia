@@ -12,11 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - name: Verificar sincronía contracts/sql/001_init.sql <-> modelo-datos-erd.md
         run: python scripts/sync-architecture.py --check
+      - name: Validar esquema PM (7 cols, SHAs Git y coherencia docs/pm)
+        run: python scripts/validate-pm-docs.py
 
   core-packages-tdd:
     name: TypeScript Typecheck & TDD (packages/*)

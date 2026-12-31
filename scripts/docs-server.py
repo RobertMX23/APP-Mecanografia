@@ -186,6 +186,32 @@ def build_health_report() -> dict[str, Any]:
             }
         )
 
+    # Regla 7: Validador determinista PM (7 columnas, SHAs Git, SemVer y coherencia docs/pm/)
+    pm_validator = REPO_ROOT / "scripts" / "validate-pm-docs.py"
+    if pm_validator.exists():
+        pm_proc = subprocess.run(
+            [sys.executable, str(pm_validator)],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        )
+        pm_ok = pm_proc.returncode == 0
+        pm_first_line = (pm_proc.stdout or pm_proc.stderr or "").strip().splitlines()
+        pm_summary = pm_first_line[0] if pm_first_line else ("OK" if pm_ok else "FAIL")
+        if not pm_ok:
+            dirty_rule_count += 1
+        rules_out.append(
+            {
+                "id": "pm-docs-vv",
+                "label": "Estándar PM (Sprints & Plan Maestro)",
+                "docPath": "docs/pm/plan-desarrollo-sprints.md",
+                "status": "ok" if pm_ok else "dirty",
+                "codeSha": head_sha or "local",
+                "docSha": head_sha or "local",
+                "detail": pm_summary,
+            }
+        )
+
     bug_sha_issues = check_bug_registry_shas()
 
     overall = "healthy"

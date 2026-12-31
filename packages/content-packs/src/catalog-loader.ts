@@ -81,6 +81,18 @@ export function validateAndNormalizeCapsule(raw: unknown): SeedContentCapsule {
   };
 }
 
+const TRACK_ORDER: Readonly<Record<TrackType, number>> = {
+  fundamentos: 1,
+  positivo: 2,
+  poesia: 3,
+  correo: 4,
+  codigo: 5,
+  ai_agents: 6,
+  narrativa: 7,
+  noticias: 8,
+  certificacion: 9
+};
+
 export function loadCatalogModules(
   modules: Record<string, unknown>
 ): readonly SeedContentCapsule[] {
@@ -95,7 +107,8 @@ export function loadCatalogModules(
   }
 
   return list.sort((a, b) => {
-    if (a.trackType !== b.trackType) return a.trackType.localeCompare(b.trackType);
+    const orderDiff = (TRACK_ORDER[a.trackType] ?? 99) - (TRACK_ORDER[b.trackType] ?? 99);
+    if (orderDiff !== 0) return orderDiff;
     if (a.difficultyLevel !== b.difficultyLevel) return a.difficultyLevel - b.difficultyLevel;
     return a.capsuleId.localeCompare(b.capsuleId);
   });

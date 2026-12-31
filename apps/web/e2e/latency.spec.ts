@@ -11,8 +11,10 @@ test("T-33: flujo de teclado cumple presupuesto local-first y navega por las vis
 }) => {
   await page.goto("/");
 
-  // 1. Desde la Landing pública (U1->U3), entrar en 1 clic a Modo Guest (Try-before-Login)
+  // 1. Desde la Landing pública (U1->U3), entrar a Modo Guest -> elegir ejercicio en Centro de Entrenamiento
   await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
+  await expect(page.getByRole("heading", { name: "Centro de Entrenamiento" })).toBeVisible();
+  await page.getByRole("button", { name: "Practicar ahora →" }).click();
   await expect(page.getByLabel("Tablero de mecanografía")).toBeVisible();
   await expect(page.getByLabel("Navegación principal")).toBeVisible();
 

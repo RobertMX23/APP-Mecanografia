@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.4`  
+**Versión:** `v1.2.5`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -34,7 +34,8 @@
 | **`BUG-005`** | 🟠 Alta | Sprint 2.5 · `typing-engine` / `apps/web` | **`Backspace` borraba el rastro visual del error (`ERROR` → `PENDING` → `CORRECT` verde):** Al retroceder y corregir, `wasPreviouslyError` resultaba `false` y el carácter volvía a verde en vez de ámbar (`CORRECTED`). Además faltaban métricas estándar (`CPM`, desglose `correctedErrors`/`uncorrectedErrors`) y flujo de **Repasar errores**. | Menor (`inventario-variables-contratos.md v1.0.4`: `everErrored`, `cpm`, `correctedErrors`, `uncorrectedErrors` en Core DTOs; 0 breaking changes en SQL/OpenAPI) | Agregado `everErrored: Uint8Array` en `session-engine.ts`, bloqueo de `Backspace` en `strict`, `CPM` + desglose de errores + botón **Repasar errores** en `apps/web` + test de regresión (`19/19` TDD). | ✅ Cerrado (`83e3f45`) |
 | **`BUG-006`** | 🟢 Baja | Sprint 2.5 · `apps/web` (`styles.css`) | **Subrayado rojo recortado como "punto" en letras con descendente (`j`, `g`, `p`, `q`, `y`):** `text-decoration: underline` + `text-decoration-skip-ink: auto` cortaba la línea roja al cruzar la colita de la `j`. | Ninguno *(actualizado `estandar-ui-ux.md v1.0.1` — regla WCAG 1.4.1)* | Reemplazado `text-decoration: underline` por `border-bottom: 2px solid var(--red)` en `.char.error` y retirada línea inferior en `.char.corrected` (Opción A: verde limpio / ámbar fondo suave / rojo fondo + línea recta). | ✅ Cerrado (`214d010`) |
 | **`BUG-007`** | 🟡 Media | Sprint 3.5 · `apps/web` (`styles.css`) | **Delimitadores pendientes en cian (`--cyan` `#39c5cf`) se confunden con letras ya tecleadas en verde (`--green` `#3fb950`):** En cápsulas de Código/JSON, los símbolos `{ } [ ] " :` pendientes tenían tono muy cercano al verde de acierto. | Ninguno *(actualizado `estandar-ui-ux.md v1.0.4`)* | Cambiado `.char.delim` a `--purple` (`#a371f7` / `#7c3aed` / `#bd93f9`), opuesto al semáforo verde/ámbar/rojo, con transición limpia al teclear. | ✅ Cerrado (`e99cc1c`) |
-| **`BUG-008`** | 🟢 Baja | Sprint 4 · `packages/keyboard-layouts` | **Teclas del teclado numérico mostraban códigos crudos (`Numpad0`, `NumpadSubtract`) en el Resumen IKI:** `formatCodeDisplayLabel()` no contemplaba códigos `Numpad*` al pulsar el bloque numérico. | Ninguno | Agregado mapa humano `NUMPAD_DISPLAY_LABELS` (`Num 0`–`Num 9`, `Num -`, `Num +`, `Num *`, `Num /`, `Num .`, `Num ↵`) en `logical.ts` + test de regresión en `layouts.test.ts`. | ✅ Cerrado (`25/25` TDD) |
+| **`BUG-008`** | 🟢 Baja | Sprint 4 · `packages/keyboard-layouts` | **Teclas del teclado numérico mostraban códigos crudos (`Numpad0`, `NumpadSubtract`) en el Resumen IKI:** `formatCodeDisplayLabel()` no contemplaba códigos `Numpad*` al pulsar el bloque numérico. | Ninguno | Agregado mapa humano `NUMPAD_DISPLAY_LABELS` (`Num 0`–`Num 9`, `Num -`, `Num +`, `Num *`, `Num /`, `Num .`, `Num ↵`) en `logical.ts` + test de regresión en `layouts.test.ts`. | ✅ Cerrado (`11a196d`) |
+| **`BUG-009`** | 🟡 Media | Sprint 4 · `content-packs` / `apps/web` | **`"Probar gratis sin registro"` entraba directo a `AI Agents` en vez de elegir ejercicio:** `loadCatalogModules()` ordenaba alfabéticamente (`ai_agents` antes que `fundamentos`) y saltaba directo al Board sin mostrar el selector de ejercicios. | Ninguno | Orden pedagógico fijo en `catalog-loader.ts` (`fundamentos` primero) + `"Probar gratis sin registro"` abre **Inicio (Centro de Entrenamiento)** para elegir modo/track + test TDD. | ✅ Cerrado (`25/25` TDD) |
 
 ---
 
@@ -50,3 +51,4 @@
 | `v1.2.2` | 2026-12-30 | Baseline | Registro y cierre de `BUG-006` (artefacto `skip-ink` en descendentes `j/g/p/q/y` y jerarquía visual Opción A en `styles.css` + `estandar-ui-ux.md v1.0.1`). |
 | `v1.2.3` | 2026-12-30 | Baseline | Registro y cierre de `BUG-007` (delimitadores de código/JSON cambiados de `--cyan` a `--purple` para evitar confusión con `--green` en `styles.css`). |
 | `v1.2.4` | 2026-12-30 | Baseline | Registro y cierre de `BUG-008` (etiquetas humanas `Num 0`..`Num -` para teclas `Numpad*` en `formatCodeDisplayLabel` + test TDD). |
+| `v1.2.5` | 2026-12-30 | Baseline | Registro y cierre de `BUG-009` (orden pedagógico en `catalog-loader.ts` y selector de ejercicios en `Inicio` tras `"Probar gratis sin registro"`). |

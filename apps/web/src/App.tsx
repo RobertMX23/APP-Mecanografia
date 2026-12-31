@@ -282,7 +282,7 @@ export function App() {
             onThemeChange={applyTheme}
             onStartGuest={() => {
               setEnteredApp(true);
-              launchCapsule(activeCapsule());
+              setActiveView("inicio");
             }}
             onOpenAuth={() => setAuthModalOpen(true)}
           />

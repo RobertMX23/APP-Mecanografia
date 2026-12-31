@@ -31,7 +31,41 @@ jobs:
         run: npm ci
       - name: Verificar tipos estrictos (tsc --noEmit)
         run: npm run typecheck
-      - name: Ejecutar suite TDD (keyboard-layouts, content-packs & typing-engine)
+      - name: Ejecutar suite TDD (keyboard-layouts, content-packs, typing-engine & web)
         run: npm test
       - name: Compilar SPA SolidJS (apps/web)
         run: npm run build:web
+
+  go-api:
+    name: Go API Vet & Unit/Contract Tests (services/api-go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Ejecutar go vet
+        run: go vet ./...
+      - name: Ejecutar go test con detector de race conditions
+        run: go test -race -v ./...
+
+  terraform-gcp:
+    name: Terraform Format & Validate (infra/gcp)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/gcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.0"
+      - name: Verificar formato Terraform
+        run: terraform fmt -check -recursive
+      - name: Inicializar sin backend y validar configuración GCP
+        run: |
+          terraform init -backend=false
+          terraform validate

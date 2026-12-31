@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.4.1`  
+**Versión:** `v1.5.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -39,8 +39,8 @@
 | :--- | :---: | :---: | :---: |
 | **Sprint 1** *(Scaffold, Contratos Core, CI, `keyboard-layouts`, `typing-engine`)* | **12** | 28.6% | ✅ Completado (`14/14` tareas) |
 | **Sprint 2** *(Landing, Board `< 16 ms`, Guest `IndexedDB`, 4 Tracks)* | **6** | 14.3% | ✅ Completado (`10/10` tareas) |
-| **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | 🟡 Siguiente |
-| **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ⚪ Planificado |
+| **Sprint 3** *(Backend Go, Cloud SQL, OpenAPI v1, Terraform GCP Base)* | **9** | 21.4% | ✅ Completado (`8/8` tareas) |
+| **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | 🟡 Siguiente *(tras Sprint 3.5)* |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ⚪ Planificado |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
@@ -145,14 +145,14 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-25` | `[scaffold/chore]` | Scaffold `services/api-go` (`go.mod`, `Dockerfile` distroless, router, healthcheck `/healthz`) | `T-05` | `ADR-0003`, `#11 CI/CD` | 🟡 Siguiente |
-| `T-26` | `[feat:core]` | Implementar repositorio PostgreSQL (`001_init.sql`) y puerto `TelemetryPublisherPort` (modo ligero MVP) | `T-25` | `ADR-0004`, `001_init.sql` | ⚪ Pendiente |
-| `T-27` | `[feat:core]` `[test]` | Implementar middleware JWT (GCP Identity Platform) + `GET /v1/capsules` y `GET /v1/users/me/dashboard` | `T-26` | `openapi/v1.yaml v1.0.1` | ⚪ Pendiente |
-| `T-28` | `[feat:core]` `[test]` | Implementar `POST /v1/auth/merge-guest` (transacción ACID `UPSERT keyboard_profiles` → `ON CONFLICT DO NOTHING`) | `T-27` | `ATAM v1.0.1`, `#8 Secuencia` | ⚪ Pendiente |
-| `T-29` | `[feat:core]` `[test]` | Implementar `POST /v1/sessions` (idempotente por `session_id` UUID) + tests de contrato OpenAPI | `T-28` | `openapi/v1.yaml v1.0.1` | ⚪ Pendiente |
-| `T-30` | `[feat:core]` `[test]` | Implementar `HttpSyncAdapter` en `apps/web` con idempotencia y *exponential backoff + jitter* | `T-23`, `T-29` | `#10a Core Hexagonal v1.0.1` | ⚪ Pendiente |
-| `T-31` | `[scaffold/chore]` | Crear Terraform base en `infra/gcp/` (Cloud Run `min-instances=0`, Cloud SQL, Cloud Storage + CDN, Billing Alert) | `T-25` | `#6 Foundations`, `NFR-09` | ⚪ Pendiente |
-| `T-32` | `[audit/validate]` | Agregar jobs de Go (`golangci-lint`, `go test`) y Terraform (`fmt/validate`) a `.github/workflows/ci.yml` | `T-29`, `T-31` | `#11 CI/CD v1.0.1` | ⚪ Pendiente |
+| `T-25` | `[scaffold/chore]` | Scaffold `services/api-go` (`go.mod`, `Dockerfile` distroless, router, healthcheck `/healthz`) | `T-05` | `ADR-0003`, `#11 CI/CD` | ✅ Hecho |
+| `T-26` | `[feat:core]` | Implementar repositorio PostgreSQL (`001_init.sql`) y puerto `TelemetryPublisherPort` (modo ligero MVP) | `T-25` | `ADR-0004`, `001_init.sql` | ✅ Hecho |
+| `T-27` | `[feat:core]` `[test]` | Implementar middleware JWT (GCP Identity Platform) + `GET /v1/capsules` y `GET /v1/users/me/dashboard` | `T-26` | `openapi/v1.yaml v1.0.1` | ✅ Hecho |
+| `T-28` | `[feat:core]` `[test]` | Implementar `POST /v1/auth/merge-guest` (transacción ACID `UPSERT keyboard_profiles` → `ON CONFLICT DO NOTHING`) | `T-27` | `ATAM v1.0.1`, `#8 Secuencia` | ✅ Hecho |
+| `T-29` | `[feat:core]` `[test]` | Implementar `POST /v1/sessions` (idempotente por `session_id` UUID) + tests de contrato OpenAPI | `T-28` | `openapi/v1.yaml v1.0.1` | ✅ Hecho |
+| `T-30` | `[feat:core]` `[test]` | Implementar `HttpSyncAdapter` en `apps/web` con idempotencia y *exponential backoff + jitter* | `T-23`, `T-29` | `#10a Core Hexagonal v1.0.1` | ✅ Hecho |
+| `T-31` | `[scaffold/chore]` | Crear Terraform base en `infra/gcp/` (Cloud Run `min-instances=0`, Cloud SQL, Cloud Storage + CDN, Billing Alert) | `T-25` | `#6 Foundations`, `NFR-09` | ✅ Hecho |
+| `T-32` | `[audit/validate]` | Agregar jobs de Go (`golangci-lint`, `go test`) y Terraform (`fmt/validate`) a `.github/workflows/ci.yml` | `T-29`, `T-31` | `#11 CI/CD v1.0.1` | ✅ Hecho |
 
 ### Sprint 4 — Cierre MVP: E2E `< 16 ms`, *Offline-First*, SLOs y Deploy (`T-33` a `T-37` · 🟢 Fase 1)
 
@@ -204,3 +204,4 @@
 | `v1.3.0` | 2026-12-30 | Baseline | Sprint 2 cerrado al 100% (`T-15` a `T-24` ✅ Hecho; `16/16` tests TDD, `apps/web` SolidJS `14.78 kB gzip`). `T-25` marcada como siguiente (Sprint 3). |
 | `v1.4.0` | 2026-12-30 | Baseline | Completado **Sprint 2.5 UX/UI & Fixes** ([sprint-02.5-ux-ui.md](./sprint-02.5-ux-ui.md): `BUG-01`, `BUG-02`, `UX-01`–`UX-04`, `17/17` tests TDD). Listo para Sprint 3 (`T-25`). |
 | `v1.4.1` | 2026-12-30 | Baseline | Enlazado sprint adicional planificado [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, Catálogo `.json` + 6 vistas) sin modificar ni renumerar `T-01`–`T-50`. |
+| `v1.5.0` | 2026-12-30 | Baseline | **Sprint 3 cerrado al 100%** (`T-25`–`T-32` ✅ Hecho; `32/50` tareas completadas): `services/api-go` (AIP-148 + ACID), `HttpSyncAdapter` (`22/22` TDD), `infra/gcp` Terraform y CI Go/Terraform. |

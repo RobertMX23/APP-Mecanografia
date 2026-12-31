@@ -1,0 +1,210 @@
+/**
+ * @adr ADR-0004, ADR-0006
+ * @contract contracts/openapi/v1.yaml (POST /v1/sessions, POST /v1/auth/merge-guest)
+ * @nfr NFR-05 (offline-first sync with idempotency + exponential backoff + jitter)
+ */
+
+import type {
+  KeyboardProfile,
+  KeystrokeEvent,
+  SessionSummaryDTO
+} from "@app-mecanografia/typing-engine";
+
+export interface HttpSyncConfig {
+  readonly baseUrl: string;
+  readonly getAuthToken: () => Promise<string | null> | string | null;
+  readonly fetchImpl?: typeof fetch;
+  readonly sleepImpl?: (ms: number) => Promise<void>;
+  readonly randomImpl?: () => number;
+  readonly maxRetries?: number;
+  readonly baseDelayMs?: number;
+  readonly maxDelayMs?: number;
+}
+
+export interface SyncSessionResult {
+  readonly ok: boolean;
+  readonly attempts: number;
+  readonly status?: number;
+  readonly deduplicated?: boolean;
+}
+
+export function computeBackoffDelayMs(
+  attempt: number,
+  baseDelayMs = 250,
+  maxDelayMs = 8000,
+  randomValue = Math.random()
+): number {
+  const exp = Math.min(maxDelayMs, baseDelayMs * 2 ** Math.max(0, attempt));
+  const jitter = exp * 0.25 * Math.min(1, Math.max(0, randomValue));
+  return Math.round(exp + jitter);
+}
+
+const defaultSleep = (ms: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
+export class HttpSyncAdapter {
+  private readonly baseUrl: string;
+  private readonly getAuthToken: HttpSyncConfig["getAuthToken"];
+  private readonly fetchImpl: typeof fetch;
+  private readonly sleepImpl: (ms: number) => Promise<void>;
+  private readonly randomImpl: () => number;
+  private readonly maxRetries: number;
+  private readonly baseDelayMs: number;
+  private readonly maxDelayMs: number;
+
+  constructor(config: HttpSyncConfig) {
+    this.baseUrl = config.baseUrl.replace(/\/+$/, "");
+    this.getAuthToken = config.getAuthToken;
+    this.fetchImpl = config.fetchImpl ?? fetch;
+    this.sleepImpl = config.sleepImpl ?? defaultSleep;
+    this.randomImpl = config.randomImpl ?? Math.random;
+    this.maxRetries = config.maxRetries ?? 3;
+    this.baseDelayMs = config.baseDelayMs ?? 250;
+    this.maxDelayMs = config.maxDelayMs ?? 8000;
+  }
+
+  public async syncSession(
+    summary: SessionSummaryDTO,
+    profileId: string,
+    errorPolicy: string,
+    keystrokeBatch: readonly KeystrokeEvent[] = []
+  ): Promise<SyncSessionResult> {
+    const body = {
+      session: {
+        session_id: summary.sessionId,
+        profile_id: profileId,
+        capsule_id: summary.capsuleId,
+        error_policy: errorPolicy,
+        gross_wpm: summary.grossWpm,
+        net_wpm: summary.netWpm,
+        accuracy_pct: summary.accuracyPct,
+        integrity_score: summary.integrityScore,
+        is_certifiable: summary.isCertifiable
+      },
+      keystroke_batch: keystrokeBatch.map((k) => ({
+        seq_idx: k.seqIdx,
+        timestamp_ms: k.timestampMs,
+        iki_ms: k.ikiMs,
+        physical_code: k.physicalCode,
+        expected_char: k.expectedChar,
+        actual_char: k.actualChar,
+        is_correct: k.isCorrect,
+        is_dead_key_composed: k.isDeadKeyComposed,
+        caret_index: k.caretIndex,
+        is_correction: Boolean(k.isCorrection)
+      }))
+    };
+
+    return this.postWithBackoff(
+      `${this.baseUrl}/v1/sessions`,
+      body,
+      summary.sessionId
+    );
+  }
+
+  public async mergeGuest(params: {
+    readonly guestId: string;
+    readonly profileId: string;
+    readonly profile: KeyboardProfile;
+    readonly sessions: readonly SessionSummaryDTO[];
+  }): Promise<SyncSessionResult> {
+    const body = {
+      guest_id: params.guestId,
+      profile: {
+        profile_id: params.profileId,
+        physical_standard: params.profile.physical,
+        layout_id: params.profile.layoutId,
+        charset_mode: params.profile.charsetMode,
+        is_default: true
+      },
+      sessions: params.sessions.map((s) => ({
+        session_id: s.sessionId,
+        profile_id: params.profileId,
+        capsule_id: s.capsuleId,
+        error_policy: "flow",
+        gross_wpm: s.grossWpm,
+        net_wpm: s.netWpm,
+        accuracy_pct: s.accuracyPct,
+        integrity_score: s.integrityScore,
+        is_certifiable: s.isCertifiable
+      }))
+    };
+
+    return this.postWithBackoff(
+      `${this.baseUrl}/v1/auth/merge-guest`,
+      body,
+      `merge-${params.guestId}`
+    );
+  }
+
+  private async postWithBackoff(
+    url: string,
+    payload: unknown,
+    idempotencyKey: string
+  ): Promise<SyncSessionResult> {
+    const token = await this.getAuthToken();
+    if (!token) {
+      return { ok: false, attempts: 0, status: 401 };
+    }
+
+    let attempts = 0;
+    for (let retry = 0; retry <= this.maxRetries; retry++) {
+      attempts++;
+      try {
+        const res = await this.fetchImpl(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            "Idempotency-Key": idempotencyKey
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          let deduplicated = false;
+          try {
+            const json = (await res.json()) as { deduplicated?: boolean };
+            deduplicated = Boolean(json.deduplicated);
+          } catch {
+            // response without JSON body
+          }
+          return { ok: true, attempts, status: res.status, deduplicated };
+        }
+
+        // Do not retry non-transient 4xx errors (except 429 Too Many Requests)
+        if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+          return { ok: false, attempts, status: res.status };
+        }
+
+        if (retry < this.maxRetries) {
+          const waitMs = computeBackoffDelayMs(
+            retry,
+            this.baseDelayMs,
+            this.maxDelayMs,
+            this.randomImpl()
+          );
+          await this.sleepImpl(waitMs);
+        } else {
+          return { ok: false, attempts, status: res.status };
+        }
+      } catch {
+        if (retry < this.maxRetries) {
+          const waitMs = computeBackoffDelayMs(
+            retry,
+            this.baseDelayMs,
+            this.maxDelayMs,
+            this.randomImpl()
+          );
+          await this.sleepImpl(waitMs);
+        } else {
+          return { ok: false, attempts };
+        }
+      }
+    }
+
+    return { ok: false, attempts };
+  }
+}

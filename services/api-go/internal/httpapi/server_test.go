@@ -1,0 +1,184 @@
+package httpapi_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/adapters"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/domain"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/httpapi"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/repo"
+)
+
+func newTestServer() (*httpapi.Server, *adapters.NoopTelemetryPublisher) {
+	store := repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
+	pub := adapters.NewNoopTelemetryPublisher()
+	auth := adapters.NewStaticJWTVerifier(map[string]domain.AuthenticatedUser{
+		"valid-jwt": {
+			UserID:      "user-001",
+			Email:       "dev@app-mecanografia.dev",
+			DisplayName: "Roberto Garcia",
+		},
+	})
+	return httpapi.NewServer(store, pub, auth), pub
+}
+
+func TestHealthzAndCapsulesFilter(t *testing.T) {
+	srv, _ := newTestServer()
+
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /healthz, got %d", rec.Code)
+	}
+
+	rec = httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/capsules?track=codigo&lang=en", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on /v1/capsules, got %d", rec.Code)
+	}
+	var body struct {
+		Count    int              `json:"count"`
+		Capsules []domain.Capsule `json:"capsules"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode error: %v", err)
+	}
+	if body.Count != 1 || body.Capsules[0].TrackType != "codigo" {
+		t.Fatalf("expected 1 codigo capsule, got %+v", body)
+	}
+}
+
+func TestAuthMiddlewareRejectsMissingJWT(t *testing.T) {
+	srv, _ := newTestServer()
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/users/me/dashboard", nil))
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 without JWT, got %d", rec.Code)
+	}
+}
+
+func TestMergeGuestACIDAndIdempotency(t *testing.T) {
+	srv, _ := newTestServer()
+
+	payload := domain.MergeGuestRequest{
+		GuestID: "guest-abc",
+		Profile: domain.KeyboardProfile{
+			ProfileID:        "prof-1",
+			PhysicalStandard: "ISO",
+			LayoutID:         "es-LA-qwerty",
+			CharsetMode:      "unicode",
+			IsDefault:        true,
+		},
+		Sessions: []domain.TypingSessionRecord{
+			{
+				SessionID:      "sess-merge-1",
+				CapsuleID:      "11111111-1111-4111-8111-111111111101",
+				ErrorPolicy:    "flow",
+				GrossWPM:       45.0,
+				NetWPM:         42.5,
+				AccuracyPct:    97.5,
+				IntegrityScore: 0.98,
+				IsCertifiable:  true,
+			},
+		},
+	}
+
+	raw, _ := json.Marshal(payload)
+
+	// 1st call inserts 1 session
+	req1 := httptest.NewRequest(http.MethodPost, "/v1/auth/merge-guest", bytes.NewReader(raw))
+	req1.Header.Set("Authorization", "Bearer valid-jwt")
+	rec1 := httptest.NewRecorder()
+	srv.ServeHTTP(rec1, req1)
+	if rec1.Code != http.StatusOK {
+		t.Fatalf("expected 200 on first merge-guest, got %d: %s", rec1.Code, rec1.Body.String())
+	}
+	var resp1 domain.MergeGuestResponse
+	_ = json.Unmarshal(rec1.Body.Bytes(), &resp1)
+	if !resp1.ProfileUpserted || resp1.InsertedCount != 1 || resp1.SkippedCount != 0 {
+		t.Fatalf("unexpected first merge response: %+v", resp1)
+	}
+
+	// 2nd identical retry must be idempotent (0 inserted, 1 skipped)
+	req2 := httptest.NewRequest(http.MethodPost, "/v1/auth/merge-guest", bytes.NewReader(raw))
+	req2.Header.Set("Authorization", "Bearer valid-jwt")
+	rec2 := httptest.NewRecorder()
+	srv.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusOK {
+		t.Fatalf("expected 200 on retry merge-guest, got %d", rec2.Code)
+	}
+	var resp2 domain.MergeGuestResponse
+	_ = json.Unmarshal(rec2.Body.Bytes(), &resp2)
+	if resp2.InsertedCount != 0 || resp2.SkippedCount != 1 {
+		t.Fatalf("expected idempotent retry (0 inserted, 1 skipped), got %+v", resp2)
+	}
+
+	// Dashboard reflects merged session with AIP-148 display_name
+	dashReq := httptest.NewRequest(http.MethodGet, "/v1/users/me/dashboard", nil)
+	dashReq.Header.Set("Authorization", "Bearer valid-jwt")
+	dashRec := httptest.NewRecorder()
+	srv.ServeHTTP(dashRec, dashReq)
+	if dashRec.Code != http.StatusOK {
+		t.Fatalf("expected 200 on dashboard, got %d", dashRec.Code)
+	}
+	var dash domain.UserDashboardResponse
+	_ = json.Unmarshal(dashRec.Body.Bytes(), &dash)
+	if dash.TotalSessions != 1 || dash.DisplayName != "Roberto Garcia" || !dash.BadgeEligible {
+		t.Fatalf("unexpected dashboard payload: %+v", dash)
+	}
+}
+
+func TestCreateSessionIdempotentAndTelemetryPublish(t *testing.T) {
+	srv, pub := newTestServer()
+
+	reqBody := domain.CreateSessionRequest{
+		Session: domain.TypingSessionRecord{
+			SessionID:      "sess-uuid-999",
+			ProfileID:      "prof-1",
+			CapsuleID:      "11111111-1111-4111-8111-111111111101",
+			ErrorPolicy:    "flow",
+			GrossWPM:       60.0,
+			NetWPM:         58.0,
+			AccuracyPct:    98.0,
+			IntegrityScore: 0.95,
+			IsCertifiable:  true,
+		},
+		KeystrokeBatch: []domain.KeystrokeEvent{
+			{SeqIdx: 0, PhysicalCode: "KeyJ", ExpectedChar: "j", ActualChar: "j", IsCorrect: true},
+		},
+	}
+	raw, _ := json.Marshal(reqBody)
+
+	// 1st POST -> 202 Accepted, deduplicated=false
+	r1 := httptest.NewRequest(http.MethodPost, "/v1/sessions", bytes.NewReader(raw))
+	r1.Header.Set("Authorization", "Bearer valid-jwt")
+	r1.Header.Set("Idempotency-Key", "sess-uuid-999")
+	w1 := httptest.NewRecorder()
+	srv.ServeHTTP(w1, r1)
+	if w1.Code != http.StatusAccepted {
+		t.Fatalf("expected 202 Accepted, got %d", w1.Code)
+	}
+	var resp1 domain.CreateSessionResponse
+	_ = json.Unmarshal(w1.Body.Bytes(), &resp1)
+	if !resp1.Accepted || resp1.Deduplicated {
+		t.Fatalf("expected fresh acceptance, got %+v", resp1)
+	}
+	if pub.PublishedCount("sess-uuid-999") != 1 {
+		t.Fatalf("expected 1 keystroke published to TelemetryPublisherPort")
+	}
+
+	// 2nd POST with same session_id -> 202 Accepted, deduplicated=true
+	r2 := httptest.NewRequest(http.MethodPost, "/v1/sessions", bytes.NewReader(raw))
+	r2.Header.Set("Authorization", "Bearer valid-jwt")
+	w2 := httptest.NewRecorder()
+	srv.ServeHTTP(w2, r2)
+	var resp2 domain.CreateSessionResponse
+	_ = json.Unmarshal(w2.Body.Bytes(), &resp2)
+	if !resp2.Accepted || !resp2.Deduplicated {
+		t.Fatalf("expected deduplicated=true on replay, got %+v", resp2)
+	}
+}

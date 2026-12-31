@@ -1,0 +1,57 @@
+// Cloud Run entrypoint for APP-Mecanografia Core API (services/api-go).
+//
+// @adr ADR-0003, ADR-0004, ADR-0006
+package main
+
+import (
+	"context"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/adapters"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/domain"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/httpapi"
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/repo"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	store := repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
+	telemetry := adapters.NewNoopTelemetryPublisher()
+	auth := adapters.NewStaticJWTVerifier(map[string]domain.AuthenticatedUser{
+		"dev-token": {
+			UserID:      "dev-user-001",
+			Email:       "dev@app-mecanografia.dev",
+			DisplayName: "Developer Local",
+		},
+	})
+
+	srv := &http.Server{
+		Addr:              ":" + port,
+		Handler:           httpapi.NewServer(store, telemetry, auth),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	go func() {
+		log.Printf("services/api-go listening on :%s", port)
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatalf("server error: %v", err)
+		}
+	}()
+
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, syscall.SIGINT, syscall.SIGTERM)
+	<-stop
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(ctx)
+}

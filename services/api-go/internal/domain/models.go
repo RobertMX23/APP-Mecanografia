@@ -1,0 +1,127 @@
+// Package domain defines Contract-First DTOs and entities aligned with
+// contracts/sql/001_init.sql, contracts/openapi/v1.yaml, and Google AIP-148.
+//
+// @adr ADR-0003, ADR-0004, ADR-0006
+// @contract contracts/openapi/v1.yaml
+package domain
+
+import "time"
+
+// Capsule represents a normalized typing exercise (AIP-148: title, create_time, etag).
+type Capsule struct {
+	CapsuleID        string    `json:"capsule_id"`
+	Title            string    `json:"title"`
+	TrackType        string    `json:"track_type"`
+	Language         string    `json:"language"`
+	CharsetMode      string    `json:"charset_mode"`
+	DifficultyLevel  int       `json:"difficulty_level"`
+	ValidateNewlines bool      `json:"validate_newlines"`
+	RawTextNFC       string    `json:"raw_text_nfc"`
+	GraphemeCount    int       `json:"grapheme_count"`
+	SourceType       string    `json:"source_type"`
+	CreateTime       time.Time `json:"create_time"`
+	ETag             string    `json:"etag"`
+}
+
+// CapsuleFilter models GET /v1/capsules query parameters.
+type CapsuleFilter struct {
+	Track      string
+	Language   string
+	Difficulty int
+}
+
+// KeyboardProfile matches contracts/sql/001_init.sql keyboard_profiles.
+type KeyboardProfile struct {
+	ProfileID        string `json:"profile_id"`
+	PhysicalStandard string `json:"physical_standard"` // ANSI | ISO | JIS
+	LayoutID         string `json:"layout_id"`
+	CharsetMode      string `json:"charset_mode"` // ascii | unicode
+	IsDefault        bool   `json:"is_default"`
+}
+
+// TypingSessionRecord matches contracts/sql/001_init.sql typing_sessions.
+type TypingSessionRecord struct {
+	SessionID      string    `json:"session_id"`
+	UserID         string    `json:"user_id,omitempty"`
+	GuestID        string    `json:"guest_id,omitempty"`
+	ProfileID      string    `json:"profile_id"`
+	CapsuleID      string    `json:"capsule_id"`
+	ErrorPolicy    string    `json:"error_policy"`
+	GrossWPM       float64   `json:"gross_wpm"`
+	NetWPM         float64   `json:"net_wpm"`
+	AccuracyPct    float64   `json:"accuracy_pct"`
+	IntegrityScore float64   `json:"integrity_score"`
+	IsCertifiable  bool      `json:"is_certifiable"`
+	CreateTime     time.Time `json:"create_time"`
+}
+
+// KeystrokeEvent mirrors KeystrokeEvent in contracts/schemas/session-dto.schema.json.
+type KeystrokeEvent struct {
+	SeqIdx            int     `json:"seq_idx"`
+	TimestampMs       float64 `json:"timestamp_ms"`
+	IKIMs             float64 `json:"iki_ms"`
+	PhysicalCode      string  `json:"physical_code"`
+	ExpectedChar      string  `json:"expected_char"`
+	ActualChar        string  `json:"actual_char"`
+	IsCorrect         bool    `json:"is_correct"`
+	IsDeadKeyComposed bool    `json:"is_dead_key_composed"`
+	CaretIndex        int     `json:"caret_index"`
+	IsCorrection      bool    `json:"is_correction,omitempty"`
+}
+
+// MergeGuestRequest matches POST /v1/auth/merge-guest.
+type MergeGuestRequest struct {
+	GuestID  string                `json:"guest_id"`
+	Profile  KeyboardProfile       `json:"profile"`
+	Sessions []TypingSessionRecord `json:"sessions"`
+}
+
+// MergeGuestResponse summarizes an idempotent ACID guest migration.
+type MergeGuestResponse struct {
+	GuestID        string    `json:"guest_id"`
+	ProfileUpserted bool     `json:"profile_upserted"`
+	InsertedCount  int       `json:"inserted_count"`
+	SkippedCount   int       `json:"skipped_count"`
+	UpdateTime     time.Time `json:"update_time"`
+}
+
+// CreateSessionRequest matches POST /v1/sessions.
+type CreateSessionRequest struct {
+	Session        TypingSessionRecord `json:"session"`
+	KeystrokeBatch []KeystrokeEvent    `json:"keystroke_batch,omitempty"`
+}
+
+// CreateSessionResponse is returned with HTTP 202 Accepted.
+type CreateSessionResponse struct {
+	SessionID  string    `json:"session_id"`
+	Accepted   bool      `json:"accepted"`
+	Deduplicated bool    `json:"deduplicated"`
+	CreateTime time.Time `json:"create_time"`
+}
+
+// WeakKeyStat represents an entry in weak_key_profiles.
+type WeakKeyStat struct {
+	BigramKey string  `json:"bigram_key"`
+	AvgIKIMs  float64 `json:"avg_iki_ms"`
+	ErrorRate float64 `json:"error_rate"`
+}
+
+// UserDashboardResponse matches GET /v1/users/me/dashboard (AIP-148: display_name, update_time).
+type UserDashboardResponse struct {
+	UserID            string        `json:"user_id"`
+	DisplayName       string        `json:"display_name"`
+	TotalSessions     int           `json:"total_sessions"`
+	AvgNetWPM         float64       `json:"avg_net_wpm"`
+	AvgAccuracyPct    float64       `json:"avg_accuracy_pct"`
+	BestNetWPM        float64       `json:"best_net_wpm"`
+	BadgeEligible     bool          `json:"badge_eligible"`
+	WeakKeys          []WeakKeyStat `json:"weak_keys"`
+	UpdateTime        time.Time     `json:"update_time"`
+}
+
+// AuthenticatedUser represents a verified GCP Identity Platform principal.
+type AuthenticatedUser struct {
+	UserID      string
+	Email       string
+	DisplayName string
+}

@@ -1,0 +1,240 @@
+// Package repo implements RepositoryPort and codifies the exact SQL statements
+// governed by contracts/sql/001_init.sql (Contract-First — ADR-0004, ADR-0006).
+package repo
+
+import (
+	"context"
+	"errors"
+	"math"
+	"sync"
+	"time"
+
+	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/domain"
+)
+
+// Canonical SQL statements synchronized 1:1 with contracts/sql/001_init.sql.
+const (
+	SQLUpsertKeyboardProfile = `
+INSERT INTO keyboard_profiles (profile_id, user_id, physical_standard, layout_id, charset_mode, is_default)
+VALUES ($1, $2, $3, $4, $5, $6)
+ON CONFLICT (profile_id) DO UPDATE
+SET physical_standard = EXCLUDED.physical_standard,
+    layout_id = EXCLUDED.layout_id,
+    charset_mode = EXCLUDED.charset_mode,
+    is_default = EXCLUDED.is_default;`
+
+	SQLInsertTypingSessionIdempotent = `
+INSERT INTO typing_sessions (
+    session_id, user_id, guest_id, profile_id, capsule_id,
+    error_policy, gross_wpm, net_wpm, accuracy_pct,
+    integrity_score, is_certifiable, completed_at
+)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+ON CONFLICT (session_id) DO NOTHING;`
+)
+
+var (
+	ErrInvalidProfile = errors.New("keyboard profile requires profile_id, physical_standard, layout_id, charset_mode")
+	ErrMissingSession = errors.New("session_id and capsule_id are required")
+)
+
+// InMemoryRepository provides a thread-safe ACID reference implementation of
+// RepositoryPort for local development and deterministic CI tests.
+type InMemoryRepository struct {
+	mu       sync.RWMutex
+	capsules []domain.Capsule
+	profiles map[string]domain.KeyboardProfile
+	sessions map[string]domain.TypingSessionRecord
+	weakKeys map[string][]domain.WeakKeyStat
+}
+
+// NewInMemoryRepository initializes the repository with seed capsules.
+func NewInMemoryRepository(seed []domain.Capsule) *InMemoryRepository {
+	copied := make([]domain.Capsule, len(seed))
+	copy(copied, seed)
+	return &InMemoryRepository{
+		capsules: copied,
+		profiles: make(map[string]domain.KeyboardProfile),
+		sessions: make(map[string]domain.TypingSessionRecord),
+		weakKeys: make(map[string][]domain.WeakKeyStat),
+	}
+}
+
+func (r *InMemoryRepository) ListCapsules(_ context.Context, filter domain.CapsuleFilter) ([]domain.Capsule, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	out := make([]domain.Capsule, 0, len(r.capsules))
+	for _, c := range r.capsules {
+		if filter.Track != "" && c.TrackType != filter.Track {
+			continue
+		}
+		if filter.Language != "" && c.Language != filter.Language {
+			continue
+		}
+		if filter.Difficulty > 0 && c.DifficultyLevel != filter.Difficulty {
+			continue
+		}
+		out = append(out, c)
+	}
+	return out, nil
+}
+
+// MergeGuestACID enforces ADR-0004 / ATAM ACID order:
+// 1) UPSERT keyboard_profiles BEFORE inserting sessions (prevents FK violation).
+// 2) INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING (idempotent retries).
+func (r *InMemoryRepository) MergeGuestACID(_ context.Context, userID string, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error) {
+	if req.Profile.ProfileID == "" || req.Profile.PhysicalStandard == "" || req.Profile.LayoutID == "" || req.Profile.CharsetMode == "" {
+		return domain.MergeGuestResponse{}, ErrInvalidProfile
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	// Step 1: UPSERT keyboard_profiles first
+	r.profiles[req.Profile.ProfileID] = req.Profile
+
+	// Step 2: INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING
+	inserted := 0
+	skipped := 0
+	for _, s := range req.Sessions {
+		if s.SessionID == "" {
+			continue
+		}
+		if _, exists := r.sessions[s.SessionID]; exists {
+			skipped++
+			continue
+		}
+		s.UserID = userID
+		s.GuestID = req.GuestID
+		if s.ProfileID == "" {
+			s.ProfileID = req.Profile.ProfileID
+		}
+		if s.CreateTime.IsZero() {
+			s.CreateTime = time.Now().UTC()
+		}
+		r.sessions[s.SessionID] = s
+		inserted++
+	}
+
+	return domain.MergeGuestResponse{
+		GuestID:         req.GuestID,
+		ProfileUpserted: true,
+		InsertedCount:   inserted,
+		SkippedCount:    skipped,
+		UpdateTime:      time.Now().UTC(),
+	}, nil
+}
+
+// InsertSessionIdempotent persists a completed session idempotently by session_id UUID.
+func (r *InMemoryRepository) InsertSessionIdempotent(_ context.Context, userID string, session domain.TypingSessionRecord) (bool, error) {
+	if session.SessionID == "" || session.CapsuleID == "" {
+		return false, ErrMissingSession
+	}
+
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if _, exists := r.sessions[session.SessionID]; exists {
+		return false, nil
+	}
+	session.UserID = userID
+	if session.CreateTime.IsZero() {
+		session.CreateTime = time.Now().UTC()
+	}
+	r.sessions[session.SessionID] = session
+	return true, nil
+}
+
+// GetUserDashboard aggregates metrics for GET /v1/users/me/dashboard (AIP-148).
+func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.AuthenticatedUser) (domain.UserDashboardResponse, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	var (
+		total    int
+		sumWPM   float64
+		sumAcc   float64
+		bestWPM  float64
+		eligible bool
+	)
+
+	for _, s := range r.sessions {
+		if s.UserID != user.UserID {
+			continue
+		}
+		total++
+		sumWPM += s.NetWPM
+		sumAcc += s.AccuracyPct
+		if s.NetWPM > bestWPM {
+			bestWPM = s.NetWPM
+		}
+		if s.IsCertifiable && s.IntegrityScore >= 0.85 && s.AccuracyPct >= 95.0 {
+			eligible = true
+		}
+	}
+
+	avgWPM := 0.0
+	avgAcc := 0.0
+	if total > 0 {
+		avgWPM = math.Round((sumWPM/float64(total))*100) / 100
+		avgAcc = math.Round((sumAcc/float64(total))*100) / 100
+	}
+
+	wk := r.weakKeys[user.UserID]
+	if wk == nil {
+		wk = []domain.WeakKeyStat{}
+	}
+
+	displayName := user.DisplayName
+	if len(displayName) > 63 {
+		displayName = displayName[:63]
+	}
+
+	return domain.UserDashboardResponse{
+		UserID:         user.UserID,
+		DisplayName:    displayName,
+		TotalSessions:  total,
+		AvgNetWPM:      avgWPM,
+		AvgAccuracyPct: avgAcc,
+		BestNetWPM:     bestWPM,
+		BadgeEligible:  eligible,
+		WeakKeys:       wk,
+		UpdateTime:     time.Now().UTC(),
+	}, nil
+}
+
+// DefaultSeedCapsules provides MVP capsules for local runs and contract tests.
+func DefaultSeedCapsules() []domain.Capsule {
+	now := time.Date(2026, 12, 30, 0, 0, 0, 0, time.UTC)
+	return []domain.Capsule{
+		{
+			CapsuleID:        "11111111-1111-4111-8111-111111111101",
+			Title:            "Fila guía: calentamiento rápido (jjj fff)",
+			TrackType:        "fundamentos",
+			Language:         "es",
+			CharsetMode:      "unicode",
+			DifficultyLevel:  1,
+			ValidateNewlines: false,
+			RawTextNFC:       "jjj fff jfj kkk ddd kdk asdf jklñ fjdk slañ jjj kkk",
+			GraphemeCount:    51,
+			SourceType:       "seed",
+			CreateTime:       now,
+			ETag:             "W/\"cap-fund-1-v1\"",
+		},
+		{
+			CapsuleID:        "11111111-1111-4111-8111-111111111102",
+			Title:            "C: punteros y bucle seguro",
+			TrackType:        "codigo",
+			Language:         "en",
+			CharsetMode:      "ascii",
+			DifficultyLevel:  5,
+			ValidateNewlines: true,
+			RawTextNFC:       "for (size_t i = 0; i < n; ++i) { sum += arr[i]; }",
+			GraphemeCount:    49,
+			SourceType:       "seed",
+			CreateTime:       now,
+			ETag:             "W/\"cap-code-1-v1\"",
+		},
+	}
+}

@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.13`  
+**Versión:** `v1.0.14`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -80,3 +80,4 @@
 | `v1.0.11` | 2026-12-31 | Baseline | Agregado **Ghost Hook (`UX-09`)** en `SessionSummary.tsx`: banner semántico de 4 estados (`new_record_saved`, `guest_victory_hook` con CTA de registro, `speed_without_accuracy` y `ghost_won`). |
 | `v1.0.12` | 2026-12-31 | Baseline | **Ghost en Nivel Superior (`UX-10`):** marcador flotante `👻` con puntero sobre la línea (`offsetTop - 22px`, `line-height: 2.05`), selector de modo (`Off` / `Tu récord` / `Pacer 45` / `Pacer 60`) y badge `🏆 XX WPM` por ejercicio. |
 | `v1.0.13` | 2026-12-31 | Baseline | Sincronizado con `BUG-016` (`728c42e`): cliente web `apps/web` enruta `/v1/` same-origin vía Nginx hacia `api-go:8080` (0 latencia CORS). |
+| `v1.0.14` | 2026-12-31 | Baseline | Sincronizado con `T-44` (`9aeb477`, `v1.1.0`): vista dedicada `BadgesView.tsx` (Modo Certificación Oficial con banner TTL, tarjetas Open Badges 3.0, botón "Añadir a LinkedIn" y verificador público Ed25519 `0` PII). |

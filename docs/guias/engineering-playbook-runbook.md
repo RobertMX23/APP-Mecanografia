@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.6.0`  
+**Versión:** `v1.7.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -273,6 +273,19 @@ flowchart LR
 
 ---
 
+### `KB-014` — Integración LinkedIn *Add-to-Profile* (Open Badges 3.0) y Auditoría Estadística Batch IKI (`NFR-07`)
+* **Disciplina:** Frontend Engineering + Cybersecurity / Anti-Cheat Analytics (`analytics-py`)
+* **Tema teórico:** *Verifiable Credential Distribution (LinkedIn Certification Deep-Links) & Offline Statistical Anomaly Detection (Coefficient of Variation & Interval Repetition)*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** LinkedIn Developers — *Add to Profile Certifications URL Spec* (https://addtoprofile.linkedin.com/) y 1EdTech — *Open Badges 3.0 Verification Guide* (https://www.imsglobal.org/spec/ob/v3p0/).
+  2. **Libro de Referencia:** *Practical Statistics for Data Scientists* — Peter Bruce & Andrew Bruce (O'Reilly, Cap. 1 *Variability & Dispersion Metrics*) y *Keystroke Dynamics Biometrics* (IEEE / NIST SP 800-63B).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Serverless Data Processing with Cloud Run Jobs & BigQuery* y Coursera — *Statistics with Python Specialization*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [linkedin.ts](../../apps/web/src/utils/linkedin.ts) y [BadgesView.tsx](../../apps/web/src/views/BadgesView.tsx) generan enlaces `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&...` con `certId`, `certUrl` y `0` PII; en paralelo, [iki_auditor.py](../../services/analytics-py/src/analytics_py/iki_auditor.py) ejecuta auditoría batch sobre telemetría OLAP (`--audit-iki` / `--audit-stdin`) evaluando coeficiente de variación (`cv`), razón de intervalos idénticos y detección de macros/bots superhumanos.
+  * **Evidencia V&V:** `34/34` Vitest + `13/13` Go + `10/10` pytest + `9/9` E2E PostgreSQL real + release tag **`v1.1.0`** · Commit `9aeb477`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -284,3 +297,4 @@ flowchart LR
 | `v1.4.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-011`** (Ghost Caret GPU `translate3d` en `rAF`, `0` re-renders y búsqueda binaria `O(log N)` — `T-41`, `f1f39c2`). |
 | `v1.5.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-012`** (Consumo atómico SQL `UPDATE ... RETURNING`, prevención TOCTOU y `409 Conflict` — `T-42`, `ce0e8df`). |
 | `v1.6.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-013`** (Firma Ed25519 Open Badges 3.0, JSON canónico sobre PostgreSQL `JSONB` y evaluación anti-bot IKI síncrona `< 50 ms` — `T-43`, `a58fb9c`). |
+| `v1.7.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-014`** (LinkedIn Add-to-Profile Open Badges 3.0 + Auditoría Batch Estadística IKI `NFR-07` — `T-44`, `9aeb477`, cierre Fase 2 `v1.1.0`). |

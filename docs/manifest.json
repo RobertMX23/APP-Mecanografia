@@ -1,6 +1,6 @@
 {
-  "fingerprint": "362e2c299d619958",
-  "generatedAt": "2026-12-31T20:41:07.306243+00:00",
+  "fingerprint": "4876d26534486367",
+  "generatedAt": "2026-12-31T20:53:39.456462+00:00",
   "totalDocs": 36,
   "totalDiagrams": 17,
   "docs": [
@@ -198,7 +198,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.13",
+      "version": "v1.0.14",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "9be860e",
@@ -218,10 +218,10 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.12",
+      "version": "v1.0.13",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "91f18c6",
+      "gitSha": "306f65b",
       "diagramCount": 0
     },
     {
@@ -238,20 +238,20 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.6.0",
+      "version": "v1.7.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "91f18c6",
+      "gitSha": "306f65b",
       "diagramCount": 1
     },
     {
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.13.0",
+      "version": "v1.14.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "91f18c6",
+      "gitSha": "306f65b",
       "diagramCount": 0
     },
     {
@@ -348,10 +348,10 @@
       "path": "docs/pm/sprint-06.md",
       "folder": "pm",
       "label": "Plan de Sprint 6 (Cierre Fase 2 — V1.1) — Certificación Antifraude (`409 Conflict`), Firma Ed25519 (Open Badges 3.0) y LinkedIn",
-      "version": "v1.2.0",
-      "status": "En progreso",
+      "version": "v2.0.0",
+      "status": "Completado",
       "updatedAt": "2026-12-31",
-      "gitSha": "91f18c6",
+      "gitSha": "306f65b",
       "diagramCount": 0
     },
     {
@@ -580,7 +580,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.6.0",
+      "version": "v1.7.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-31",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

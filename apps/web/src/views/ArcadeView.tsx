@@ -3,14 +3,19 @@
  * @contract docs/pm/sprint-07.md (T-45: SRS + weak_key_profiles injection)
  */
 
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import {
+  ARCADE_TIER_SPECS,
   ArcadeEngine,
+  computeUserArcadeTier,
   type ArcadeMode,
-  type ArcadeSnapshot
+  type ArcadeSnapshot,
+  type ArcadeTier,
+  type UserArcadeProgressInput
 } from "../arcade/arcade-engine.js";
 
 export interface ArcadeViewProps {
+  readonly userProgress: () => UserArcadeProgressInput;
   readonly weakBigrams: () => readonly string[];
   readonly isAuthenticated: () => boolean;
   readonly onGameOver?: (snap: ArcadeSnapshot) => void;
@@ -49,8 +54,16 @@ function saveHighScore(mode: ArcadeMode, score: number): Record<ArcadeMode, numb
 
 export function ArcadeView(props: ArcadeViewProps) {
   const [mode, setMode] = createSignal<ArcadeMode>("wordtris");
+  const [tierSelection, setTierSelection] = createSignal<"auto" | ArcadeTier>("auto");
+  const autoTier = createMemo<ArcadeTier>(() => computeUserArcadeTier(props.userProgress()));
+  const activeTier = createMemo<ArcadeTier>(() => {
+    const sel = tierSelection();
+    return sel === "auto" ? autoTier() : sel;
+  });
+  const activeTierSpec = createMemo(() => ARCADE_TIER_SPECS[activeTier()]);
+
   const [highScores, setHighScores] = createSignal<Record<ArcadeMode, number>>(loadHighScores());
-  const engine = new ArcadeEngine("wordtris", props.weakBigrams());
+  const engine = new ArcadeEngine("wordtris", props.weakBigrams(), Math.random, activeTier());
   const [snap, setSnap] = createSignal<ArcadeSnapshot>(engine.getSnapshot());
   const [errorFlash, setErrorFlash] = createSignal(false);
 
@@ -59,10 +72,10 @@ export function ArcadeView(props: ArcadeViewProps) {
   let lastFrameTs = 0;
   let reportedGameOver = false;
 
-  const startGame = (nextMode: ArcadeMode = mode()) => {
+  const startGame = (nextMode: ArcadeMode = mode(), nextTier: ArcadeTier = activeTier()) => {
     setMode(nextMode);
     reportedGameOver = false;
-    const nextSnap = engine.start(nextMode, props.weakBigrams());
+    const nextSnap = engine.start(nextMode, props.weakBigrams(), nextTier);
     setSnap(nextSnap);
   };
 
@@ -246,6 +259,28 @@ export function ArcadeView(props: ArcadeViewProps) {
           </p>
         </div>
         <div class="arcade-mode-switch">
+          <select
+            class="select-control"
+            aria-label="Nivel adaptativo Arcade"
+            value={String(tierSelection())}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              const nextSel = v === "auto" ? "auto" : (Number(v) as ArcadeTier);
+              setTierSelection(nextSel);
+              if (snap().status === "PLAYING" || snap().status === "PAUSED") {
+                startGame(mode(), nextSel === "auto" ? autoTier() : nextSel);
+              }
+            }}
+          >
+            <option value="auto">
+              🎯 Auto ({ARCADE_TIER_SPECS[autoTier()].label} · {Math.round(props.userProgress().avgNetWpm)} WPM)
+            </option>
+            <option value="1">Tier 1 · Fila Guía (ASDF·JKLÑ)</option>
+            <option value="2">Tier 2 · Alcance Medio</option>
+            <option value="3">Tier 3 · Fluidez Unicode (tildes/ñ)</option>
+            <option value="4">Tier 4 · Developer</option>
+            <option value="5">Tier 5 · Pro / AI-Era</option>
+          </select>
           <button
             type="button"
             class={`chip${mode() === "wordtris" ? " active" : ""}`}
@@ -311,17 +346,18 @@ export function ArcadeView(props: ArcadeViewProps) {
         </div>
       </div>
 
-      {/* Weak Keys IKI Chips */}
+      {/* Weak Keys IKI Chips + Active Tier */}
       <div class="arcade-weak-bar">
-        <span class="arcade-weak-title">
-          {props.weakBigrams().length > 0
-            ? "🎯 Bigramas débiles IKI inyectados (analytics-py):"
-            : "🎯 Inyección adaptativa lista (completa sesiones para perfilar tus bigramas IKI):"}
+        <span class="mode-tag cyan">
+          {activeTierSpec().label} ({tierSelection() === "auto" ? "Auto" : "Manual"})
         </span>
-        <Show
-          when={props.weakBigrams().length > 0}
-          fallback={<span class="mode-tag">Pool adaptativo estándar</span>}
-        >
+        <span class="arcade-weak-title">
+          {activeTierSpec().description} ·{" "}
+          {props.weakBigrams().length > 0
+            ? "Bigramas IKI activos:"
+            : "Completa sesiones para perfilar bigramas IKI"}
+        </span>
+        <Show when={props.weakBigrams().length > 0}>
           <For each={props.weakBigrams().slice(0, 6)}>
             {(bg) => <span class="mode-tag amber">{bg}</span>}
           </For>

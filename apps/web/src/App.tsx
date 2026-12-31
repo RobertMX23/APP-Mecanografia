@@ -682,6 +682,26 @@ export function App() {
 
           <Match when={activeView() === "arcade"}>
             <ArcadeView
+              userProgress={() => {
+                const dash = remoteDashboard();
+                const hist = recentHistory();
+                const localAvgWpm =
+                  hist.length > 0
+                    ? hist.reduce((acc, s) => acc + s.summary.netWpm, 0) / hist.length
+                    : 0;
+                const completedIds = new Set([
+                  ...(dash?.completed_capsule_ids ?? []),
+                  ...hist.map((s) => s.summary.capsuleId)
+                ]);
+                const hasCodeOrAi = [...completedIds].some(
+                  (id) => id.includes("code") || id.includes("cod") || id.includes("ai")
+                );
+                return {
+                  avgNetWpm: dash && dash.total_sessions > 0 ? dash.avg_net_wpm : localAvgWpm,
+                  totalSessions: Math.max(dash?.total_sessions ?? 0, hist.length),
+                  hasCodeOrAiProgress: hasCodeOrAi
+                };
+              }}
               weakBigrams={() =>
                 (remoteDashboard()?.weak_keys ?? []).map((w) => w.bigram_key)
               }
@@ -689,7 +709,7 @@ export function App() {
               onGameOver={(snap) => {
                 if (authUser() && snap.clearedCount > 0) {
                   setSyncNotice(
-                    `Arcade ${snap.mode}: ${snap.score} pts (${snap.clearedCount} bloques)`
+                    `Arcade ${snap.mode} (${snap.tierLabel}): ${snap.score} pts (${snap.clearedCount} bloques)`
                   );
                 }
               }}

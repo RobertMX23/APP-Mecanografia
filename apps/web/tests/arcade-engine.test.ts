@@ -1,11 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { ArcadeEngine } from "../src/arcade/arcade-engine.js";
+import {
+  ArcadeEngine,
+  buildCombinatorialDrill,
+  computeUserArcadeTier
+} from "../src/arcade/arcade-engine.js";
 
-describe("WordTris / CodeTris ArcadeEngine (T-45)", () => {
+describe("WordTris / CodeTris ArcadeEngine (T-45 + T-45.1 Adaptive Tier)", () => {
+  it("computes adaptive user tier (1..5) from WPM, sessions, and advanced track progress", () => {
+    expect(computeUserArcadeTier({ avgNetWpm: 18, totalSessions: 1 })).toBe(1);
+    expect(computeUserArcadeTier({ avgNetWpm: 30, totalSessions: 3 })).toBe(2);
+    expect(computeUserArcadeTier({ avgNetWpm: 44, totalSessions: 5 })).toBe(3);
+    expect(computeUserArcadeTier({ avgNetWpm: 58, totalSessions: 8 })).toBe(4);
+    expect(
+      computeUserArcadeTier({ avgNetWpm: 68, totalSessions: 10, hasCodeOrAiProgress: true })
+    ).toBe(5);
+  });
+
   it("locks onto a falling block, destroys it on completion, and increments score & combo", () => {
-    const engine = new ArcadeEngine("wordtris", [], () => 0.2);
-    const snap0 = engine.start("wordtris", []);
+    const engine = new ArcadeEngine("wordtris", [], () => 0.2, 2);
+    const snap0 = engine.start("wordtris", [], 2);
     expect(snap0.status).toBe("PLAYING");
+    expect(snap0.tier).toBe(2);
     expect(snap0.blocks.length).toBe(1);
 
     const word = snap0.blocks[0]!.text;
@@ -25,22 +40,24 @@ describe("WordTris / CodeTris ArcadeEngine (T-45)", () => {
     expect(snap1.score).toBeGreaterThan(0);
   });
 
-  it("injects weak_key_profiles bigrams into falling blocks", () => {
-    // randomFn = 0.1 ensures weak-key branch (< 0.55) always triggers
-    const engine = new ArcadeEngine("wordtris", ["ñ->a"], () => 0.1);
-    const snap = engine.start("wordtris", ["ñ->a"]);
+  it("injects weak_key_profiles bigrams and synthesizes combinatorial drills when needed", () => {
+    // Tier 1 home-row pool with unusual bigram "z->x" -> must synthesize combinatorial drill
+    const engine = new ArcadeEngine("wordtris", ["z->x"], () => 0.1, 1);
+    const snap = engine.start("wordtris", ["z->x"], 1);
     const block = snap.blocks[0]!;
     expect(block.isWeakKeyInjected).toBe(true);
-    expect(block.bigramTag).toBe("ñ->a");
-    expect(block.text.toLowerCase()).toMatch(/[ña]/);
+    expect(block.isCombinatorial).toBe(true);
+    expect(block.bigramTag).toBe("z->x");
+    expect(block.text).toBe("zxz");
+
+    expect(buildCombinatorialDrill("f->ñ", 2, () => 0.1)).toBe("fñfñ");
   });
 
   it("triggers SRS retry and deducts life when a block hits the floor", () => {
-    const engine = new ArcadeEngine("codetris", [], () => 0.7);
-    const snap0 = engine.start("codetris", []);
+    const engine = new ArcadeEngine("codetris", [], () => 0.7, 3);
+    const snap0 = engine.start("codetris", [], 3);
     const missedText = snap0.blocks[0]!.text;
 
-    // Advance time until the block crosses yNorm >= 1.0
     for (let i = 0; i < 200; i++) {
       const s = engine.step(0.1);
       if (s.lives < 3) break;
@@ -48,7 +65,6 @@ describe("WordTris / CodeTris ArcadeEngine (T-45)", () => {
     const afterMiss = engine.getSnapshot();
     expect(afterMiss.lives).toBe(2);
 
-    // Next spawned block MUST be the SRS retry of missedText
     const retryBlock = engine.spawnBlock();
     expect(retryBlock.isSrsRetry).toBe(true);
     expect(retryBlock.text).toBe(missedText);

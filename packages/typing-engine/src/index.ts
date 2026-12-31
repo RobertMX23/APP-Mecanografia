@@ -8,4 +8,5 @@ export * from "./ports.js";
 export * from "./normalizer.js";
 export * from "./metrics.js";
 export * from "./integrity.js";
+export * from "./ghost.js";
 export { TypingSessionEngine } from "./session-engine.js";

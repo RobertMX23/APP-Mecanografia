@@ -16,7 +16,10 @@ import {
 } from "@app-mecanografia/keyboard-layouts";
 import {
   TypingSessionEngine,
+  buildGhostFromKeystrokes,
+  buildPacerGhost,
   type ErrorPolicy,
+  type GhostTrackDTO,
   type KeyboardProfile,
   type SessionMetricsDTO,
   type SessionStatus
@@ -105,6 +108,43 @@ export function App() {
   const [authGateReason, setAuthGateReason] = createSignal<string | null>(null);
   const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
   const [remoteDashboard, setRemoteDashboard] = createSignal<RemoteDashboardDTO | null>(null);
+  const [ghostEnabled, setGhostEnabled] = createSignal<boolean>(true);
+  const [ghostVersion, setGhostVersion] = createSignal<number>(0);
+
+  const GHOST_STORAGE_KEY = "app_mecanografia_ghosts_v1";
+  const loadSavedGhost = (capsuleId: string): GhostTrackDTO | null => {
+    try {
+      const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
+      if (!raw) return null;
+      const map = JSON.parse(raw) as Record<string, GhostTrackDTO>;
+      return map[capsuleId] ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const savePersonalGhost = (ghost: GhostTrackDTO) => {
+    try {
+      const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
+      const map = raw ? (JSON.parse(raw) as Record<string, GhostTrackDTO>) : {};
+      const prev = map[ghost.capsuleId];
+      if (!prev || ghost.netWpm > prev.netWpm) {
+        map[ghost.capsuleId] = ghost;
+        window.localStorage.setItem(GHOST_STORAGE_KEY, JSON.stringify(map));
+        setGhostVersion((v) => v + 1);
+      }
+    } catch {
+      // ignore quota errors in private mode
+    }
+  };
+
+  const activeGhostTrack = createMemo<GhostTrackDTO | null>(() => {
+    ghostVersion();
+    const cap = activeCapsule();
+    const saved = loadSavedGhost(cap.capsuleId);
+    if (saved && saved.keyframes.length >= 2) return saved;
+    const targetWpm = cap.difficultyLevel >= 4 ? 55 : 45;
+    return buildPacerGhost(cap.capsuleId, graphemes().length, targetWpm);
+  });
 
   const userRole = (): UserRole => (authUser() !== null ? "registered" : "guest");
 
@@ -210,6 +250,19 @@ export function App() {
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
+    // T-41: guardar Ghost personal si supera récord con precisión >= 90%
+    if (saved.summary.accuracyPct >= 90 && saved.summary.netWpm > 0) {
+      const events = engine.getState().keystrokes;
+      if (events.length >= 2) {
+        const personalGhost = buildGhostFromKeystrokes(
+          saved.summary.capsuleId,
+          saved.summary.netWpm,
+          events,
+          `Tu récord (${saved.summary.netWpm.toFixed(0)} WPM)`
+        );
+        savePersonalGhost(personalGhost);
+      }
+    }
     if (authUser()) {
       void httpSync
         .syncSession(saved.summary, `prof-${physical()}-${layoutId()}`, policy())
@@ -571,6 +624,9 @@ export function App() {
                 caretIndex={caretIndex}
                 status={status}
                 shake={shake}
+                ghostTrack={activeGhostTrack}
+                ghostEnabled={ghostEnabled}
+                onToggleGhost={() => setGhostEnabled((v) => !v)}
               />
             </Show>
 

@@ -182,3 +182,21 @@ func TestCreateSessionIdempotentAndTelemetryPublish(t *testing.T) {
 		t.Fatalf("expected deduplicated=true on replay, got %+v", resp2)
 	}
 }
+
+func TestGetGhostTrackEndpoint(t *testing.T) {
+	srv, _ := newTestServer()
+	req := httptest.NewRequest(http.MethodGet, "/v1/ghosts/seed-fund-01", nil)
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for GET /v1/ghosts/{capsuleId}, got %d", w.Code)
+	}
+	var ghost domain.GhostTrackResponse
+	if err := json.Unmarshal(w.Body.Bytes(), &ghost); err != nil {
+		t.Fatalf("decode ghost response: %v", err)
+	}
+	if ghost.CapsuleID != "seed-fund-01" || ghost.NetWPM <= 0 || len(ghost.Keyframes) < 2 {
+		t.Fatalf("unexpected ghost track response: %+v", ghost)
+	}
+}

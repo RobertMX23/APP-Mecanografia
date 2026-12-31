@@ -121,6 +121,23 @@ type UserDashboardResponse struct {
 	UpdateTime          time.Time             `json:"update_time"`
 }
 
+// GhostKeyframe represents a single timestamped caret position in a GhostTrack timeline.
+type GhostKeyframe struct {
+	ElapsedMs  int `json:"elapsed_ms"`
+	CaretIndex int `json:"caret_index"`
+}
+
+// GhostTrackResponse matches GET /v1/ghosts/{capsuleId} (001_init.sql ghost_tracks + AIP-148).
+type GhostTrackResponse struct {
+	GhostID         string          `json:"ghost_id"`
+	CapsuleID       string          `json:"capsule_id"`
+	NetWPM          float64         `json:"net_wpm"`
+	Label           string          `json:"label"`
+	TimelineBlobURI string          `json:"timeline_blob_uri"`
+	Keyframes       []GhostKeyframe `json:"keyframes"`
+	UpdateTime      time.Time       `json:"update_time"`
+}
+
 // AuthenticatedUser represents a verified GCP Identity Platform principal.
 type AuthenticatedUser struct {
 	UserID      string

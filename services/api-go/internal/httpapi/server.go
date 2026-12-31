@@ -42,6 +42,7 @@ func NewServer(
 
 	s.mux.HandleFunc("GET /healthz", s.handleHealthz)
 	s.mux.HandleFunc("GET /v1/capsules", s.handleListCapsules)
+	s.mux.HandleFunc("GET /v1/ghosts/{capsuleId}", s.handleGetGhost)
 	s.mux.Handle("GET /v1/users/me/dashboard", s.requireAuth(http.HandlerFunc(s.handleUserDashboard)))
 	s.mux.Handle("POST /v1/auth/merge-guest", s.requireAuth(http.HandlerFunc(s.handleMergeGuest)))
 	s.mux.Handle("POST /v1/sessions", s.requireAuth(http.HandlerFunc(s.handleCreateSession)))
@@ -94,6 +95,51 @@ func (s *Server) handleHealthz(w http.ResponseWriter, _ *http.Request) {
 		"status":      "ok",
 		"service":     "api-go",
 		"update_time": time.Now().UTC(),
+	})
+}
+
+func (s *Server) handleGetGhost(w http.ResponseWriter, r *http.Request) {
+	capsuleID := strings.TrimSpace(r.PathValue("capsuleId"))
+	if capsuleID == "" {
+		writeError(w, http.StatusBadRequest, "capsuleId is required")
+		return
+	}
+
+	// Find capsule length from catalog seed (fallback to 60 graphemes)
+	graphemeCount := 60
+	targetWPM := 45.0
+	if capsules, err := s.repo.ListCapsules(r.Context(), domain.CapsuleFilter{}); err == nil {
+		for _, c := range capsules {
+			if c.CapsuleID == capsuleID {
+				if c.GraphemeCount > 0 {
+					graphemeCount = c.GraphemeCount
+				}
+				if c.DifficultyLevel >= 4 {
+					targetWPM = 55.0
+				}
+				break
+			}
+		}
+	}
+
+	msPerChar := 60000.0 / (targetWPM * 5.0)
+	frames := make([]domain.GhostKeyframe, 0, graphemeCount+1)
+	for i := 0; i <= graphemeCount; i++ {
+		frames = append(frames, domain.GhostKeyframe{
+			ElapsedMs:  int(float64(i) * msPerChar),
+			CaretIndex: i,
+		})
+	}
+
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	writeJSON(w, http.StatusOK, domain.GhostTrackResponse{
+		GhostID:         "ghost-" + capsuleID,
+		CapsuleID:       capsuleID,
+		NetWPM:          targetWPM,
+		Label:           "Ghost Pacer (" + strconv.Itoa(int(targetWPM)) + " WPM)",
+		TimelineBlobURI: "cdn://ghosts/" + capsuleID + ".json",
+		Keyframes:       frames,
+		UpdateTime:      time.Now().UTC(),
 	})
 }
 

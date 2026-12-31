@@ -412,6 +412,31 @@ button.btn.amber {
   transition: transform 45ms linear;
 }
 
+/* T-41: Ghost Caret GPU-composited (0 SolidJS re-renders, NFR-01 < 16 ms) */
+.caret-bar.ghost-caret {
+  width: 2.5px;
+  background: var(--purple);
+  opacity: 0.72;
+  box-shadow: 0 0 8px rgba(163, 113, 247, 0.55);
+  transition: transform 65ms linear;
+}
+
+.board-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ghost-toggle {
+  font-size: 11.5px;
+  padding: 3px 9px;
+}
+
+.ghost-toggle.active {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+
 /* Summary — UX-05 (estandar-ui-ux.md v1.0.2) */
 .summary-card {
   background: var(--surface);

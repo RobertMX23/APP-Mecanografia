@@ -127,7 +127,7 @@ func (s *Server) handleMergeGuest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp, err := s.repo.MergeGuestACID(r.Context(), user.UserID, req)
+	resp, err := s.repo.MergeGuestACID(r.Context(), user, req)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -153,7 +153,7 @@ func (s *Server) handleCreateSession(w http.ResponseWriter, r *http.Request) {
 		req.Session.SessionID = strings.TrimSpace(r.Header.Get("Idempotency-Key"))
 	}
 
-	inserted, err := s.repo.InsertSessionIdempotent(r.Context(), user.UserID, req.Session)
+	inserted, err := s.repo.InsertSessionIdempotent(r.Context(), user, req.Session)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

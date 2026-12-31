@@ -108,15 +108,16 @@ type WeakKeyStat struct {
 
 // UserDashboardResponse matches GET /v1/users/me/dashboard (AIP-148: display_name, update_time).
 type UserDashboardResponse struct {
-	UserID            string        `json:"user_id"`
-	DisplayName       string        `json:"display_name"`
-	TotalSessions     int           `json:"total_sessions"`
-	AvgNetWPM         float64       `json:"avg_net_wpm"`
-	AvgAccuracyPct    float64       `json:"avg_accuracy_pct"`
-	BestNetWPM        float64       `json:"best_net_wpm"`
-	BadgeEligible     bool          `json:"badge_eligible"`
-	WeakKeys          []WeakKeyStat `json:"weak_keys"`
-	UpdateTime        time.Time     `json:"update_time"`
+	UserID              string        `json:"user_id"`
+	DisplayName         string        `json:"display_name"`
+	TotalSessions       int           `json:"total_sessions"`
+	AvgNetWPM           float64       `json:"avg_net_wpm"`
+	AvgAccuracyPct      float64       `json:"avg_accuracy_pct"`
+	BestNetWPM          float64       `json:"best_net_wpm"`
+	BadgeEligible       bool          `json:"badge_eligible"`
+	CompletedCapsuleIDs []string      `json:"completed_capsule_ids"`
+	WeakKeys            []WeakKeyStat `json:"weak_keys"`
+	UpdateTime          time.Time     `json:"update_time"`
 }
 
 // AuthenticatedUser represents a verified GCP Identity Platform principal.

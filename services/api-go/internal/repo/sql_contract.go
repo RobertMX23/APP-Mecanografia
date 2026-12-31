@@ -83,7 +83,7 @@ func (r *InMemoryRepository) ListCapsules(_ context.Context, filter domain.Capsu
 // MergeGuestACID enforces ADR-0004 / ATAM ACID order:
 // 1) UPSERT keyboard_profiles BEFORE inserting sessions (prevents FK violation).
 // 2) INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING (idempotent retries).
-func (r *InMemoryRepository) MergeGuestACID(_ context.Context, userID string, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error) {
+func (r *InMemoryRepository) MergeGuestACID(_ context.Context, user domain.AuthenticatedUser, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error) {
 	if req.Profile.ProfileID == "" || req.Profile.PhysicalStandard == "" || req.Profile.LayoutID == "" || req.Profile.CharsetMode == "" {
 		return domain.MergeGuestResponse{}, ErrInvalidProfile
 	}
@@ -105,7 +105,7 @@ func (r *InMemoryRepository) MergeGuestACID(_ context.Context, userID string, re
 			skipped++
 			continue
 		}
-		s.UserID = userID
+		s.UserID = user.UserID
 		s.GuestID = req.GuestID
 		if s.ProfileID == "" {
 			s.ProfileID = req.Profile.ProfileID
@@ -127,7 +127,7 @@ func (r *InMemoryRepository) MergeGuestACID(_ context.Context, userID string, re
 }
 
 // InsertSessionIdempotent persists a completed session idempotently by session_id UUID.
-func (r *InMemoryRepository) InsertSessionIdempotent(_ context.Context, userID string, session domain.TypingSessionRecord) (bool, error) {
+func (r *InMemoryRepository) InsertSessionIdempotent(_ context.Context, user domain.AuthenticatedUser, session domain.TypingSessionRecord) (bool, error) {
 	if session.SessionID == "" || session.CapsuleID == "" {
 		return false, ErrMissingSession
 	}
@@ -138,7 +138,7 @@ func (r *InMemoryRepository) InsertSessionIdempotent(_ context.Context, userID s
 	if _, exists := r.sessions[session.SessionID]; exists {
 		return false, nil
 	}
-	session.UserID = userID
+	session.UserID = user.UserID
 	if session.CreateTime.IsZero() {
 		session.CreateTime = time.Now().UTC()
 	}
@@ -159,6 +159,7 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		eligible bool
 	)
 
+	completedSet := make(map[string]struct{})
 	for _, s := range r.sessions {
 		if s.UserID != user.UserID {
 			continue
@@ -169,9 +170,17 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		if s.NetWPM > bestWPM {
 			bestWPM = s.NetWPM
 		}
+		if s.CapsuleID != "" {
+			completedSet[s.CapsuleID] = struct{}{}
+		}
 		if s.IsCertifiable && s.IntegrityScore >= 0.85 && s.AccuracyPct >= 95.0 {
 			eligible = true
 		}
+	}
+
+	completedIDs := make([]string, 0, len(completedSet))
+	for id := range completedSet {
+		completedIDs = append(completedIDs, id)
 	}
 
 	avgWPM := 0.0
@@ -192,15 +201,16 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 	}
 
 	return domain.UserDashboardResponse{
-		UserID:         user.UserID,
-		DisplayName:    displayName,
-		TotalSessions:  total,
-		AvgNetWPM:      avgWPM,
-		AvgAccuracyPct: avgAcc,
-		BestNetWPM:     bestWPM,
-		BadgeEligible:  eligible,
-		WeakKeys:       wk,
-		UpdateTime:     time.Now().UTC(),
+		UserID:              user.UserID,
+		DisplayName:         displayName,
+		TotalSessions:       total,
+		AvgNetWPM:           avgWPM,
+		AvgAccuracyPct:      avgAcc,
+		BestNetWPM:          bestWPM,
+		BadgeEligible:       eligible,
+		CompletedCapsuleIDs: completedIDs,
+		WeakKeys:            wk,
+		UpdateTime:          time.Now().UTC(),
 	}, nil
 }
 

@@ -28,6 +28,17 @@ export interface SyncSessionResult {
   readonly deduplicated?: boolean;
 }
 
+export interface RemoteDashboardDTO {
+  readonly user_id: string;
+  readonly display_name: string;
+  readonly total_sessions: number;
+  readonly avg_net_wpm: number;
+  readonly avg_accuracy_pct: number;
+  readonly best_net_wpm: number;
+  readonly badge_eligible: boolean;
+  readonly completed_capsule_ids: readonly string[];
+}
+
 export function computeBackoffDelayMs(
   attempt: number,
   baseDelayMs = 250,
@@ -137,6 +148,23 @@ export class HttpSyncAdapter {
       body,
       `merge-${params.guestId}`
     );
+  }
+
+  public async fetchDashboard(): Promise<RemoteDashboardDTO | null> {
+    const token = await this.getAuthToken();
+    if (!token) return null;
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/v1/users/me/dashboard`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      if (!res.ok) return null;
+      return (await res.json()) as RemoteDashboardDTO;
+    } catch {
+      return null;
+    }
   }
 
   private async postWithBackoff(

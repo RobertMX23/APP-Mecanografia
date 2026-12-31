@@ -32,6 +32,8 @@ services:
     ports:
       - "9099:9099"
       - "4000:4000"
+    volumes:
+      - firebase_data:/firebase/data
 
   api-go:
     build:
@@ -63,3 +65,4 @@ services:
 
 volumes:
   pgdata:
+  firebase_data:

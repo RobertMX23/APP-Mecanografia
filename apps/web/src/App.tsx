@@ -29,7 +29,7 @@ import {
   loadStoredAuthSession,
   type AuthSession
 } from "./adapters/firebase-auth.js";
-import { HttpSyncAdapter } from "./adapters/http-sync.js";
+import { HttpSyncAdapter, type RemoteDashboardDTO } from "./adapters/http-sync.js";
 import {
   IndexedDbStorageAdapter,
   type StoredGuestSession
@@ -104,6 +104,7 @@ export function App() {
   const [authModalOpen, setAuthModalOpen] = createSignal(false);
   const [authGateReason, setAuthGateReason] = createSignal<string | null>(null);
   const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
+  const [remoteDashboard, setRemoteDashboard] = createSignal<RemoteDashboardDTO | null>(null);
 
   const userRole = (): UserRole => (authUser() !== null ? "registered" : "guest");
 
@@ -142,6 +143,17 @@ export function App() {
     baseUrl: API_BASE_URL,
     getAuthToken: () => authUser()?.idToken ?? null
   });
+  const refreshRemoteDashboard = async () => {
+    if (!authUser()) {
+      setRemoteDashboard(null);
+      return;
+    }
+    const dash = await httpSync.fetchDashboard();
+    if (dash) {
+      setRemoteDashboard(dash);
+    }
+  };
+
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
@@ -149,7 +161,10 @@ export function App() {
       void httpSync
         .syncSession(saved.summary, `prof-${physical()}-${layoutId()}`, policy())
         .then((res) => {
-          if (res.ok) setSyncNotice("Última sesión sincronizada (202)");
+          if (res.ok) {
+            setSyncNotice("Guardado en PostgreSQL (202)");
+            void refreshRemoteDashboard();
+          }
         });
     }
   });
@@ -178,8 +193,9 @@ export function App() {
           : "Autenticado (sync local)"
       );
     } else {
-      setSyncNotice("Conectado a api-go");
+      setSyncNotice("Conectado a PostgreSQL");
     }
+    await refreshRemoteDashboard();
     // user-happy-path.md A4/A5 -> D1: dirigir al Dashboard tras login/merge
     setEnteredApp(true);
     setActiveView("inicio");
@@ -189,6 +205,7 @@ export function App() {
     clearStoredAuthSession();
     void storage.clearLocalSessions();
     setAuthUser(null);
+    setRemoteDashboard(null);
     setRecentHistory([]);
     setLastSummary(null);
     setSyncNotice(null);
@@ -264,6 +281,9 @@ export function App() {
     setCaretIndex(st.caretIndex);
     setStatus(st.status);
     void storage.loadRecentSessions(30).then(setRecentHistory);
+    if (authUser()) {
+      void refreshRemoteDashboard();
+    }
 
     const detach = attachDomInputAdapter(window, {
       onPhysicalKeyDown: (code) => {
@@ -375,6 +395,9 @@ export function App() {
             <HomeView
               capsules={CATALOG_CAPSULES}
               history={recentHistory}
+              remoteCompletedIds={() => remoteDashboard()?.completed_capsule_ids ?? []}
+              remoteTotalSessions={() => remoteDashboard()?.total_sessions ?? 0}
+              remoteBestWpm={() => remoteDashboard()?.best_net_wpm ?? 0}
               userRole={userRole}
               onSelectTrack={selectTrack}
               onOpenLibraryCustom={() => {

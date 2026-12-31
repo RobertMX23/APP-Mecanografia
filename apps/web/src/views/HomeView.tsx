@@ -11,6 +11,9 @@ import type { StoredGuestSession } from "../adapters/indexeddb-storage.js";
 export interface HomeViewProps {
   readonly capsules: readonly SeedContentCapsule[];
   readonly history: () => readonly StoredGuestSession[];
+  readonly remoteCompletedIds?: () => readonly string[];
+  readonly remoteTotalSessions?: () => number;
+  readonly remoteBestWpm?: () => number;
   readonly userRole: () => UserRole;
   readonly onSelectTrack: (track: TrackType) => void;
   readonly onOpenLibraryCustom: () => void;
@@ -81,11 +84,18 @@ export function HomeView(props: HomeViewProps) {
     for (const s of props.history()) {
       set.add(s.summary.capsuleId);
     }
+    for (const id of props.remoteCompletedIds?.() ?? []) {
+      set.add(id);
+    }
     return set;
   });
 
+  const totalSessions = createMemo(() =>
+    Math.max(props.history().length, props.remoteTotalSessions?.() ?? 0)
+  );
+
   const bestWpm = createMemo(() => {
-    let best = 0;
+    let best = props.remoteBestWpm?.() ?? 0;
     for (const s of props.history()) {
       if (s.summary.netWpm > best) best = s.summary.netWpm;
     }
@@ -146,7 +156,7 @@ export function HomeView(props: HomeViewProps) {
               <span class="mode-tag green">Tu Avance</span>
             </div>
             <strong>
-              {props.history().length} {props.history().length === 1 ? "sesión" : "sesiones"} · Mejor {bestWpm().toFixed(0)} WPM
+              {totalSessions()} {totalSessions() === 1 ? "sesión" : "sesiones"} · Mejor {bestWpm().toFixed(0)} WPM
             </strong>
             <span>Consulta tu tiempo practicado, precisión histórica y teclas débiles.</span>
           </button>

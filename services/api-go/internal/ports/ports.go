@@ -13,8 +13,8 @@ import (
 // RepositoryPort abstracts Cloud SQL PostgreSQL persistence (001_init.sql).
 type RepositoryPort interface {
 	ListCapsules(ctx context.Context, filter domain.CapsuleFilter) ([]domain.Capsule, error)
-	MergeGuestACID(ctx context.Context, userID string, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error)
-	InsertSessionIdempotent(ctx context.Context, userID string, session domain.TypingSessionRecord) (inserted bool, err error)
+	MergeGuestACID(ctx context.Context, user domain.AuthenticatedUser, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error)
+	InsertSessionIdempotent(ctx context.Context, user domain.AuthenticatedUser, session domain.TypingSessionRecord) (inserted bool, err error)
 	GetUserDashboard(ctx context.Context, user domain.AuthenticatedUser) (domain.UserDashboardResponse, error)
 }
 

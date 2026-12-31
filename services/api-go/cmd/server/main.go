@@ -25,7 +25,19 @@ func main() {
 		port = "8080"
 	}
 
-	store := repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
+	var store ports.RepositoryPort
+	if dsn := os.Getenv("CLOUD_SQL_DSN"); dsn != "" {
+		pgStore, err := repo.NewPostgresRepository(dsn, repo.DefaultSeedCapsules())
+		if err != nil {
+			log.Fatalf("failed to connect to PostgreSQL (CLOUD_SQL_DSN): %v", err)
+		}
+		defer func() { _ = pgStore.Close() }()
+		log.Printf("connected to PostgreSQL (CLOUD_SQL_DSN)")
+		store = pgStore
+	} else {
+		log.Printf("using InMemoryRepository (no CLOUD_SQL_DSN set)")
+		store = repo.NewInMemoryRepository(repo.DefaultSeedCapsules())
+	}
 	telemetry := adapters.NewNoopTelemetryPublisher()
 
 	var auth ports.AuthVerifierPort

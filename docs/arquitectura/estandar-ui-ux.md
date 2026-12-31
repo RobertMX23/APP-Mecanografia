@@ -1,0 +1,48 @@
+# Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
+
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
+**Última actualización:** `2026-12-30`  
+**Propósito:** Fijar las reglas visuales, tipográficas, de contraste y geometría ergonómica para `apps/web` (`ADR-0002`) y futuros clientes.
+
+---
+
+## 1. Contraste y Paleta Semántica (W3C WCAG 2.1 AA + Regla 60-30-10)
+* **Contraste mínimo obligatorio:** **`4.5:1`** en texto normal y labels secundarios; **`3:1`** en encabezados grandes y componentes interactivos.
+* **Modo Foco (Zen al teclear):** Nunca reducir la opacidad de la barra superior por debajo de **`0.78`** para preservar legibilidad WCAG AA.
+* **Regla 60-30-10:** 60% fondo neutro, 30% superficies con elevación tonal diferenciada, 10% acento primario (caret, tecla objetivo y CTA).
+
+| Token Semántico | Tema Oscuro | Tema Claro | Tema Terminal | Uso |
+| :--- | :---: | :---: | :---: | :--- |
+| `--bg` *(Fondo 60%)* | `#0b0f14` | `#f5f7fa` | `#060a07` | Lienzo principal |
+| `--surface` *(Elevación 1)* | `#141a22` | `#ffffff` | `#0c140e` | Tarjetas (Topbar, HUD, Board, Teclado) |
+| `--surface-2` *(Elevación 2)* | `#1c2430` | `#eef2f6` | `#132217` | Teclas, controles y badges |
+| `--text` *(Primario >= 12:1)* | `#f0f4f8` | `#111827` | `#e2ffe8` | Encabezados, texto activo y métricas |
+| `--muted` *(Secundario >= 4.8:1)* | `#a3b3c6` | `#4b5563` | `#8bc498` | Subtítulos, labels y texto pendiente |
+| `--accent` *(10%)* | `#58a6ff` | `#0969da` | `#39ff14` | Caret, tecla objetivo, chip activo |
+| `--green` / `--red` / `--amber` | `#3fb950` / `#f85149` / `#e3b341` | `#15803d` / `#dc2626` / `#b45309` | `#39ff14` / `#ff5555` / `#f1fa8c` | Acierto / Error / Corregido o IKI medio |
+
+---
+
+## 2. Escala Tipográfica y Rejilla (`8pt Grid` — Material Design 3)
+* **Encabezado Principal (`Title Large`):** `18px`, peso `800`, tracking `-0.01em`.
+* **Encabezado de Sección / Board (`Title Small`):** `13px`, peso `600`, siempre anclado en la parte superior de la tarjeta (`align-items: flex-start`, cero huecos vacíos superiores).
+* **Superficie de Mecanografía (`Typing Display`):** `24px` monoespaciada (`JetBrains Mono / Cascadia Code`), `line-height: 1.7`.
+* **Labels y Controles (`Label Medium`):** mínimo **`12px`** (prohibido usar `< 11px` en controles interactivos); altura uniforme de botones/selects `34px–36px`.
+
+---
+
+## 3. Estándar Geométrico del Teclado Visual (`15.0u` Rectángulo Perfecto)
+* Toda fila física (`row 0` a `row 4`) en **ANSI**, **ISO** y **JIS** debe sumar **exactamente `15.0` unidades (`15.0u`)** de ancho total.
+* En el renderizador (`VisualKeyboard.tsx`), cada tecla usa ancho proporcional (`flex: <widthUnits> 1 0`) dentro de un contenedor uniforme (`max-width: 820px`), garantizando bordes izquierdo y derecho 100% alineados en las 5 filas.
+* Esta invariante (`sum(row) === 15.0`) se valida automáticamente con **test unitario de regresión** en `packages/keyboard-layouts/tests/layouts.test.ts`.
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-30 | Baseline | Definición oficial del estándar UI/UX (Material Design 3, WCAG 2.1 AA >= 4.5:1, 8pt grid y geometría exacta de teclado 15.0u). |

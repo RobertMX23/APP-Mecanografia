@@ -13,6 +13,8 @@ const CONTROL_KEYS: ReadonlyArray<readonly [string, KeyLabel]> = [
   ["ControlLeft", { normal: "Ctrl" }],
   ["ControlRight", { normal: "Ctrl" }],
   ["MetaLeft", { normal: "Win" }],
+  ["MetaRight", { normal: "Fn" }],
+  ["ContextMenu", { normal: "Menú" }],
   ["AltLeft", { normal: "Alt" }],
   ["AltRight", { normal: "AltGr" }],
   ["Space", { normal: "Espacio" }],

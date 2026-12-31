@@ -67,4 +67,16 @@ describe("packages/keyboard-layouts (ANSI / ISO / JIS & Logical Maps)", () => {
     expect(formatCodeDisplayLabel("Semicolon", "es-LA-qwerty")).toBe("Ñ");
     expect(formatCodeDisplayLabel("Space", "es-LA-qwerty")).toBe("Espacio");
   });
+
+  it("BUG-003: todas las 5 filas suman exactamente 15.0u en ANSI, ISO y JIS", () => {
+    for (const std of ["ANSI", "ISO", "JIS"] as const) {
+      const geom = service.getPhysicalGeometry(std);
+      for (let row = 0; row <= 4; row++) {
+        const sum = geom
+          .filter((k) => k.row === row)
+          .reduce((acc, k) => acc + k.widthUnits, 0);
+        expect(sum, `${std} fila ${row} debe sumar 15.0u`).toBeCloseTo(15.0, 5);
+      }
+    }
+  });
 });

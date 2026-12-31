@@ -1,7 +1,7 @@
 # Plan de Sprint 2.5 — UX/UI Polish, Ergonomía Visual y Registro de Fixes
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -38,3 +38,4 @@
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | En progreso | Apertura de Sprint 2.5 con registro formal de `BUG-01`, `BUG-02` y mejoras `UX-01`–`UX-04` tras prueba en vivo. |
 | `v1.1.0` | 2026-12-30 | Completado | Sprint 2.5 cerrado al 100%: `BUG-01`, `BUG-02`, `UX-01`–`UX-04` resueltos, `17/17` tests TDD y `vite build` (`15.91 kB gzip`) en verde. |
+| `v1.2.0` | 2026-12-30 | Completado | Cierre de `BUG-003` (teclado 15.0u exacto ANSI/ISO/JIS), `BUG-004` (Board + WCAG 2.1 AA) y creación de `estandar-ui-ux.md v1.0.0` (`18/18` tests TDD). |

@@ -92,11 +92,10 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
                   const isTarget = () =>
                     !props.heatmap() && props.targetCode() === keyGeo.code;
                   const heat = () => heatClass(props.heatmap()?.get(keyGeo.code));
-                  const widthPx = `${Math.round(keyGeo.widthUnits * 46)}px`;
                   return (
                     <div
                       class={`kb-key ${fingerClass(finger())}${keyGeo.isHomeRow ? " home-row" : ""}${isTarget() ? " target" : ""}${isPressed() ? " pressed" : ""} ${heat()}`}
-                      style={{ width: widthPx }}
+                      style={{ flex: `${keyGeo.widthUnits} 1 0%` }}
                       title={keyGeo.code}
                     >
                       {lbl()?.shift && <span class="kb-key-shift">{lbl()?.shift}</span>}

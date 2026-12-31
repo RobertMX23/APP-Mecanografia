@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -29,6 +29,8 @@
 | :-: | :---: | :--- | :--- | :---: | :--- | :---: |
 | **`BUG-001`** | 🟠 Alta | Sprint 2.5 · `packages/typing-engine` | **WPM divergía entre HUD (`8`) y Resumen (`27.7`):** Al pulsar teclas tras `COMPLETED`, `buildIgnoredResult` recalculaba métricas usando `nowMs` en vez de congelar en `completedAtMs`. | Ninguno | Congelado `effectiveNowMs = completedAtMs` en `session-engine.ts` + test de regresión (`+15 s`) en `typing-engine.test.ts`. | ✅ Cerrado (`253e195`) |
 | **`BUG-002`** | 🟡 Media | Sprint 2.5 · `packages/keyboard-layouts` | **Fila numérica mostraba códigos crudos (`Backquote`, `Digit1`–`Digit0`):** Faltaban etiquetas de fila numérica y teclas de control en `logical.ts`. | Ninguno | Completados mapas de fila numérica y controles (`es-LA`, `es-ES`, `en-US`, `colemak`) + `resolveCodeForChar` + `formatCodeDisplayLabel` + test en `layouts.test.ts`. | ✅ Cerrado (`253e195`) |
+| **`BUG-003`** | 🟠 Alta | Sprint 2.5 · `keyboard-layouts` / `apps/web` | **Teclado visual desalineado en sus 5 filas:** Fila guía ISO sumaba `13.75u` y fila espacio `12.5u` frente a `15.0u`, desplazando las columnas (`ASDF`/`JKLÑ`). | Ninguno *(nuevo `estandar-ui-ux.md`)* | Estandarizadas las 5 filas a `15.0u` exactos (ANSI/ISO/JIS) en `physical.ts` + `flex: <widthUnits>` en `VisualKeyboard.tsx` + test de regresión (`sum(row) === 15.0`) en `layouts.test.ts`. | ✅ Cerrado (`18/18` TDD) |
+| **`BUG-004`** | 🟡 Media | Sprint 2.5 · `apps/web` | **Hueco vacío arriba del Board y contraste bajo en Modo Foco (`opacity: 0.42`):** `justify-content: center` desplazaba el encabezado hacia el centro y los labels quedaban debajo de WCAG AA. | Ninguno *(nuevo `estandar-ui-ux.md`)* | Encabezado `board-meta` anclado arriba, texto a `24px`, paleta Material Design 3 / WCAG 2.1 AA (`>= 4.5:1`) y Modo Foco a `0.78` en `styles.css`. | ✅ Cerrado (`vite build` OK) |
 
 ---
 
@@ -37,3 +39,5 @@
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Creación del registro centralizado estándar IEEE 1044 / SWEBOK con migración de `BUG-001` y `BUG-002` cerrados en Sprint 2.5. |
+| `v1.1.0` | 2026-12-30 | Baseline | Apertura de `BUG-003` (geometría 15.0u de teclado) y `BUG-004` (alineación Board + contraste WCAG 2.1 AA). |
+| `v1.1.1` | 2026-12-30 | Baseline | Cierre de `BUG-003` y `BUG-004` con test de regresión (`18/18` TDD), `estandar-ui-ux.md v1.0.0` y `vite build` (`444 ms`). |

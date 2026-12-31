@@ -1,7 +1,7 @@
 {
-  "fingerprint": "e3e1194dbcb93cc8",
-  "generatedAt": "2026-12-31T00:27:36.306556+00:00",
-  "totalDocs": 27,
+  "fingerprint": "8ef29031346f7761",
+  "generatedAt": "2026-12-31T00:32:50.577654+00:00",
+  "totalDocs": 28,
   "totalDiagrams": 15,
   "docs": [
     {
@@ -167,6 +167,15 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/estandar-ui-ux.md",
+      "folder": "arquitectura",
+      "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-30",
+      "diagramCount": 0
+    },
+    {
       "path": "docs/arquitectura/glosario-vocabulario.md",
       "folder": "arquitectura",
       "label": "Glosario e Inventario de Vocabulario Técnico",
@@ -206,7 +215,7 @@
       "path": "docs/pm/registro-bugs-fixes.md",
       "folder": "pm",
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
-      "version": "v1.0.0",
+      "version": "v1.1.1",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0
@@ -224,7 +233,7 @@
       "path": "docs/pm/sprint-02.5-ux-ui.md",
       "folder": "pm",
       "label": "Plan de Sprint 2.5 — UX/UI Polish, Ergonomía Visual y Registro de Fixes",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "status": "Completado",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

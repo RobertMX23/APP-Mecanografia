@@ -72,7 +72,9 @@ const SPACE_ROW: readonly KeyGeometry[] = [
   { code: "AltLeft", row: 4, col: 2, widthUnits: 1.25 },
   { code: "Space", row: 4, col: 3, widthUnits: 6.25 },
   { code: "AltRight", row: 4, col: 4, widthUnits: 1.25 },
-  { code: "ControlRight", row: 4, col: 5, widthUnits: 1.25 }
+  { code: "MetaRight", row: 4, col: 5, widthUnits: 1.25 },
+  { code: "ContextMenu", row: 4, col: 6, widthUnits: 1.25 },
+  { code: "ControlRight", row: 4, col: 7, widthUnits: 1.25 }
 ];
 
 const ANSI_GEOMETRY: readonly KeyGeometry[] = [
@@ -93,6 +95,7 @@ const ISO_GEOMETRY: readonly KeyGeometry[] = [
   { code: "Enter", row: 1, col: 13, widthUnits: 1.5 },
   ...COMMON_HOME_ROW,
   { code: "Backslash", row: 2, col: 12, widthUnits: 1 },
+  { code: "Enter", row: 2, col: 13, widthUnits: 1.25 },
   { code: "ShiftLeft", row: 3, col: 0, widthUnits: 1.25 },
   { code: "IntlBackslash", row: 3, col: 1, widthUnits: 1 },
   ...COMMON_BOTTOM_LETTERS,
@@ -108,6 +111,7 @@ const JIS_GEOMETRY: readonly KeyGeometry[] = [
   { code: "Enter", row: 1, col: 13, widthUnits: 1.5 },
   ...COMMON_HOME_ROW,
   { code: "Backslash", row: 2, col: 12, widthUnits: 1 },
+  { code: "Enter", row: 2, col: 13, widthUnits: 1.25 },
   { code: "ShiftLeft", row: 3, col: 0, widthUnits: 2.25 },
   ...COMMON_BOTTOM_LETTERS.map((k) => ({ ...k, col: k.col - 1 })),
   { code: "IntlRo", row: 3, col: 11, widthUnits: 1 },

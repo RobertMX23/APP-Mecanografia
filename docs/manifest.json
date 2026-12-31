@@ -1,6 +1,6 @@
 {
-  "fingerprint": "4208c10b9cb2d57a",
-  "generatedAt": "2026-12-31T17:49:10.636195+00:00",
+  "fingerprint": "d8d57121db77f265",
+  "generatedAt": "2026-12-31T18:03:52.078559+00:00",
   "totalDocs": 35,
   "totalDiagrams": 17,
   "docs": [
@@ -111,7 +111,7 @@
       "version": "v1.0.3",
       "status": "Accepted",
       "updatedAt": "2026-12-31",
-      "gitSha": "4d6d3ac",
+      "gitSha": "c0d66d8",
       "diagramCount": 0
     },
     {
@@ -198,10 +198,10 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.9",
+      "version": "v1.0.10",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "ececf20",
+      "gitSha": "c0d66d8",
       "diagramCount": 0
     },
     {
@@ -221,7 +221,7 @@
       "version": "v1.0.10",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "6409975",
+      "gitSha": "c0d66d8",
       "diagramCount": 0
     },
     {
@@ -241,7 +241,7 @@
       "version": "v1.4.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "e3eddda",
+      "gitSha": "c0d66d8",
       "diagramCount": 1
     },
     {
@@ -251,14 +251,14 @@
       "version": "v1.11.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "e3eddda",
+      "gitSha": "c0d66d8",
       "diagramCount": 0
     },
     {
       "path": "docs/pm/registro-bugs-fixes.md",
       "folder": "pm",
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
-      "version": "v1.2.11",
+      "version": "v1.2.12",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "82b084f",
@@ -341,7 +341,7 @@
       "version": "v1.5.0",
       "status": "Completado",
       "updatedAt": "2026-12-31",
-      "gitSha": "e3eddda",
+      "gitSha": "c0d66d8",
       "diagramCount": 0
     },
     {

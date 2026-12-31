@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.9`  
+**Versión:** `v1.0.10`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -76,3 +76,4 @@
 | `v1.0.7` | 2026-12-31 | Baseline | Documentados estados visuales bloqueados `🔒` (RBAC / *Metered Guest Trial* `1cc8475`), `.auth-gate-banner` y regla `white-space: nowrap` en `.track-pill`. |
 | `v1.0.8` | 2026-12-31 | Baseline | Documentado patrón UX de expiración de sesión (`401` → limpieza + `AuthModal`) e hidratación de **Estadísticas** / **Inicio** desde `recent_sessions[]` (`BUG-012`, `34e1e0d`). |
 | `v1.0.9` | 2026-12-31 | Baseline | Agregado **Ghost Caret** GPU (`translate3d` en `requestAnimationFrame`, `--purple` translúcido `opacity: 0.72`, `0` re-renders reactivos) + toggle `👻 Ghost` en `TypingBoard.tsx` (`T-41`, `f1f39c2`). |
+| `v1.0.10` | 2026-12-31 | Baseline | Agregado cronómetro **`Tiempo`** (`UX-08`, `c16f101`) en vivo en `LiveHud.tsx` (`100 ms` sin afectar `< 16 ms`) y duración total (`elapsedMs`) en la barra secundaria de `SessionSummary.tsx`. |

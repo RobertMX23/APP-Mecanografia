@@ -17,11 +17,18 @@ import signal
 import sys
 import time
 
+from analytics_py.adapters_cdn import CloudStorageRestNewsPublisher, LocalFileNewsPublisher
 from analytics_py.adapters_olap import BigQueryRestOlapSink, LocalJsonlOlapSink
 from analytics_py.adapters_postgres import PostgresWeakKeyRepository
 from analytics_py.adapters_pubsub import PubSubRestConsumer
 from analytics_py.bigram_analyzer import compute_bigram_metrics
-from analytics_py.ports import OlapSinkPort, TelemetryConsumerPort, WeakKeyRepositoryPort
+from analytics_py.news_curator import RawNewsArticle, curate_article, parse_rss_xml
+from analytics_py.ports import (
+    NewsPublisherPort,
+    OlapSinkPort,
+    TelemetryConsumerPort,
+    WeakKeyRepositoryPort,
+)
 
 
 def log_json(severity: str, event: str, **fields: object) -> None:
@@ -90,7 +97,47 @@ def main(argv: list[str] | None = None) -> int:
         default=5.0,
         help="Polling interval in seconds when running in worker mode",
     )
+    parser.add_argument(
+        "--curate-stdin",
+        action="store_true",
+        help="Curate RSS/Atom XML or plain text from stdin into 40-70 word capsule JSON on stdout (T-40)",
+    )
+    parser.add_argument("--topic", default="tecnologia", help="Topic slug for --curate-stdin")
+    parser.add_argument("--language", default="es", help="Language (es|en|bilingual) for --curate-stdin")
+    parser.add_argument("--charset", default="unicode", help="Charset mode (unicode|ascii)")
+    parser.add_argument("--output-dir", default="", help="Optional directory to publish curated .json files")
     args = parser.parse_args(argv)
+
+    if args.curate_stdin:
+        raw_input = sys.stdin.read()
+        date_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        if raw_input.lstrip().startswith("<"):
+            articles = parse_rss_xml(raw_input, topic=args.topic, language=args.language, date_iso=date_iso)
+        else:
+            articles = [
+                RawNewsArticle(
+                    title=f"Resumen diario de {args.topic}",
+                    body=raw_input,
+                    topic=args.topic,
+                    language=args.language,
+                    date_iso=date_iso,
+                )
+            ]
+        curated: list[dict[str, object]] = []
+        publisher: NewsPublisherPort | None = None
+        if args.output_dir:
+            publisher = LocalFileNewsPublisher(args.output_dir)
+        elif bucket := os.getenv("CDN_BUCKET_NAME", ""):
+            publisher = CloudStorageRestNewsPublisher(bucket)
+
+        for art in articles:
+            cap = curate_article(art, charset_mode=args.charset)
+            if cap is not None:
+                if publisher is not None:
+                    publisher.publish_capsule(cap)
+                curated.append(cap)
+        print(json.dumps(curated, ensure_ascii=False, indent=2), flush=True)
+        return 0
 
     project_id = os.getenv("GCP_PROJECT_ID", "app-mecanografia-local")
     subscription = os.getenv("PUBSUB_SUBSCRIPTION_ANALYTICS", "keystroke-events-analytics-sub")

@@ -37,3 +37,9 @@ class OlapSinkPort(Protocol):
     """Persists raw 0-PII telemetry envelopes to OLAP (Local JSONL in Docker / BigQuery REST in GCP)."""
 
     def write_envelope(self, envelope: TelemetryEnvelope) -> None: ...
+
+
+class NewsPublisherPort(Protocol):
+    """Publishes curated daily news capsules (capsule.schema.json) to local disk or Cloud Storage/CDN."""
+
+    def publish_capsule(self, capsule: dict[str, object]) -> str: ...

@@ -127,6 +127,11 @@ button.btn.primary {
   color: #0d1117;
   border-color: var(--accent);
 }
+button.btn.amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+}
 
 .pill-guest {
   font-size: 10.5px;
@@ -269,7 +274,11 @@ button.btn.primary {
 .char { color: var(--muted); border-radius: 3px; transition: color 40ms linear; }
 .char.delim { color: var(--cyan); }
 .char.correct { color: var(--green); }
-.char.corrected { color: var(--amber); }
+.char.corrected {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-bottom: 1.5px solid var(--amber);
+}
 .char.error { color: var(--red); background: var(--red-soft); text-decoration: underline; }
 .char.active { background: var(--accent-soft); color: var(--text); }
 
@@ -319,6 +328,16 @@ button.btn.primary {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   background: var(--red-soft);
   border: 1px solid var(--red);
+  color: var(--text);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.error-pill {
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber);
   color: var(--text);
   padding: 3px 10px;
   border-radius: 999px;

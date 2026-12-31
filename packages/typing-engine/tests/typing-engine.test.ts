@@ -333,4 +333,97 @@ describe("packages/typing-engine — Matriz TDD de 9 casos borde (0 DOM)", () =>
     expect(lateIgnored.ignored).toBe(true);
     expect(lateIgnored.liveMetrics.netWpm).toBe(summary.netWpm);
   });
+
+  it("Regresión BUG-005: Backspace conserva rastro histórico (CORRECTED ámbar), calcula CPM y bloquea retroceso en strict", () => {
+    const clock = new FakeClock();
+    const engine = new TypingSessionEngine(clock);
+    engine.loadSession(
+      {
+        capsuleId: "cap-bug-005",
+        trackType: "fundamentos",
+        language: "es",
+        charsetMode: "unicode",
+        validateNewlines: false,
+        rawTextNfc: "abc"
+      },
+      ISO_ES_PROFILE,
+      "flow",
+      "sess-bug-005"
+    );
+
+    // 1. Acierto en 'a'
+    engine.processKeyInput({
+      physicalCode: "KeyA",
+      key: "a",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(100)
+    });
+    // 2. Error en posición 1 (esperado 'b', teclea 'x')
+    const errRes = engine.processKeyInput({
+      physicalCode: "KeyX",
+      key: "x",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(120)
+    });
+    expect(errRes.newCharState).toBe(CharStateCode.ERROR);
+
+    // 3. Backspace y corrección con 'b' -> DEBE quedar en CORRECTED (ámbar), nunca CORRECT (verde)
+    engine.handleBackspace(false, clock.advance(90));
+    const fixedRes = engine.processKeyInput({
+      physicalCode: "KeyB",
+      key: "b",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(110)
+    });
+    expect(fixedRes.newCharState).toBe(CharStateCode.CORRECTED);
+    expect(engine.getState().everErrored[1]).toBe(1);
+
+    // 4. Terminar con 'c' y validar métricas estándar (CPM, correctedErrors, accuracyPct < 100)
+    engine.processKeyInput({
+      physicalCode: "KeyC",
+      key: "c",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(120)
+    });
+    const summary = engine.finalizeSession();
+    expect(summary.correctedErrors).toBe(1);
+    expect(summary.uncorrectedErrors).toBe(0);
+    expect(summary.accuracyPct).toBeLessThan(100);
+    expect(summary.cpm).toBeGreaterThan(0);
+
+    // 5. En modo strict, Backspace queda bloqueado (ignored=true, triggerShake=true)
+    engine.loadSession(
+      {
+        capsuleId: "cap-bug-005-strict",
+        trackType: "certificacion",
+        language: "es",
+        charsetMode: "unicode",
+        validateNewlines: false,
+        rawTextNfc: "ab"
+      },
+      ISO_ES_PROFILE,
+      "strict",
+      "sess-bug-005-strict"
+    );
+    engine.processKeyInput({
+      physicalCode: "KeyA",
+      key: "a",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(100)
+    });
+    const strictBs = engine.handleBackspace(false, clock.advance(90));
+    expect(strictBs.ignored).toBe(true);
+    expect(strictBs.triggerShake).toBe(true);
+    expect(strictBs.nextCaretIndex).toBe(1);
+  });
 });

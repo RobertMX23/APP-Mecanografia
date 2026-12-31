@@ -21,6 +21,7 @@ export interface StoredGuestSession {
   readonly savedAtIso: string;
   readonly synced: boolean;
   readonly slowKeys: ReadonlyArray<{ readonly code: string; readonly avgIkiMs: number }>;
+  readonly errorChars?: ReadonlyArray<{ readonly char: string; readonly count: number }>;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -62,6 +63,23 @@ export function computeSlowestKeys(
     .slice(0, limit);
 }
 
+export function computeErrorChars(
+  batch: readonly KeystrokeEvent[],
+  limit = 6
+): Array<{ char: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const evt of batch) {
+    if (evt.isCorrection || evt.isCorrect) continue;
+    const ch = evt.expectedChar;
+    if (!ch) continue;
+    counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([char, count]) => ({ char, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
 export class IndexedDbStorageAdapter implements TelemetrySinkPort {
   private readonly onSessionSaved: ((session: StoredGuestSession) => void) | undefined;
 
@@ -81,7 +99,8 @@ export class IndexedDbStorageAdapter implements TelemetrySinkPort {
       summary,
       savedAtIso: new Date().toISOString(),
       synced: false,
-      slowKeys: computeSlowestKeys(batch)
+      slowKeys: computeSlowestKeys(batch),
+      errorChars: computeErrorChars(batch)
     };
     this.onSessionSaved?.(record);
 

@@ -81,10 +81,13 @@ export interface KeystrokeEvent {
 export interface SessionMetricsDTO {
   readonly grossWpm: number;
   readonly netWpm: number;
+  readonly cpm: number;
   readonly accuracyPct: number;
   readonly avancePct: number;
   readonly currentStreak: number;
   readonly avgIkiMs: number;
+  readonly correctedErrors: number;
+  readonly uncorrectedErrors: number;
 }
 
 export interface InputResultDTO {
@@ -105,6 +108,7 @@ export interface TypingSessionState {
   readonly capsule: ContentCapsule;
   readonly targetGraphemes: readonly string[];
   readonly charStates: Uint8Array;
+  readonly everErrored: Uint8Array;
   readonly caretIndex: number;
   readonly errorPolicy: ErrorPolicy;
   readonly keyboard: KeyboardProfile;
@@ -120,8 +124,11 @@ export interface SessionSummaryDTO {
   readonly status: SessionStatus;
   readonly grossWpm: number;
   readonly netWpm: number;
+  readonly cpm: number;
   readonly accuracyPct: number;
   readonly avancePct: number;
+  readonly correctedErrors: number;
+  readonly uncorrectedErrors: number;
   readonly integrityScore: number;
   readonly isCertifiable: boolean;
   readonly totalKeystrokes: number;

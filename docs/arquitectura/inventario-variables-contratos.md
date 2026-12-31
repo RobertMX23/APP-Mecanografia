@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.3`  
+**Versión:** `v1.0.4`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -36,10 +36,14 @@
 | `caretIndex` | `number` | `TypingSessionState` | Posición actual del cursor en el arreglo `targetGraphemes`. |
 | `targetGraphemes` | `string[]` | `TypingSessionState` | Texto objetivo normalizado a Unicode NFC y segmentado por grafemas. |
 | `charStates` | `Uint8Array` | `TypingSessionState` | Arreglo tipado de estados (`0..3`) de cada carácter para mutación O(1). |
+| `everErrored` | `Uint8Array` | `TypingSessionState` | Máscara inmutable (`0 \| 1`) que preserva si una posición falló alguna vez, incluso tras `Backspace` (`BUG-005`). |
 | `prevCaretIndex` | `number` | `InputResultDTO` | Índice del caret antes de procesar la tecla (para diff visual). |
 | `nextCaretIndex` | `number` | `InputResultDTO` | Índice del caret después de procesar la tecla (`translate3d`). |
 | `triggerShake` | `boolean` | `InputResultDTO` | Indica al Board si debe disparar feedback visual de bloqueo (modo `strict`). |
 | `avancePct` | `number` | `SessionMetricsDTO` | Porcentaje de avance en vivo `(caretIndex / graphemeCount) * 100` (Dataflow `#13`). |
+| `cpm` | `number` | `SessionMetricsDTO` / `SessionSummaryDTO` | Caracteres/teclas por minuto (`totalTyped / elapsedMin`), estándar en evaluaciones de mecanografía (`BUG-005`). |
+| `correctedErrors` | `number` | `SessionMetricsDTO` / `SessionSummaryDTO` | Conteo de posiciones marcadas en `CharStateCode.CORRECTED` (ámbar) tras fallo y corrección (`BUG-005`). |
+| `uncorrectedErrors` | `number` | `SessionMetricsDTO` / `SessionSummaryDTO` | Conteo de posiciones en `CharStateCode.ERROR` (rojo) sin corregir al cierre (`BUG-005`). |
 | `challenge_id` | `UUID` | `CertificationRequest` | Nonce de un solo uso emitido por `api-go` para validar sesiones de certificación (`ADR-0005`). |
 
 ---
@@ -112,3 +116,4 @@
 | `v1.0.1` | 2026-12-30 | Baseline | Agregados campos `avancePct` (Dataflow `#13`) y `challenge_id` (`ADR-0005` / STRIDE `#12`). |
 | `v1.0.2` | 2026-12-30 | Baseline | Agregada convención singular/plural, entidad `CERTIFICATION_CHALLENGE` y endpoint `POST /v1/certifications/challenges` tras auditoría de ADRs. |
 | `v1.0.3` | 2026-12-30 | Baseline | Cerrados los 5 hallazgos ATAM: `GET /v1/users/me/dashboard`, `409 Conflict`, idempotencia y orden ACID en `merge-guest`. |
+| `v1.0.4` | 2026-12-30 | Baseline | Agregados `everErrored`, `cpm`, `correctedErrors` y `uncorrectedErrors` al Core (`BUG-005` — preservación de errores tras `Backspace` y métricas estándar). |

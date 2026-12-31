@@ -47,11 +47,47 @@ const TRACK_CHIPS: ReadonlyArray<{ readonly id: TrackType; readonly label: strin
 const INITIAL_METRICS: SessionMetricsDTO = {
   grossWpm: 0,
   netWpm: 0,
+  cpm: 0,
   accuracyPct: 100,
   avancePct: 0,
   currentStreak: 0,
-  avgIkiMs: 0
+  avgIkiMs: 0,
+  correctedErrors: 0,
+  uncorrectedErrors: 0
 };
+
+function buildErrorDrillCapsule(
+  errorChars: readonly string[],
+  baseCapsule: SeedContentCapsule
+): SeedContentCapsule {
+  const unique = [...new Set(errorChars.filter((c) => c !== "\n"))];
+  const pool = unique.length > 0 ? unique : ["f", "j"];
+  const groups: string[] = [];
+  for (let round = 0; round < 3; round++) {
+    for (const ch of pool) {
+      if (ch === " ") {
+        groups.push("f j");
+      } else {
+        groups.push(`${ch}${ch}${ch}`);
+      }
+    }
+    if (pool.length >= 2) {
+      groups.push(pool.slice(0, 4).join(""));
+    }
+  }
+  const rawTextNfc = groups.join(" ").trim();
+  return {
+    capsuleId: `drill-${Date.now()}`,
+    title: `Repaso dirigido (${pool.map((c) => (c === " " ? "Espacio" : c)).join(", ")})`,
+    trackType: baseCapsule.trackType,
+    language: baseCapsule.language,
+    charsetMode: baseCapsule.charsetMode,
+    validateNewlines: false,
+    difficultyLevel: baseCapsule.difficultyLevel,
+    syntaxHint: "plain",
+    rawTextNfc
+  };
+}
 
 export function App() {
   const [theme, setTheme] = createSignal<UiTheme>("dark");
@@ -59,6 +95,7 @@ export function App() {
   const [layoutId, setLayoutId] = createSignal<string>("es-LA-qwerty");
   const [policy, setPolicy] = createSignal<ErrorPolicy>("flow");
   const [capsuleIdx, setCapsuleIdx] = createSignal<number>(0);
+  const [drillCapsule, setDrillCapsule] = createSignal<SeedContentCapsule | null>(null);
 
   const [graphemes, setGraphemes] = createSignal<readonly string[]>([]);
   const [charStates, setCharStates] = createSignal<readonly number[]>([]);
@@ -72,7 +109,7 @@ export function App() {
   const [recentHistory, setRecentHistory] = createSignal<readonly StoredGuestSession[]>([]);
 
   const currentCapsule = (): SeedContentCapsule =>
-    ALL_SEED_CAPSULES[capsuleIdx()] ?? ALL_SEED_CAPSULES[0]!;
+    drillCapsule() ?? ALL_SEED_CAPSULES[capsuleIdx()] ?? ALL_SEED_CAPSULES[0]!;
 
   const activeTrack = () => currentCapsule().trackType;
 
@@ -110,9 +147,7 @@ export function App() {
     document.documentElement.setAttribute("data-theme", next);
   };
 
-  const startCapsule = (idx = capsuleIdx()) => {
-    setCapsuleIdx(idx);
-    const cap = ALL_SEED_CAPSULES[idx] ?? ALL_SEED_CAPSULES[0]!;
+  const loadCapsuleSession = (cap: SeedContentCapsule) => {
     const profile: KeyboardProfile = {
       physical: physical(),
       layoutId: layoutId(),
@@ -126,6 +161,19 @@ export function App() {
     setMetrics(INITIAL_METRICS);
     setLastSummary(null);
     void storage.saveKeyboardProfile(profile);
+  };
+
+  const startCapsule = (idx = capsuleIdx()) => {
+    setDrillCapsule(null);
+    setCapsuleIdx(idx);
+    const cap = ALL_SEED_CAPSULES[idx] ?? ALL_SEED_CAPSULES[0]!;
+    loadCapsuleSession(cap);
+  };
+
+  const startErrorDrill = (chars: readonly string[]) => {
+    const drill = buildErrorDrillCapsule(chars, currentCapsule());
+    setDrillCapsule(drill);
+    loadCapsuleSession(drill);
   };
 
   const selectTrack = (track: TrackType) => {
@@ -150,7 +198,9 @@ export function App() {
         setStatus(res.status);
         setCaretIndex(res.nextCaretIndex);
         setMetrics(res.liveMetrics);
-        if (res.mutatedIndex !== null && res.newCharState !== null) {
+        if (res.nextCaretIndex < res.prevCaretIndex) {
+          setCharStates(Array.from(engine.getState().charStates));
+        } else if (res.mutatedIndex !== null && res.newCharState !== null) {
           setCharStates((prev) => {
             const next = prev.slice();
             next[res.mutatedIndex!] = res.newCharState!;
@@ -268,10 +318,15 @@ export function App() {
             session={lastSummary}
             layoutId={layoutId}
             recentHistory={recentHistory}
-            onRetry={() => startCapsule(capsuleIdx())}
+            onRetry={() => {
+              const activeDrill = drillCapsule();
+              if (activeDrill) loadCapsuleSession(activeDrill);
+              else startCapsule(capsuleIdx());
+            }}
             onNextCapsule={() =>
               startCapsule((capsuleIdx() + 1) % ALL_SEED_CAPSULES.length)
             }
+            onPracticeErrors={startErrorDrill}
           />
         }
       >

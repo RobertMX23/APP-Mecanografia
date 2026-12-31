@@ -25,6 +25,10 @@ export function LiveHud(props: LiveHudProps) {
             </span>
           </div>
           <div class="stat">
+            <span class="stat-label">CPM</span>
+            <span class="stat-value">{props.metrics().cpm.toFixed(0)}</span>
+          </div>
+          <div class="stat">
             <span class="stat-label">Precisión</span>
             <span class="stat-value" style={{ color: "var(--green)" }}>
               {props.metrics().accuracyPct.toFixed(1)}%

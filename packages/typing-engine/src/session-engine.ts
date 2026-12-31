@@ -55,6 +55,7 @@ export class TypingSessionEngine implements SessionControllerPort {
   private capsule: ContentCapsule = EMPTY_CAPSULE;
   private targetGraphemes: string[] = [];
   private charStates: Uint8Array = new Uint8Array(0);
+  private everErrored: Uint8Array = new Uint8Array(0);
   private caretIndex = 0;
   private errorPolicy: ErrorPolicy = "flow";
   private keyboard: KeyboardProfile = DEFAULT_PROFILE;
@@ -83,6 +84,7 @@ export class TypingSessionEngine implements SessionControllerPort {
     this.errorPolicy = policy;
     this.targetGraphemes = segmentGraphemes(capsule.rawTextNfc);
     this.charStates = new Uint8Array(this.targetGraphemes.length);
+    this.everErrored = new Uint8Array(this.targetGraphemes.length);
     this.caretIndex = 0;
     this.startedAtMs = null;
     this.completedAtMs = null;
@@ -173,7 +175,9 @@ export class TypingSessionEngine implements SessionControllerPort {
     let triggerShake = false;
 
     if (isCorrect) {
-      const wasPreviouslyError = this.charStates[mutatedIndex] === CharStateCode.ERROR;
+      const wasPreviouslyError =
+        this.charStates[mutatedIndex] === CharStateCode.ERROR ||
+        this.everErrored[mutatedIndex] === 1;
       newCharState = wasPreviouslyError
         ? CharStateCode.CORRECTED
         : CharStateCode.CORRECT;
@@ -183,6 +187,7 @@ export class TypingSessionEngine implements SessionControllerPort {
     } else {
       newCharState = CharStateCode.ERROR;
       this.charStates[mutatedIndex] = newCharState;
+      this.everErrored[mutatedIndex] = 1;
       this.currentStreak = 0;
       if (this.errorPolicy === "strict") {
         triggerShake = true;
@@ -234,6 +239,11 @@ export class TypingSessionEngine implements SessionControllerPort {
       this.status === "INVALIDATED"
     ) {
       return this.buildIgnoredResult(nowMs, false);
+    }
+
+    // BUG-005 / Estándar examen: en modo strict no se permite retroceder sobre texto ya validado
+    if (this.errorPolicy === "strict") {
+      return this.buildIgnoredResult(nowMs, true);
     }
 
     const prevCaretIndex = this.caretIndex;
@@ -317,8 +327,11 @@ export class TypingSessionEngine implements SessionControllerPort {
       status: this.status,
       grossWpm: metrics.grossWpm,
       netWpm: metrics.netWpm,
+      cpm: metrics.cpm,
       accuracyPct: metrics.accuracyPct,
       avancePct: metrics.avancePct,
+      correctedErrors: metrics.correctedErrors,
+      uncorrectedErrors: metrics.uncorrectedErrors,
       integrityScore: integrity.integrityScore,
       isCertifiable:
         integrity.isCertifiable &&
@@ -343,6 +356,7 @@ export class TypingSessionEngine implements SessionControllerPort {
       capsule: this.capsule,
       targetGraphemes: [...this.targetGraphemes],
       charStates: new Uint8Array(this.charStates),
+      everErrored: new Uint8Array(this.everErrored),
       caretIndex: this.caretIndex,
       errorPolicy: this.errorPolicy,
       keyboard: this.keyboard,

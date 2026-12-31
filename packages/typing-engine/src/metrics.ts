@@ -37,15 +37,19 @@ export function computeLiveMetrics(params: {
     totalTyped > 0 ? Number(((correctTyped / totalTyped) * 100).toFixed(2)) : 100;
 
   let uncorrectedErrors = 0;
+  let correctedErrors = 0;
   for (let i = 0; i < charStates.length; i++) {
     if (charStates[i] === CharStateCode.ERROR) {
       uncorrectedErrors++;
+    } else if (charStates[i] === CharStateCode.CORRECTED) {
+      correctedErrors++;
     }
   }
 
   const elapsedMs = startedAtMs !== null ? Math.max(0, nowMs - startedAtMs) : 0;
   const elapsedMin = elapsedMs / 60_000;
 
+  const cpm = elapsedMin > 0 ? Number((totalTyped / elapsedMin).toFixed(1)) : 0;
   const grossWpm =
     elapsedMin > 0 ? Number((totalTyped / 5 / elapsedMin).toFixed(2)) : 0;
   const netWpm =
@@ -67,9 +71,12 @@ export function computeLiveMetrics(params: {
   return {
     grossWpm,
     netWpm,
+    cpm,
     accuracyPct,
     avancePct,
     currentStreak,
-    avgIkiMs
+    avgIkiMs,
+    correctedErrors,
+    uncorrectedErrors
   };
 }

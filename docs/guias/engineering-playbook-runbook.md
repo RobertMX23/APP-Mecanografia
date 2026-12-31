@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.4.0`  
+**Versión:** `v1.5.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -94,6 +94,7 @@ flowchart LR
 | **`KB-009`** | `6` | Data Pipeline + ML | Agregación Incremental de Bigramas (EMA), Filtro de Outliers y Pub/Sub `:pull` | `85ea55b` |
 | **`KB-010`** | `6` | Data Pipeline + Contenido | Curación de Texto Unicode NFC/ASCII, Pipes `stdin→stdout` y Publicación CDN | `2440509` |
 | **`KB-011`** | `3 · 6` | Frontend + UX/UI | Ghost Caret GPU (`translate3d` en `rAF`, `0` re-renders) + Búsqueda Binaria `O(log N)` | `f1f39c2` |
+| **`KB-012`** | `4 · 6` | Database + Cybersecurity | Consumo Atómico SQL (`UPDATE ... RETURNING`) contra *Race Conditions* (`409 Conflict`) | `ce0e8df` |
 
 ---
 
@@ -246,6 +247,19 @@ flowchart LR
 
 ---
 
+### `KB-012` — Consumo Atómico SQL (`UPDATE ... RETURNING`) contra *Race Conditions* y *Replay Attacks* (`409 Conflict`)
+* **Disciplina:** Database Engineering (OLTP) + Cybersecurity & Anti-Cheat
+* **Tema teórico:** *Compare-And-Swap (CAS) in SQL, Single-Use Nonce Challenges & TOCTOU Prevention*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** PostgreSQL 16 — *Concurrency Control & Row-Level Locks (`UPDATE ... RETURNING`)* (https://www.postgresql.org/docs/16/explicit-locking.html) y RFC 9110 — *HTTP 409 Conflict* (https://httpwg.org/specs/rfc9110.html#status.409).
+  2. **Libro de Referencia:** *Designing Data-Intensive Applications* — Martin Kleppmann (Cap. 7 *Preventing Lost Updates — Atomic Write Operations*) y *Building Secure and Reliable Systems* (Google).
+  3. **Curso / Laboratorio Práctico:** OWASP Top 10 / PortSwigger Web Security Academy — *Race Conditions & Single-Use Token Labs* (https://portswigger.net/web-security/race-conditions).
+* **Aplicación en `APP-Mecanografia`:**
+  * En [postgres.go](../../services/api-go/internal/repo/postgres.go) y [sql_contract.go](../../services/api-go/internal/repo/sql_contract.go), nunca se hace `SELECT` + `UPDATE` separado (vulnerable a TOCTOU); se ejecuta un único `UPDATE certification_challenges SET consumed_at = NOW() WHERE challenge_id = $1 AND user_id = $2 AND consumed_at IS NULL AND expires_at > NOW() RETURNING capsule_id::text;` devolviendo `409 Conflict` si 0 filas fueron afectadas.
+  * **Evidencia V&V:** `10/10` tests Go (10 goroutines concurrentes → `1×200 OK` + `9×409 Conflict`) + `8/8` E2E PostgreSQL real · Commit `ce0e8df`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -255,3 +269,4 @@ flowchart LR
 | `v1.2.0` | 2026-12-31 | Baseline | Agregado `analytics-py` al Runbook local y nueva receta triangulada **`KB-009`** (EMA de bigramas, filtro de pausas, `returnImmediately` en Pub/Sub `:pull` y paridad UUID Go↔Python — `T-39`, `85ea55b`). |
 | `v1.3.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-010`** (Curación NFC/ASCII 40–70 palabras, pipes `stdin→stdout` y publicación Cloud CDN — `T-40`, `2440509`). |
 | `v1.4.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-011`** (Ghost Caret GPU `translate3d` en `rAF`, `0` re-renders y búsqueda binaria `O(log N)` — `T-41`, `f1f39c2`). |
+| `v1.5.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-012`** (Consumo atómico SQL `UPDATE ... RETURNING`, prevención TOCTOU y `409 Conflict` — `T-42`, `ce0e8df`). |

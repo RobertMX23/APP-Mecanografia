@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.4.0`  
+**Versión:** `v1.4.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -80,6 +80,8 @@
 | **3.1** | `[scaffold/chore]` `[contract]` | Scaffold `services/api-go` + Migraciones SQL | `ADR-0003`, `ADR-0004`, `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml` | **Crear:** `services/api-go/{go.mod,Dockerfile,cmd/server/main.go,internal/repo/postgres.go,internal/ports/telemetry.go}` | `go test ./...` + migración `001_init.sql` aplicada en PostgreSQL local. |
 | **3.2** | `[feat:core]` `[test]` | Endpoints MVP (`capsules`, `merge-guest`, `sessions`, `dashboard`) | `contracts/openapi/v1.yaml` (`v1.0.1`), `auditoria-atam-stress-test.md` | **Crear:** `services/api-go/internal/handlers/{capsules,merge_guest,sessions,dashboard}.go` + tests | Transacción ACID (`UPSERT keyboard_profiles` → `INSERT typing_sessions ON CONFLICT DO NOTHING`) + idempotencia + `HttpSyncAdapter` con *exponential backoff*. |
 | **3.3** | `[scaffold/chore]` `[audit/validate]` | Terraform Base GCP (`infra/gcp/`) + CI Go | `foundations-arquitectura-gcp.md`, `cicd-despliegue-gcp.md`, `nfrs-slos.md` (`NFR-09`) | **Crear:** `infra/gcp/{main.tf,variables.tf,cloud_run.tf,cloud_sql.tf,cdn_storage.tf}` · **Editar:** `.github/workflows/ci.yml` | `terraform fmt/validate`, Cloud Run `min-instances=0` y alertas de presupuesto GCP. |
+
+> **Sprint Adicional Planificado (entre Sprint 3 y Sprint 4 — sin alterar `T-01`–`T-50`):** [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, `Planificado / Backlog`) — Catálogo *Plug-and-Play* `.json` (`CAT-01`) y las 6 vistas de producto (`VIEW-01`–`VIEW-06`: Inicio/Hub, Práctica, Biblioteca + *Custom Mode*, Estadísticas/Dashboard, Medallas y Competencia/Arcade) con revisión de cobertura al cierre de Sprint 3.
 
 ---
 
@@ -201,3 +203,4 @@
 | `v1.2.0` | 2026-12-30 | Baseline | Sprint 1 cerrado al 100% (`T-01` a `T-14` ✅ Hecho; `12/12` tests TDD y `tsc --noEmit` en verde). `T-15` marcada como siguiente (Sprint 2). |
 | `v1.3.0` | 2026-12-30 | Baseline | Sprint 2 cerrado al 100% (`T-15` a `T-24` ✅ Hecho; `16/16` tests TDD, `apps/web` SolidJS `14.78 kB gzip`). `T-25` marcada como siguiente (Sprint 3). |
 | `v1.4.0` | 2026-12-30 | Baseline | Completado **Sprint 2.5 UX/UI & Fixes** ([sprint-02.5-ux-ui.md](./sprint-02.5-ux-ui.md): `BUG-01`, `BUG-02`, `UX-01`–`UX-04`, `17/17` tests TDD). Listo para Sprint 3 (`T-25`). |
+| `v1.4.1` | 2026-12-30 | Baseline | Enlazado sprint adicional planificado [sprint-03.5-catalogo-vistas.md](./sprint-03.5-catalogo-vistas.md) (`v1.0.0`, Catálogo `.json` + 6 vistas) sin modificar ni renumerar `T-01`–`T-50`. |

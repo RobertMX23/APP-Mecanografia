@@ -14,6 +14,7 @@ export interface SessionSummaryProps {
   readonly recentHistory: () => readonly StoredGuestSession[];
   readonly isAuthenticated: () => boolean;
   readonly canNextCapsule: () => boolean;
+  readonly canRepeatCapsule: () => boolean;
   readonly canPracticeErrors: () => boolean;
   readonly onOpenAuth: (reason?: string) => void;
   readonly onRetry: () => void;
@@ -76,8 +77,12 @@ export function SessionSummary(props: SessionSummaryProps) {
                     {props.canPracticeErrors() ? "" : "🔒 "}Repasar errores ({errorList().length})
                   </button>
                 </Show>
-                <button class="btn" type="button" onClick={props.onRetry}>
-                  Repetir cápsula (Esc)
+                <button
+                  class={`btn${props.canRepeatCapsule() ? "" : " btn-locked"}`}
+                  type="button"
+                  onClick={props.onRetry}
+                >
+                  {props.canRepeatCapsule() ? "Repetir cápsula (Esc)" : "🔒 Repetir cápsula"}
                 </button>
                 <button
                   class={`btn primary${props.canNextCapsule() ? "" : " btn-locked"}`}

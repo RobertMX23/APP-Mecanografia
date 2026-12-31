@@ -10,6 +10,7 @@ export type UserRole = "guest" | "registered";
 
 export type FeatureKey =
   | "next_capsule"
+  | "repeat_capsule"
   | "custom_text"
   | "practice_errors"
   | "advanced_tracks";
@@ -39,11 +40,12 @@ export function evaluateEntitlement(
 
   switch (feature) {
     case "next_capsule":
+    case "repeat_capsule":
       if (guestSessionsCompleted >= GUEST_FREE_SESSION_LIMIT) {
         return {
           allowed: false,
           reason:
-            "Completaste tu cápsula de muestra gratuita. Crea una cuenta o inicia sesión gratis para desbloquear todo el catálogo y guardar tu progreso."
+            "Completaste tu cápsula de muestra gratuita. Crea una cuenta o inicia sesión gratis para seguir practicando, repetir ejercicios y guardar tu progreso."
         };
       }
       return { allowed: true, reason: null };

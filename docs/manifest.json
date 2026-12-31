@@ -1,6 +1,6 @@
 {
-  "fingerprint": "d5ac87491bf2e255",
-  "generatedAt": "2026-12-31T04:38:21.313182+00:00",
+  "fingerprint": "2901372ea47a4e7e",
+  "generatedAt": "2026-12-31T04:41:49.373482+00:00",
   "totalDocs": 32,
   "totalDiagrams": 15,
   "docs": [
@@ -125,7 +125,7 @@
       "path": "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0004: Estrategia de Persistencia Polistack en GCP (IndexedDB + Cloud SQL + Redis + Pub/Sub → BigQuery + CDN)",
-      "version": "v1.0.3",
+      "version": "v1.0.4",
       "status": "Accepted",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

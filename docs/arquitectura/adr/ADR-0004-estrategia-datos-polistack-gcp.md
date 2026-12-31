@@ -2,7 +2,7 @@
 
 * **Proyecto:** `APP-Mecanografia`
 * **Status:** `Accepted`
-* **Version:** `v1.0.3`
+* **Version:** `v1.0.4`
 * **Authors:** `Roberto_Garcia / Equipo Arquitectura`
 * **Date:** `2026-12-30`
 
@@ -40,7 +40,7 @@ Contratos ACID obligatorios (cierre ATAM `v1.0.1`) y flujo condicional Guest/Log
 3. **Merge condicional ACID (`A4`–`A5`):** En `POST /v1/auth/merge-guest`, solo se invoca si existen sesiones Guest en `IndexedDB`, ejecutando `UPSERT keyboard_profiles` antes de `INSERT typing_sessions` dentro de una misma transacción ACID. Tras login directo o merge exitoso, el cliente dirige al **Dashboard (`D1`)**.
 4. **Idempotencia:** En `/v1/sessions` y `/v1/auth/merge-guest`, idempotencia vía `INSERT ... ON CONFLICT (session_id) DO NOTHING`.
 5. **Política RBAC / Entitlements (*Metered Guest Trial*):**
-   * **`guest` (Invitado):** Acceso libre a **1 cápsula de muestra** en tracks iniciales (`fundamentos`, `positivo`) y repetición de la cápsula actual. Al intentar avanzar a **Siguiente cápsula** tras completar la muestra, abrir **Texto Personalizado**, **Repasar errores** o tracks avanzados (`poesia`, `correo`, `codigo`, `ai_agents`), se muestra indicador 🔒 y se abre el **Auth Gate** invitando a crear cuenta gratuita.
+   * **`guest` (Invitado):** Acceso libre a **1 cápsula de muestra** en tracks iniciales (`fundamentos`, `positivo`). Al completar la muestra (`>= 1` sesión), tanto **Siguiente cápsula** como **Repetir cápsula**, **Texto Personalizado**, **Repasar errores** y tracks avanzados (`poesia`, `correo`, `codigo`, `ai_agents`) muestran indicador 🔒 y abren el **Auth Gate** invitando a crear cuenta gratuita.
    * **`registered` (Usuario Autenticado):** Acceso completo a todos los tracks MVP, **Siguiente cápsula**, **Repasar errores**, **Texto Personalizado** y sincronización en `api-go`.
 
 ### Rationale
@@ -60,3 +60,4 @@ Cada motor maneja exactamente el patrón de carga para el que fue diseñado, man
 | `v1.0.1` | 2026-12-30 | Accepted | Agregada `certification_challenges` (8 tablas SQL), convención singular/plural, contratos ACID/idempotencia ATAM y `TelemetryPublisherPort` (Fase 1 → Fase 2). |
 | `v1.0.2` | 2026-12-30 | Accepted | Alineado explícitamente con `user-happy-path.md v1.1.0`: botón "Ya tengo cuenta" en `TopBar` (`U2/U3`), CTA "Guardar progreso" en Resumen Guest (`B3→A1`), merge condicional (`A4`) y redirección al Dashboard (`D1`). |
 | `v1.0.3` | 2026-12-30 | Accepted | Formalizada política RBAC / Entitlements (*Metered Guest Trial*): límite de 1 cápsula de muestra para `guest` y bloqueo 🔒 con Auth Gate en Siguiente cápsula, Texto Personalizado, Repasar errores y tracks avanzados. |
+| `v1.0.4` | 2026-12-30 | Accepted | Extendido bloqueo 🔒 de *Metered Guest Trial* a `repeat_capsule` (Repetir cápsula) una vez completada la muestra gratuita de `guest`. |

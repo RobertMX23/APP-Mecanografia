@@ -6,13 +6,18 @@ import {
 } from "../src/auth/entitlements.js";
 
 describe("apps/web — RBAC / Entitlements & Metered Guest Trial (ADR-0004 v1.0.3)", () => {
-  it("permite a guest la muestra inicial pero bloquea next_capsule al completar el límite", () => {
+  it("permite a guest la muestra inicial pero bloquea next_capsule y repeat_capsule al completar el límite", () => {
     expect(GUEST_FREE_SESSION_LIMIT).toBe(1);
     expect(evaluateEntitlement("guest", "next_capsule", 0).allowed).toBe(true);
+    expect(evaluateEntitlement("guest", "repeat_capsule", 0).allowed).toBe(true);
 
-    const blocked = evaluateEntitlement("guest", "next_capsule", 1);
-    expect(blocked.allowed).toBe(false);
-    expect(blocked.reason).toContain("muestra gratuita");
+    const blockedNext = evaluateEntitlement("guest", "next_capsule", 1);
+    expect(blockedNext.allowed).toBe(false);
+    expect(blockedNext.reason).toContain("muestra gratuita");
+
+    const blockedRepeat = evaluateEntitlement("guest", "repeat_capsule", 1);
+    expect(blockedRepeat.allowed).toBe(false);
+    expect(blockedRepeat.reason).toContain("muestra gratuita");
   });
 
   it("bloquea custom_text, practice_errors y tracks avanzados para guest", () => {

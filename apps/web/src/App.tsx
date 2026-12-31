@@ -236,6 +236,11 @@ export function App() {
     launchCapsule(buildErrorDrillCapsule(chars, activeCapsule()));
   };
 
+  const retryCurrentCapsule = () => {
+    if (!checkFeatureGate("repeat_capsule")) return;
+    launchCapsule(activeCapsule());
+  };
+
   const nextCapsuleInCatalog = () => {
     if (!checkFeatureGate("next_capsule")) return;
     const idx = CATALOG_CAPSULES.findIndex(
@@ -270,7 +275,7 @@ export function App() {
         const tag = (document.activeElement as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (dto.key === "Escape") {
-          launchCapsule(activeCapsule());
+          retryCurrentCapsule();
           return;
         }
         const res = engine.processKeyInput(dto);
@@ -454,7 +459,7 @@ export function App() {
                 setPolicy(p);
                 launchCapsule(activeCapsule());
               }}
-              onRestart={() => launchCapsule(activeCapsule())}
+              onRestart={retryCurrentCapsule}
             />
 
             <Show
@@ -468,11 +473,14 @@ export function App() {
                   canNextCapsule={() =>
                     evaluateEntitlement(userRole(), "next_capsule", recentHistory().length).allowed
                   }
+                  canRepeatCapsule={() =>
+                    evaluateEntitlement(userRole(), "repeat_capsule", recentHistory().length).allowed
+                  }
                   canPracticeErrors={() =>
                     evaluateEntitlement(userRole(), "practice_errors", recentHistory().length).allowed
                   }
                   onOpenAuth={(reason) => openAuthModal(reason ?? null)}
-                  onRetry={() => launchCapsule(activeCapsule())}
+                  onRetry={retryCurrentCapsule}
                   onNextCapsule={nextCapsuleInCatalog}
                   onPracticeErrors={startErrorDrill}
                 />

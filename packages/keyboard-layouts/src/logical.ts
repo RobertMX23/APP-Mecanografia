@@ -204,7 +204,29 @@ export function resolveCodeForChar(char: string, layoutId: string): string | nul
   return null;
 }
 
+const NUMPAD_DISPLAY_LABELS: Readonly<Record<string, string>> = {
+  Numpad0: "Num 0",
+  Numpad1: "Num 1",
+  Numpad2: "Num 2",
+  Numpad3: "Num 3",
+  Numpad4: "Num 4",
+  Numpad5: "Num 5",
+  Numpad6: "Num 6",
+  Numpad7: "Num 7",
+  Numpad8: "Num 8",
+  Numpad9: "Num 9",
+  NumpadSubtract: "Num -",
+  NumpadAdd: "Num +",
+  NumpadMultiply: "Num *",
+  NumpadDivide: "Num /",
+  NumpadDecimal: "Num .",
+  NumpadEnter: "Num ↵"
+};
+
 export function formatCodeDisplayLabel(code: string, layoutId: string): string {
+  const numpad = NUMPAD_DISPLAY_LABELS[code];
+  if (numpad) return numpad;
+
   const lbl = getLayoutLabels(layoutId).get(code);
   if (lbl) {
     return lbl.normal.length === 1 ? lbl.normal.toUpperCase() : lbl.normal;

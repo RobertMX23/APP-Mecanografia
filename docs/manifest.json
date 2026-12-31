@@ -1,6 +1,6 @@
 {
-  "fingerprint": "2721d95931a9e83f",
-  "generatedAt": "2026-12-31T01:42:11.378399+00:00",
+  "fingerprint": "abcc8e1fc0a8460b",
+  "generatedAt": "2026-12-31T02:11:41.716509+00:00",
   "totalDocs": 32,
   "totalDiagrams": 15,
   "docs": [
@@ -215,7 +215,7 @@
       "path": "docs/pm/registro-bugs-fixes.md",
       "folder": "pm",
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
-      "version": "v1.2.3",
+      "version": "v1.2.4",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

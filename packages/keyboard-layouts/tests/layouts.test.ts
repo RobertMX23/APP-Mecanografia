@@ -79,4 +79,11 @@ describe("packages/keyboard-layouts (ANSI / ISO / JIS & Logical Maps)", () => {
       }
     }
   });
+
+  it("BUG-008: formatea códigos Numpad* a etiquetas humanas (Num 0, Num -, Num ↵)", () => {
+    expect(formatCodeDisplayLabel("Numpad0", "es-LA-qwerty")).toBe("Num 0");
+    expect(formatCodeDisplayLabel("NumpadSubtract", "es-LA-qwerty")).toBe("Num -");
+    expect(formatCodeDisplayLabel("NumpadAdd", "es-LA-qwerty")).toBe("Num +");
+    expect(formatCodeDisplayLabel("NumpadEnter", "es-LA-qwerty")).toBe("Num ↵");
+  });
 });

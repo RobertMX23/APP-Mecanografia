@@ -1,6 +1,6 @@
 {
-  "fingerprint": "efd93c880f2d1b90",
-  "generatedAt": "2026-12-31T14:42:03.238247+00:00",
+  "fingerprint": "07dc1ea1ff96c9a6",
+  "generatedAt": "2026-12-31T14:50:32.805101+00:00",
   "totalDocs": 33,
   "totalDiagrams": 16,
   "docs": [
@@ -178,10 +178,10 @@
       "path": "docs/arquitectura/diagnostico-context-engine.md",
       "folder": "arquitectura",
       "label": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "",
+      "gitSha": "ac22960",
       "diagramCount": 1
     },
     {
@@ -537,7 +537,7 @@
       "docLabel": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
       "docPath": "docs/arquitectura/diagnostico-context-engine.md",
       "folder": "arquitectura",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-31",
       "title": "4. Ranking: Del Más Sencillo al Más Complejo de Implementar",

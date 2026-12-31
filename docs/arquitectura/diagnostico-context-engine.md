@@ -1,7 +1,7 @@
 # Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -99,7 +99,42 @@ flowchart LR
 
 ---
 
-## 5. Recomendación Práctica para `APP-Mecanografia`
+## 5. Mapa de 11 Disciplinas y Tendencias Frontier en `APP-Mecanografia`
+
+Al escalar `APP-Mecanografia` más allá de un prototipo, el proyecto ya opera sobre **11 disciplinas técnicas diferenciadas** con bugs, estándares y validaciones propias. Esto obliga a diseñar el contexto y la planeación **por dominio/disciplina**, no como un bloque plano.
+
+### 5.1 Tendencias *Frontier* Aplicadas (con matices modernos)
+1. **Contract-First / API-First (`OpenAPI`, `JSON Schema`, `Google AIP-148`):** Base verificable tanto para humanos como para agentes de IA y pipelines CI.
+2. **Clean Code + Arquitectura Hexagonal + *Modular Monolith*:** Se evita la fragmentación prematura en microservicios; solo se separan servicios por frontera real de runtime (`packages/*` TS, `services/api-go`, `services/analytics-py`).
+3. **Arquitectura Híbrida de 3 Velocidades (Local-First + ACID + Event-Driven):**
+   * **Local-First (`< 16 ms` P99):** Loop de tecleo en navegador (`IndexedDB` + reactividad granular), cero red en el *hot path*.
+   * **Síncrono ACID:** Identidad, `merge-guest` y consumo atómico de retos de certificación (`PostgreSQL 16`).
+   * **Event-Driven Asíncrono (EDA):** `Pub/Sub → BigQuery` para telemetría IKI, analítica OLAP, ML y curación de contenido.
+4. **Zero-Trust + Provenance Criptográfica:** JWT en cada petición, RBAC/Entitlements, `0` PII/tokens en logs (`NFR-08`), validación estadística IKI y firma `Ed25519` (Open Badges 3.0).
+5. **Spec-Driven / Context Engineering:** Contratos, ADRs, tests automatizados y Monitor de Drift Git actúan como sistema inmune entre disciplinas.
+
+### 5.2 Matriz de 11 Disciplinas Activas
+
+| # | Disciplina | Dónde vive en el proyecto | Patrón / Tendencia *Frontier* aplicada | Estado actual |
+| :-: | :--- | :--- | :--- | :---: |
+| **1** | **Architecture & Governance (ADRs / Docs-as-Code)** | `AGENTS.md`, `docs/arquitectura/adr/`, `contracts/`, `scripts/docs-server.py` | **Contract-First + Living Docs + Git Drift Monitor** | 🟢 Activo (`arch-v1.0.0`) |
+| **2** | **UX / UI Engineering & Design Systems** | `docs/arquitectura/estandar-ui-ux.md`, `apps/web/src/styles.css`, `HandGuideOverlay.tsx`, `VisualKeyboard.tsx` | **Material 3 / WCAG 2.1 AA**, geometría `15.0u` ANSI/ISO/JIS, SVG animado sin dependencias | 🟢 Activo (`v1.0.7`) |
+| **3** | **Frontend Engineering (Local-First)** | `apps/web/`, `packages/typing-engine/`, `packages/keyboard-layouts/` | **Local-First (`< 16 ms` P99)**, reactividad granular (SolidJS), **Hexagonal Core (0 DOM)**, `IndexedDB` + offline sync | 🟢 Activo (MVP) |
+| **4** | **Backend & API Engineering** | `services/api-go/`, `contracts/openapi/v1.yaml` | **Google AIP-148**, Go distroless (`14 MB`), idempotencia (`ON CONFLICT DO NOTHING`), logging JSON estructurado | 🟢 Activo (MVP) |
+| **5** | **Database Engineering (OLTP)** | `contracts/sql/001_init.sql`, `services/api-go/internal/repo/postgres.go` | **PostgreSQL 16 ACID**, integridad referencial, transacciones `merge-guest`, sync automático SQL ↔ ERD | 🟢 Activo (MVP) |
+| **6** | **Data Architecture & Data Pipelines (OLAP / EDA)** | `docs/arquitectura/diagramas/dataflow-progreso-usuario.md`, `services/analytics-py/` *(Fase 2)* | **Event-Driven (Pub/Sub → BigQuery)**, separación estricta **OLTP (Cloud SQL) vs. OLAP (BigQuery)** | 🟡 Diseñado → Fase 2 (`T-38`–`T-40`) |
+| **7** | **Machine Learning & Adaptive Pedagogy** | `ADR-0002`, `services/analytics-py/` *(Fase 2/3)*, motor IKI en `typing-engine` | **Detección de anomalías IKI** (anti-bot estadístico) + **práctica adaptativa** (teclas débiles / bigramas lentos) | 🟡 Base IKI lista → Fase 2/3 (`T-39`, `T-41`) |
+| **8** | **Cybersecurity & Anti-Cheat** | `ADR-0004`, `ADR-0005`, `entitlements.ts`, `auth.go`, `NFR-08` | **Zero-Trust JWT**, RBAC/Entitlements, **0 PII/tokens en logs**, aislamiento multi-tenant, **firma Ed25519** + reto atómico `409` | 🟢 Base activa · Ed25519 en Fase 2 (`T-43`) |
+| **9** | **Cloud Engineering & DevOps (FinOps / IaC)** | `infra/gcp/*.tf`, `docker-compose.yml`, `.github/workflows/` | **IaC (Terraform)**, **Serverless Scale-to-Zero** (`Cloud Run min-instances=0`), Cloud CDN, **FinOps** (alertas de billing) | 🟢 Activo (IaC + Docker local) |
+| **10** | **QA, SRE & Observability** | `vitest`, Playwright `e2e/`, `scripts/test-db-auth-flow.py`, `docs/arquitectura/nfrs-slos.md`, `monitoring.tf` | **Google SRE (SLOs/Error Budgets)**, pirámide completa (Unit + Integration DB/Auth + E2E latency + Smoke test) | 🟢 Activo (MVP) |
+| **11** | **Product & Program Management** | `docs/pm/plan-desarrollo-sprints.md`, `docs/pm/registro-bugs-fixes.md` | **Scrum Vertical Slicing + Kanban (WIP ≤ 2) + IEEE 1044** | 🟢 Activo (`37/50` tareas) |
+
+### 5.3 Implicación Arquitectónica para el Context Engine
+Con 11 disciplinas activas, el objetivo del Context Engine pasa a ser **aislar contexto y contratos por disciplina** (por ejemplo: que un cambio en `UX/UI` no rompa `Database / Auth`, y que un cambio en `001_init.sql` dispare validación automática en `Backend`, `Data Pipeline`, `QA` y `Docs`).
+
+---
+
+## 6. Recomendación Práctica para `APP-Mecanografia`
 Si deseas evolucionar nuestro sistema actual sin sobrediseñar:
 1. **Quick Win inmediato (Niveles 1 + 2):** Agregar el **grafo de dependencias** en `docs/manifest.json` (`--generate-manifest`) + empaquetador `--pack-context` (~1 sesión corta, `$0`, 100% Python stdlib).
 2. **Siguiente paso natural (Nivel 3 + 4):** Añadir `--check-drift` y `check-governance.py` al pipeline `.github/workflows/ci.yml`.
@@ -112,3 +147,4 @@ Si deseas evolucionar nuestro sistema actual sin sobrediseñar:
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Baseline | Creación del diagnóstico de los 6 requisitos de Context Engine y ranking de implementación del más sencillo al más complejo para `APP-Mecanografia`. |
+| `v1.1.0` | 2026-12-31 | Baseline | Incorporación de la Matriz de 11 Disciplinas activas, validación de tendencias *frontier* (Arquitectura Híbrida de 3 velocidades, Modular Monolith, Zero-Trust) e implicación de aislamiento de contexto por disciplina. |

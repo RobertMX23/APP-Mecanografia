@@ -1,7 +1,7 @@
 {
-  "fingerprint": "78c7f7a496eeab2a",
-  "generatedAt": "2026-12-31T16:03:30.072070+00:00",
-  "totalDocs": 33,
+  "fingerprint": "a53e31e79c58322f",
+  "generatedAt": "2026-12-31T16:10:24.074464+00:00",
+  "totalDocs": 34,
   "totalDiagrams": 16,
   "docs": [
     {
@@ -238,7 +238,7 @@
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.7.0",
+      "version": "v1.7.1",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "06a884c",
@@ -251,7 +251,7 @@
       "version": "v1.2.11",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "aaaec7b",
+      "gitSha": "82b084f",
       "diagramCount": 0
     },
     {
@@ -322,6 +322,16 @@
       "status": "Completado",
       "updatedAt": "2026-12-31",
       "gitSha": "06a884c",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/pm/sprint-05.md",
+      "folder": "pm",
+      "label": "Plan de Sprint 5 (Fase 2 — V1.1) — Event-Driven Pub/Sub, `analytics-py`, Curador Diario y *Ghost Caret*",
+      "version": "v1.0.0",
+      "status": "Planificado",
+      "updatedAt": "2026-12-31",
+      "gitSha": "",
       "diagramCount": 0
     },
     {

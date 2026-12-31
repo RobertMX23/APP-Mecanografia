@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.7.0`  
+**Versión:** `v1.7.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -101,7 +101,7 @@
 
 | Fase | Semáforo | Sprints estimados | Alcance clave | Referencias principales |
 | :--- | :---: | :---: | :--- | :--- |
-| **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
+| **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) · [sprint-05.md](./sprint-05.md) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
 | **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
 | **Fase 4 (Escala)** | 🔵 | **Sprints 9+** (`7–9 sem`) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
 
@@ -209,3 +209,4 @@
 | `v1.5.0` | 2026-12-30 | Baseline | **Sprint 3 cerrado al 100%** (`T-25`–`T-32` ✅ Hecho; `32/50` tareas completadas): `services/api-go` (AIP-148 + ACID), `HttpSyncAdapter` (`22/22` TDD), `infra/gcp` Terraform y CI Go/Terraform. |
 | `v1.6.0` | 2026-12-30 | Baseline | **Sprint 4 y Fase 1 MVP cerrados al 100%** (`T-33`–`T-37` ✅ Hecho; `37/50` tareas = `74%` + Sprint 3.5): Playwright E2E, `deploy-gcp.yml`, `monitoring.tf`, `smoke-test-staging.py`, [release-v1.0.0-mvp.md](./release-v1.0.0-mvp.md) y tag **`v1.0.0-mvp`**. |
 | `v1.7.0` | 2026-12-31 | Baseline | Homologación V&V (`scripts/validate-pm-docs.py`, `AGENTS.md v1.2.0`): unificadas las 7 columnas (con `Estado`) en Sprints 1–4, enlazados todos los tableros `./sprint-*.md`, alineados `2.1`–`2.5` y actualizado Sprint 3.5 a `Completado`. |
+| `v1.7.1` | 2026-12-31 | Baseline | Apertura y enlace del tablero operativo [sprint-05.md](./sprint-05.md) (`v1.0.0`, Fase 2 `T-38`–`T-41`) con Guía de Comandos Antigravity por tarea. |

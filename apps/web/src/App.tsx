@@ -24,10 +24,18 @@ import {
 import { BrowserClockAdapter } from "./adapters/browser-clock.js";
 import { attachDomInputAdapter } from "./adapters/dom-input.js";
 import {
+  API_BASE_URL,
+  clearStoredAuthSession,
+  loadStoredAuthSession,
+  type AuthSession
+} from "./adapters/firebase-auth.js";
+import { HttpSyncAdapter } from "./adapters/http-sync.js";
+import {
   IndexedDbStorageAdapter,
   type StoredGuestSession
 } from "./adapters/indexeddb-storage.js";
 import { CATALOG_CAPSULES } from "./catalog.js";
+import { AuthModal } from "./components/AuthModal.js";
 import { LiveHud } from "./components/LiveHud.js";
 import { SessionSummary } from "./components/SessionSummary.js";
 import { SidebarNav, type AppView } from "./components/SidebarNav.js";
@@ -81,6 +89,9 @@ export function App() {
 
   const [lastSummary, setLastSummary] = createSignal<StoredGuestSession | null>(null);
   const [recentHistory, setRecentHistory] = createSignal<readonly StoredGuestSession[]>([]);
+  const [authUser, setAuthUser] = createSignal<AuthSession | null>(loadStoredAuthSession());
+  const [authModalOpen, setAuthModalOpen] = createSignal(false);
+  const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
 
   const trackCapsules = createMemo(() =>
     CATALOG_CAPSULES.filter((c) => c.trackType === activeCapsule().trackType)
@@ -99,11 +110,53 @@ export function App() {
   });
 
   const clock = new BrowserClockAdapter();
+  const httpSync = new HttpSyncAdapter({
+    baseUrl: API_BASE_URL,
+    getAuthToken: () => authUser()?.idToken ?? null
+  });
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
+    if (authUser()) {
+      void httpSync
+        .syncSession(saved.summary, `prof-${physical()}-${layoutId()}`, policy())
+        .then((res) => {
+          if (res.ok) setSyncNotice("Última sesión sincronizada (202)");
+        });
+    }
   });
   const engine = new TypingSessionEngine(clock, storage);
+
+  const handleAuthenticated = async (session: AuthSession) => {
+    setAuthUser(session);
+    setAuthModalOpen(false);
+    const localSessions = recentHistory().map((s) => s.summary);
+    const res = await httpSync.mergeGuest({
+      guestId: `guest-${session.uid.slice(0, 8)}`,
+      profileId: `prof-${physical()}-${layoutId()}`,
+      profile: {
+        physical: physical(),
+        layoutId: layoutId(),
+        charsetMode: activeCapsule().charsetMode
+      },
+      sessions: localSessions
+    });
+    if (res.ok) {
+      setSyncNotice(
+        localSessions.length > 0
+          ? `Merge OK (${localSessions.length} fusionadas)`
+          : "Conectado a api-go"
+      );
+    } else {
+      setSyncNotice("Autenticado (sync local)");
+    }
+  };
+
+  const handleSignOut = () => {
+    clearStoredAuthSession();
+    setAuthUser(null);
+    setSyncNotice(null);
+  };
 
   const applyTheme = (next: UiTheme) => {
     setTheme(next);
@@ -156,7 +209,7 @@ export function App() {
       },
       onPhysicalKeyUp: () => setPressedCode(null),
       onKeyInput: (dto) => {
-        if (activeView() !== "practica") return;
+        if (activeView() !== "practica" || authModalOpen()) return;
         const tag = (document.activeElement as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (dto.key === "Escape") {
@@ -203,6 +256,17 @@ export function App() {
           setActiveView(view);
         }}
         sessionCount={() => recentHistory().length}
+        authUser={authUser}
+        syncNotice={syncNotice}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onSignOut={handleSignOut}
+      />
+
+      <AuthModal
+        open={authModalOpen}
+        guestSessionCount={() => recentHistory().length}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(s) => void handleAuthenticated(s)}
       />
 
       <main class="app-shell">

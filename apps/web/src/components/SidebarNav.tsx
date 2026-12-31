@@ -4,7 +4,8 @@
  * Navegación lateral estilo EdClub (6 vistas de producto).
  */
 
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
+import type { AuthSession } from "../adapters/firebase-auth.js";
 
 export type AppView =
   | "inicio"
@@ -18,6 +19,10 @@ export interface SidebarNavProps {
   readonly activeView: () => AppView;
   readonly onNavigate: (view: AppView) => void;
   readonly sessionCount: () => number;
+  readonly authUser: () => AuthSession | null;
+  readonly syncNotice: () => string | null;
+  readonly onOpenAuth: () => void;
+  readonly onSignOut: () => void;
 }
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -62,11 +67,36 @@ export function SidebarNav(props: SidebarNavProps) {
       </nav>
 
       <div class="sidebar-footer">
-        <span class="pill-guest">Guest Offline-First</span>
-        <span class="sidebar-meta">
-          {props.sessionCount()}{" "}
-          {props.sessionCount() === 1 ? "sesión local" : "sesiones locales"}
-        </span>
+        <Show
+          when={props.authUser()}
+          fallback={
+            <>
+              <span class="pill-guest">Guest Offline-First</span>
+              <span class="sidebar-meta">
+                {props.sessionCount()}{" "}
+                {props.sessionCount() === 1 ? "sesión local" : "sesiones locales"}
+              </span>
+              <button class="btn primary" type="button" onClick={props.onOpenAuth}>
+                Iniciar sesión
+              </button>
+            </>
+          }
+        >
+          {(user) => (
+            <>
+              <span class="pill-auth">Autenticado · API Sync</span>
+              <div class="sidebar-user-name" title={user().email}>
+                {user().displayName}
+              </div>
+              <Show when={props.syncNotice()}>
+                <span class="sidebar-sync-ok">{props.syncNotice()}</span>
+              </Show>
+              <button class="btn" type="button" onClick={props.onSignOut}>
+                Cerrar sesión
+              </button>
+            </>
+          )}
+        </Show>
       </div>
     </aside>
   );

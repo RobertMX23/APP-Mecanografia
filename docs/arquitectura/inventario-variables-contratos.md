@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.8`  
+**Versión:** `v1.0.9`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -101,7 +101,9 @@
 | `CLOUD_SQL_DSN` | `api-go`, `analytics-py` | **Secret Manager** | Cadena de conexión segura a Cloud SQL PostgreSQL. |
 | `REDIS_URL` | `api-go` | **Secret Manager** | Endpoint de Memorystore Redis (leaderboards y caché). |
 | `PUBSUB_TOPIC_KEYSTROKES` | `api-go` | Cloud Run Env | Nombre del tópico Pub/Sub para ingesta asíncrona de pulsaciones (`KeystrokeTelemetryEnvelope` v1.0.0: `schema_version`, `session_id`, `event_count`, `publish_time`, `events[]`, 0 PII). |
-| `PUBSUB_EMULATOR_HOST` | `api-go` | Docker Compose Env *(local)* | Host del emulador local Cloud Pub/Sub (`pubsub-emulator:8085`) equivalente 1:1 a GCP Pub/Sub REST v1 (`T-38`). |
+| `PUBSUB_EMULATOR_HOST` | `api-go`, `analytics-py` | Docker Compose Env *(local)* | Host del emulador local Cloud Pub/Sub (`pubsub-emulator:8085`) equivalente 1:1 a GCP Pub/Sub REST v1 (`T-38`, `T-39`). |
+| `PUBSUB_SUBSCRIPTION_ANALYTICS` | `analytics-py` | Cloud Run Job / Docker Env | Suscripción pull consumida por `services/analytics-py` (`keystroke-events-analytics-sub`, `T-39`). |
+| `LOCAL_OLAP_JSONL_PATH` | `analytics-py` | Docker Compose Env *(local)* | Ruta del archivo NDJSON local (`LocalJsonlOlapSink`) equivalente a BigQuery `keystroke_events` (`T-39`). |
 | `BQ_DATASET_TELEMETRY` | `analytics-py` | Cloud Run Env | Dataset de BigQuery donde viven `keystroke_events`. |
 | `IDENTITY_PLATFORM_AUDIENCE` | `api-go` | Cloud Run Env | Audiencia esperada para validar tokens JWT de OAuth. |
 | `FIREBASE_AUTH_EMULATOR_HOST` | `api-go` | Docker Compose Env *(local)* | Host del emulador local Firebase Auth (`firebase-auth:9099`) equivalente 1:1 a GCP Identity Platform (`8026dae`). |
@@ -124,3 +126,4 @@
 | `v1.0.6` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`34e1e0d` / `BUG-012`): documentado campo aditivo `recent_sessions[]` en `GET /v1/users/me/dashboard` y logging JSON estructurado (0 tokens/PII). |
 | `v1.0.7` | 2026-12-31 | Baseline | Sincronizado con `T-38`: documentado `PUBSUB_EMULATOR_HOST` (Docker local) y sobre `KeystrokeTelemetryEnvelope` (`0` PII) en `PUBSUB_TOPIC_KEYSTROKES`. |
 | `v1.0.8` | 2026-12-31 | Baseline | Hardening GCP de `PubSubTelemetryPublisher` (`9684c82`): caché de token OAuth2 (Cloud Run Metadata Server) y reintentos acotados ante `5xx`/`429` (`8/8` tests Go). |
+| `v1.0.9` | 2026-12-31 | Baseline | Sincronizado con `T-39` (`85ea55b`): agregadas variables de `services/analytics-py` (`PUBSUB_SUBSCRIPTION_ANALYTICS`, `LOCAL_OLAP_JSONL_PATH`) e hidratación de `weak_keys[]` desde `weak_key_profiles` en `api-go`. |

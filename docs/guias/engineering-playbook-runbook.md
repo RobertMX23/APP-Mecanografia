@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -23,6 +23,7 @@
 | `http://localhost:4000/auth` | `app-mecanografia-firebase-auth` (UI + API `:9099`, volumen `firebase_data`) | GCP Identity Platform |
 | `localhost:5432` | `app-mecanografia-postgres` (`postgres:16-alpine`, volumen `pgdata`) | Cloud SQL PostgreSQL 16 |
 | `http://localhost:8085/` | `app-mecanografia-pubsub` (Cloud Pub/Sub Emulator) | Cloud Pub/Sub |
+| *(worker)* | `app-mecanografia-analytics-py` (Python 3.13 + `psycopg`, volumen `olap_data`) | Cloud Run Jobs + BigQuery |
 
 ### 1.2 Comandos Esenciales (PowerShell 5.1)
 ```powershell
@@ -90,6 +91,7 @@ flowchart LR
 | **`KB-006`** | `0 · 1 · 7` | Architecture + Governance | Living Documentation, TDD Documental (V&V) y Detección de Drift Git | `1cd3284`, `06a884c` |
 | **`KB-007`** | `2 · 3` | UX/UI + Ergonomía | Contraste WCAG 2.1 AA, Geometría Física `15.0u` y Feedback de Errores | `d307091`, `83e3f45`, `214d010` |
 | **`KB-008`** | `1` | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
+| **`KB-009`** | `6` | Data Pipeline + ML | Agregación Incremental de Bigramas (EMA), Filtro de Outliers y Pub/Sub `:pull` | `85ea55b` |
 
 ---
 
@@ -203,9 +205,23 @@ flowchart LR
 
 ---
 
+### `KB-009` — Agregación Incremental de Bigramas (EMA), Filtro de Outliers y Pub/Sub `:pull`
+* **Disciplina:** Data Pipeline (OLAP → OLTP) + Machine Learning Adaptativo
+* **Tema teórico:** *Exponential Moving Average (EMA) Streaming Aggregation, Outlier Trimming & Pull-Subscription Semantics*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Cloud Pub/Sub Pull Subscriptions (`returnImmediately` y Ack Deadlines) (https://cloud.google.com/pubsub/docs/pull) y BigQuery Streaming `insertAll` REST API (https://cloud.google.com/bigquery/docs/streaming-data-into-bigquery).
+  2. **Libro de Referencia:** *Streaming Systems* — Tyler Akidau, Slava Chernyak & Reuven Lax, Google (O'Reilly) y *Designing Data-Intensive Applications* — Martin Kleppmann (Cap. 11).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Serverless Data Processing with Dataflow / Pub/Sub & BigQuery* (https://www.cloudskillsboost.google/) y Coursera — *Data Engineering on Google Cloud*.
+* **Aplicación en `APP-Mecanografia`:**
+  * Implementado en [services/analytics-py](../../services/analytics-py/README.md) (`bigram_analyzer.py`, `adapters_pubsub.py`, `adapters_postgres.py`, `adapters_olap.py`) con paridad 1:1 de `to_deterministic_uuid` frente a `api-go`, filtro de pausas `> 2000 ms`, EMA (`α = 0.35`) en `weak_key_profiles` y `"returnImmediately": true` para evitar bloqueos de *long-polling* en colas vacías.
+  * **Evidencia V&V:** `4/4` `pytest` + `7/7` E2E (`POST /v1/sessions → Pub/Sub → analytics-py → PostgreSQL → Dashboard`) · Commit `85ea55b`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Baseline | Creación del Engineering Playbook, Runbook operativo local y Knowledge Book incremental con las primeras 8 fichas trianguladas (`KB-001`–`KB-008`: 3 fuentes oficiales + aplicación real con commit SHA). |
 | `v1.1.0` | 2026-12-31 | Baseline | Reestructuración en 3 capas estándar de la industria: **Bloque A (Runbook)**, **Bloque B (Playbook Cronológico End-to-End 0→7 con diagrama ELK)** y **Bloque C (Cookbook `KB-001`–`KB-008` mapeado por Etapa)**. |
+| `v1.2.0` | 2026-12-31 | Baseline | Agregado `analytics-py` al Runbook local y nueva receta triangulada **`KB-009`** (EMA de bigramas, filtro de pausas, `returnImmediately` en Pub/Sub `:pull` y paridad UUID Go↔Python — `T-39`, `85ea55b`). |

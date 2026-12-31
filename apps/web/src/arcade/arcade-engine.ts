@@ -9,6 +9,7 @@
  */
 
 export type ArcadeMode = "wordtris" | "codetris";
+export type ArcadeRuleMode = "survival" | "timed60";
 export type ArcadeStatus = "READY" | "PLAYING" | "PAUSED" | "GAMEOVER";
 export type ArcadeTier = 1 | 2 | 3 | 4 | 5;
 
@@ -110,6 +111,7 @@ export interface ArcadeParticle {
 
 export interface ArcadeSnapshot {
   readonly mode: ArcadeMode;
+  readonly ruleMode: ArcadeRuleMode;
   readonly status: ArcadeStatus;
   readonly tier: ArcadeTier;
   readonly tierLabel: string;
@@ -123,6 +125,7 @@ export interface ArcadeSnapshot {
   readonly accuracyPct: number;
   readonly wpm: number;
   readonly elapsedSec: number;
+  readonly timeRemainingSec: number | null;
   readonly lockedBlockId: number | null;
   readonly blocks: readonly FallingBlock[];
   readonly particles: readonly ArcadeParticle[];
@@ -219,6 +222,7 @@ export function buildCombinatorialDrill(
 
 export class ArcadeEngine {
   private mode: ArcadeMode;
+  private ruleMode: ArcadeRuleMode = "survival";
   private tier: ArcadeTier;
   private status: ArcadeStatus = "READY";
   private score = 0;
@@ -255,10 +259,12 @@ export class ArcadeEngine {
   public start(
     mode?: ArcadeMode,
     weakBigrams?: readonly string[],
-    tier?: ArcadeTier
+    tier?: ArcadeTier,
+    ruleMode?: ArcadeRuleMode
   ): ArcadeSnapshot {
     if (mode) this.mode = mode;
     if (tier) this.tier = tier;
+    if (ruleMode) this.ruleMode = ruleMode;
     if (weakBigrams) {
       this.weakBigrams = weakBigrams.filter((b) => b.trim().length > 0).slice(0, 8);
     }
@@ -408,6 +414,10 @@ export class ArcadeEngine {
     if (this.lives <= 0) {
       this.status = "GAMEOVER";
     }
+    if (this.ruleMode === "timed60" && this.elapsedSec >= 60) {
+      this.elapsedSec = 60;
+      this.status = "GAMEOVER";
+    }
 
     return this.getSnapshot();
   }
@@ -486,8 +496,14 @@ export class ArcadeEngine {
         ? Math.round(((this.correctKeys / 5) / elapsedMin) * 10) / 10
         : 0;
 
+    const timeRemainingSec =
+      this.ruleMode === "timed60"
+        ? Math.max(0, Math.round((60 - this.elapsedSec) * 10) / 10)
+        : null;
+
     return {
       mode: this.mode,
+      ruleMode: this.ruleMode,
       status: this.status,
       tier: this.tier,
       tierLabel: ARCADE_TIER_SPECS[this.tier].label,
@@ -501,6 +517,7 @@ export class ArcadeEngine {
       accuracyPct,
       wpm,
       elapsedSec: Math.round(this.elapsedSec * 10) / 10,
+      timeRemainingSec,
       lockedBlockId: this.lockedBlockId,
       blocks: this.blocks,
       particles: this.particles,

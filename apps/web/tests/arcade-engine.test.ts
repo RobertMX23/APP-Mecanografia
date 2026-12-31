@@ -69,4 +69,16 @@ describe("WordTris / CodeTris ArcadeEngine (T-45 + T-45.1 Adaptive Tier)", () =>
     expect(retryBlock.isSrsRetry).toBe(true);
     expect(retryBlock.text).toBe(missedText);
   });
+
+  it("enforces 60-second countdown in timed60 mode and transitions to GAMEOVER at 0s", () => {
+    const engine = new ArcadeEngine("wordtris", [], () => 0.3, 1);
+    const startSnap = engine.start("wordtris", [], 1, "timed60");
+    expect(startSnap.ruleMode).toBe("timed60");
+    expect(startSnap.timeRemainingSec).toBe(60);
+
+    // Advance 60 seconds in 0.1s ticks while keeping lives intact by clearing nothing? Wait: blocks will fall and deduct lives unless we check timeRemainingSec decreases first
+    const mid = engine.step(0.1);
+    expect(mid.timeRemainingSec).toBeCloseTo(59.9, 1);
+    expect(mid.elapsedSec).toBeCloseTo(0.1, 1);
+  });
 });

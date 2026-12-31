@@ -9,6 +9,7 @@ import {
   ArcadeEngine,
   computeUserArcadeTier,
   type ArcadeMode,
+  type ArcadeRuleMode,
   type ArcadeSnapshot,
   type ArcadeTier,
   type UserArcadeProgressInput
@@ -54,6 +55,7 @@ function saveHighScore(mode: ArcadeMode, score: number): Record<ArcadeMode, numb
 
 export function ArcadeView(props: ArcadeViewProps) {
   const [mode, setMode] = createSignal<ArcadeMode>("wordtris");
+  const [ruleMode, setRuleMode] = createSignal<ArcadeRuleMode>("survival");
   const [tierSelection, setTierSelection] = createSignal<"auto" | ArcadeTier>("auto");
   const autoTier = createMemo<ArcadeTier>(() => computeUserArcadeTier(props.userProgress()));
   const activeTier = createMemo<ArcadeTier>(() => {
@@ -72,10 +74,15 @@ export function ArcadeView(props: ArcadeViewProps) {
   let lastFrameTs = 0;
   let reportedGameOver = false;
 
-  const startGame = (nextMode: ArcadeMode = mode(), nextTier: ArcadeTier = activeTier()) => {
+  const startGame = (
+    nextMode: ArcadeMode = mode(),
+    nextTier: ArcadeTier = activeTier(),
+    nextRule: ArcadeRuleMode = ruleMode()
+  ) => {
     setMode(nextMode);
+    setRuleMode(nextRule);
     reportedGameOver = false;
-    const nextSnap = engine.start(nextMode, props.weakBigrams(), nextTier);
+    const nextSnap = engine.start(nextMode, props.weakBigrams(), nextTier, nextRule);
     setSnap(nextSnap);
   };
 
@@ -281,6 +288,21 @@ export function ArcadeView(props: ArcadeViewProps) {
             <option value="4">Tier 4 · Developer</option>
             <option value="5">Tier 5 · Pro / AI-Era</option>
           </select>
+          <select
+            class="select-control"
+            aria-label="Modalidad de tiempo Arcade"
+            value={ruleMode()}
+            onChange={(e) => {
+              const nextRule = e.currentTarget.value as ArcadeRuleMode;
+              setRuleMode(nextRule);
+              if (snap().status === "PLAYING" || snap().status === "PAUSED") {
+                startGame(mode(), activeTier(), nextRule);
+              }
+            }}
+          >
+            <option value="survival">⏱️ Supervivencia (Tiempo incremental)</option>
+            <option value="timed60">⏳ Contrarreloj (60 s)</option>
+          </select>
           <button
             type="button"
             class={`chip${mode() === "wordtris" ? " active" : ""}`}
@@ -320,8 +342,22 @@ export function ArcadeView(props: ArcadeViewProps) {
           <strong class="arcade-stat-val">×{snap().combo}</strong>
         </div>
         <div class="arcade-stat">
+          <span class="arcade-stat-lbl">WPM</span>
+          <strong class="arcade-stat-val accent">{snap().wpm.toFixed(0)}</strong>
+        </div>
+        <div class="arcade-stat">
           <span class="arcade-stat-lbl">Precisión</span>
           <strong class="arcade-stat-val">{snap().accuracyPct.toFixed(1)}%</strong>
+        </div>
+        <div class="arcade-stat">
+          <span class="arcade-stat-lbl">
+            {snap().ruleMode === "timed60" ? "Restante" : "Tiempo"}
+          </span>
+          <strong class="arcade-stat-val">
+            {snap().ruleMode === "timed60"
+              ? `${(snap().timeRemainingSec ?? 60).toFixed(1)} s`
+              : `${snap().elapsedSec.toFixed(1)} s`}
+          </strong>
         </div>
         <div class="arcade-stat">
           <span class="arcade-stat-lbl">Vidas</span>
@@ -395,7 +431,9 @@ export function ArcadeView(props: ArcadeViewProps) {
           <div class="arcade-overlay">
             <h2>Fin de la partida</h2>
             <p class="page-subtitle">
-              Puntaje: <strong>{snap().score}</strong> · Bloques destruidos:{" "}
+              Puntaje: <strong>{snap().score}</strong> · Velocidad:{" "}
+              <strong>{snap().wpm.toFixed(1)} WPM</strong> · Tiempo:{" "}
+              <strong>{snap().elapsedSec.toFixed(1)} s</strong> · Bloques:{" "}
               <strong>{snap().clearedCount}</strong> · Racha máx.:{" "}
               <strong>×{snap().maxCombo}</strong> · Precisión:{" "}
               <strong>{snap().accuracyPct.toFixed(1)}%</strong>

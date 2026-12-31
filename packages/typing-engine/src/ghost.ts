@@ -108,3 +108,72 @@ export function sampleGhostCaretIndex(ghost: GhostTrackDTO | null | undefined, e
   }
   return frames[lo]!.caretIndex;
 }
+
+export type GhostOutcomeKind =
+  | "new_record_saved"
+  | "guest_victory_hook"
+  | "speed_without_accuracy"
+  | "ghost_won";
+
+export interface GhostOutcomeDTO {
+  readonly kind: GhostOutcomeKind;
+  readonly deltaWpm: number;
+  readonly ghostWpm: number;
+  readonly ghostLabel: string;
+  readonly shouldSaveRecord: boolean;
+}
+
+export const MIN_GHOST_RECORD_ACCURACY_PCT = 90;
+
+/**
+ * Pure domain evaluator for the Ghost Hook (UX-09 / ADR-0004):
+ * - Registered user beating Ghost with >= 90% accuracy -> saves new personal Ghost record.
+ * - Guest beating Ghost with >= 90% accuracy -> shows victory + free account conversion hook.
+ * - Beating Ghost speed with < 90% accuracy -> reinforces accuracy over raw speed.
+ * - Slower than Ghost -> prompts rematch.
+ */
+export function evaluateGhostOutcome(
+  userNetWpm: number,
+  userAccuracyPct: number,
+  ghost: GhostTrackDTO | null | undefined,
+  isAuthenticated: boolean
+): GhostOutcomeDTO | null {
+  if (!ghost || ghost.keyframes.length < 2) {
+    return null;
+  }
+  const delta = Math.round((userNetWpm - ghost.netWpm) * 10) / 10;
+  if (delta > 0) {
+    if (userAccuracyPct < MIN_GHOST_RECORD_ACCURACY_PCT) {
+      return {
+        kind: "speed_without_accuracy",
+        deltaWpm: delta,
+        ghostWpm: ghost.netWpm,
+        ghostLabel: ghost.label,
+        shouldSaveRecord: false
+      };
+    }
+    if (isAuthenticated) {
+      return {
+        kind: "new_record_saved",
+        deltaWpm: delta,
+        ghostWpm: ghost.netWpm,
+        ghostLabel: ghost.label,
+        shouldSaveRecord: true
+      };
+    }
+    return {
+      kind: "guest_victory_hook",
+      deltaWpm: delta,
+      ghostWpm: ghost.netWpm,
+      ghostLabel: ghost.label,
+      shouldSaveRecord: false
+    };
+  }
+  return {
+    kind: "ghost_won",
+    deltaWpm: delta,
+    ghostWpm: ghost.netWpm,
+    ghostLabel: ghost.label,
+    shouldSaveRecord: false
+  };
+}

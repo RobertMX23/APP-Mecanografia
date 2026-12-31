@@ -437,6 +437,35 @@ button.btn.amber {
   color: var(--purple);
 }
 
+/* UX-09: Ghost Victory & Conversion Hook Banner in SessionSummary */
+.ghost-outcome-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.ghost-outcome-banner.outcome-new_record_saved,
+.ghost-outcome-banner.outcome-guest_victory_hook {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.ghost-outcome-banner.outcome-speed_without_accuracy {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.ghost-outcome-banner.outcome-ghost_won {
+  border-color: var(--purple);
+  background: rgba(163, 113, 247, 0.12);
+}
+
 /* Summary — UX-05 (estandar-ui-ux.md v1.0.2) */
 .summary-card {
   background: var(--surface);

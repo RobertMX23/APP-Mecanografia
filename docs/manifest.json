@@ -1,6 +1,6 @@
 {
-  "fingerprint": "d8d57121db77f265",
-  "generatedAt": "2026-12-31T18:03:52.078559+00:00",
+  "fingerprint": "ff321a85870ac635",
+  "generatedAt": "2026-12-31T19:37:19.351613+00:00",
   "totalDocs": 35,
   "totalDiagrams": 17,
   "docs": [
@@ -108,7 +108,7 @@
       "path": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
       "folder": "arquitectura/adr",
       "label": "ADR-0001: Motor de Mecanografía Local-First con Arquitectura Hexagonal (TS FSM → Rust/WASM)",
-      "version": "v1.0.3",
+      "version": "v1.0.4",
       "status": "Accepted",
       "updatedAt": "2026-12-31",
       "gitSha": "c0d66d8",
@@ -198,10 +198,10 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.10",
+      "version": "v1.0.11",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "c0d66d8",
+      "gitSha": "38fe3ae",
       "diagramCount": 0
     },
     {
@@ -261,7 +261,7 @@
       "version": "v1.2.12",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "82b084f",
+      "gitSha": "38fe3ae",
       "diagramCount": 0
     },
     {

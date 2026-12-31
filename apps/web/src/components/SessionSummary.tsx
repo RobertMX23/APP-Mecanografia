@@ -6,10 +6,12 @@
 
 import { For, Show } from "solid-js";
 import { formatCodeDisplayLabel } from "@app-mecanografia/keyboard-layouts";
+import type { GhostOutcomeDTO } from "@app-mecanografia/typing-engine";
 import type { StoredGuestSession } from "../adapters/indexeddb-storage.js";
 
 export interface SessionSummaryProps {
   readonly session: () => StoredGuestSession | null;
+  readonly ghostOutcome?: () => GhostOutcomeDTO | null;
   readonly layoutId: () => string;
   readonly recentHistory: () => readonly StoredGuestSession[];
   readonly isAuthenticated: () => boolean;
@@ -125,6 +127,56 @@ export function SessionSummary(props: SessionSummaryProps) {
                 <span class="hero-hint">Teclas por minuto</span>
               </div>
             </div>
+
+            <Show when={props.ghostOutcome?.()}>
+              {(outcome) => (
+                <div class={`ghost-outcome-banner outcome-${outcome().kind}`}>
+                  <span>
+                    {outcome().kind === "new_record_saved" && (
+                      <>
+                        <strong>🏆 ¡Nuevo récord Ghost guardado!</strong> Superaste a{" "}
+                        <code>{outcome().ghostLabel}</code> por{" "}
+                        <strong>+{outcome().deltaWpm.toFixed(1)} WPM</strong>.
+                      </>
+                    )}
+                    {outcome().kind === "guest_victory_hook" && (
+                      <>
+                        <strong>
+                          🏆 ¡Venciste al Ghost por +{outcome().deltaWpm.toFixed(1)} WPM!
+                        </strong>{" "}
+                        Crea tu cuenta gratis para guardar tu récord Ghost y competir contra ti mismo.
+                      </>
+                    )}
+                    {outcome().kind === "speed_without_accuracy" && (
+                      <>
+                        <strong>⚡ Superaste al Ghost (+{outcome().deltaWpm.toFixed(1)} WPM)</strong>
+                        , pero necesitas <strong>≥ 90% de precisión</strong> para guardar récord Ghost.
+                      </>
+                    )}
+                    {outcome().kind === "ghost_won" && (
+                      <>
+                        <strong>👻 {outcome().ghostLabel} te ganó</strong> por{" "}
+                        <strong>{Math.abs(outcome().deltaWpm).toFixed(1)} WPM</strong> — ¡inténtalo de
+                        nuevo y vence tu marca!
+                      </>
+                    )}
+                  </span>
+                  <Show when={outcome().kind === "guest_victory_hook"}>
+                    <button
+                      type="button"
+                      class="btn primary"
+                      onClick={() =>
+                        props.onOpenAuth(
+                          `¡Venciste al Ghost por +${outcome().deltaWpm.toFixed(1)} WPM! Crea cuenta gratis para guardar tu récord Ghost.`
+                        )
+                      }
+                    >
+                      Guardar mi récord Ghost →
+                    </button>
+                  </Show>
+                </div>
+              )}
+            </Show>
 
             <div class="summary-sub-strip">
               <div class="sub-metric">

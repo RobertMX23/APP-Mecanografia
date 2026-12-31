@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildGhostFromKeystrokes,
   buildPacerGhost,
+  evaluateGhostOutcome,
   sampleGhostCaretIndex,
   type KeystrokeEvent
 } from "../src/index.js";
@@ -37,5 +38,27 @@ describe("GhostTrack core (T-41 — 0 DOM, O(log N) sampler)", () => {
     expect(sampleGhostCaretIndex(pacer, 200)).toBe(1);
     expect(sampleGhostCaretIndex(pacer, 1000)).toBe(5);
     expect(sampleGhostCaretIndex(pacer, 2500)).toBe(10);
+  });
+
+  it("evalúa los 4 estados del Ghost Hook (UX-09 / ADR-0004)", () => {
+    const pacer = buildPacerGhost("seed-fund-01", 20, 45);
+
+    const saved = evaluateGhostOutcome(51.4, 96.0, pacer, true);
+    expect(saved?.kind).toBe("new_record_saved");
+    expect(saved?.shouldSaveRecord).toBe(true);
+    expect(saved?.deltaWpm).toBe(6.4);
+
+    const guestWin = evaluateGhostOutcome(50.0, 95.0, pacer, false);
+    expect(guestWin?.kind).toBe("guest_victory_hook");
+    expect(guestWin?.shouldSaveRecord).toBe(false);
+
+    const lowAcc = evaluateGhostOutcome(52.0, 84.5, pacer, true);
+    expect(lowAcc?.kind).toBe("speed_without_accuracy");
+    expect(lowAcc?.shouldSaveRecord).toBe(false);
+
+    const lost = evaluateGhostOutcome(39.2, 99.0, pacer, true);
+    expect(lost?.kind).toBe("ghost_won");
+    expect(lost?.deltaWpm).toBe(-5.8);
+    expect(lost?.shouldSaveRecord).toBe(false);
   });
 });

@@ -18,7 +18,9 @@ import {
   TypingSessionEngine,
   buildGhostFromKeystrokes,
   buildPacerGhost,
+  evaluateGhostOutcome,
   type ErrorPolicy,
+  type GhostOutcomeDTO,
   type GhostTrackDTO,
   type KeyboardProfile,
   type SessionMetricsDTO,
@@ -110,6 +112,7 @@ export function App() {
   const [remoteDashboard, setRemoteDashboard] = createSignal<RemoteDashboardDTO | null>(null);
   const [ghostEnabled, setGhostEnabled] = createSignal<boolean>(true);
   const [ghostVersion, setGhostVersion] = createSignal<number>(0);
+  const [lastGhostOutcome, setLastGhostOutcome] = createSignal<GhostOutcomeDTO | null>(null);
 
   const GHOST_STORAGE_KEY = "app_mecanografia_ghosts_v1";
   const loadSavedGhost = (capsuleId: string): GhostTrackDTO | null => {
@@ -250,8 +253,17 @@ export function App() {
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
-    // T-41: guardar Ghost personal si supera récord con precisión >= 90%
-    if (saved.summary.accuracyPct >= 90 && saved.summary.netWpm > 0) {
+    // T-41 + UX-09: evaluar resultado contra Ghost activo (guarda récord solo si registrado + >=90% acc)
+    const outcome = ghostEnabled()
+      ? evaluateGhostOutcome(
+          saved.summary.netWpm,
+          saved.summary.accuracyPct,
+          activeGhostTrack(),
+          authUser() !== null
+        )
+      : null;
+    setLastGhostOutcome(outcome);
+    if (outcome?.shouldSaveRecord) {
       const events = engine.getState().keystrokes;
       if (events.length >= 2) {
         const personalGhost = buildGhostFromKeystrokes(
@@ -604,6 +616,7 @@ export function App() {
               fallback={
                 <SessionSummary
                   session={lastSummary}
+                  ghostOutcome={lastGhostOutcome}
                   layoutId={layoutId}
                   recentHistory={recentHistory}
                   isAuthenticated={() => authUser() !== null}

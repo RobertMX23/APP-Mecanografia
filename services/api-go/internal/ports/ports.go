@@ -16,6 +16,8 @@ type RepositoryPort interface {
 	MergeGuestACID(ctx context.Context, user domain.AuthenticatedUser, req domain.MergeGuestRequest) (domain.MergeGuestResponse, error)
 	InsertSessionIdempotent(ctx context.Context, user domain.AuthenticatedUser, session domain.TypingSessionRecord) (inserted bool, err error)
 	GetUserDashboard(ctx context.Context, user domain.AuthenticatedUser) (domain.UserDashboardResponse, error)
+	CreateCertificationChallenge(ctx context.Context, user domain.AuthenticatedUser, req domain.CreateChallengeRequest) (domain.CertificationChallenge, error)
+	ConsumeCertificationChallenge(ctx context.Context, user domain.AuthenticatedUser, challengeID string) (capsuleID string, err error)
 }
 
 // TelemetryPublisherPort abstracts asynchronous keystroke telemetry ingestion.

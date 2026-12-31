@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 
 	"github.com/RobertMX23/APP-Mecanografia/services/api-go/internal/adapters"
@@ -198,5 +199,61 @@ func TestGetGhostTrackEndpoint(t *testing.T) {
 	}
 	if ghost.CapsuleID != "seed-fund-01" || ghost.NetWPM <= 0 || len(ghost.Keyframes) < 2 {
 		t.Fatalf("unexpected ghost track response: %+v", ghost)
+	}
+}
+
+func TestCertificationChallengeAtomicConsumeAnd409Conflict(t *testing.T) {
+	srv, _ := newTestServer()
+
+	// 1. Issue challenge (201 Created)
+	body := []byte(`{"track_type":"fundamentos","profile_id":"prof-1","ttl_seconds":60}`)
+	req := httptest.NewRequest(http.MethodPost, "/v1/certifications/challenges", bytes.NewReader(body))
+	req.Header.Set("Authorization", "Bearer valid-jwt")
+	w := httptest.NewRecorder()
+	srv.ServeHTTP(w, req)
+
+	if w.Code != http.StatusCreated {
+		t.Fatalf("expected 201 Created, got %d: %s", w.Code, w.Body.String())
+	}
+	var ch domain.CertificationChallenge
+	if err := json.Unmarshal(w.Body.Bytes(), &ch); err != nil {
+		t.Fatalf("decode challenge: %v", err)
+	}
+	if ch.ChallengeID == "" || ch.CapsuleID == "" || !ch.ExpireTime.After(ch.CreateTime) {
+		t.Fatalf("invalid challenge payload: %+v", ch)
+	}
+
+	// 2. Concurrent replay attack (10 goroutines) -> MUST yield exactly 1x 200 OK and 9x 409 Conflict
+	const workers = 10
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	okCount := 0
+	conflictCount := 0
+
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			creq := httptest.NewRequest(http.MethodPost, "/v1/certifications/challenges/"+ch.ChallengeID+"/consume", nil)
+			creq.Header.Set("Authorization", "Bearer valid-jwt")
+			cw := httptest.NewRecorder()
+			srv.ServeHTTP(cw, creq)
+
+			mu.Lock()
+			defer mu.Unlock()
+			switch cw.Code {
+			case http.StatusOK:
+				okCount++
+			case http.StatusConflict:
+				conflictCount++
+			default:
+				t.Errorf("unexpected status during concurrent consume: %d", cw.Code)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if okCount != 1 || conflictCount != workers-1 {
+		t.Fatalf("atomic consume failed: ok=%d conflict=%d (expected 1 and %d)", okCount, conflictCount, workers-1)
 	}
 }

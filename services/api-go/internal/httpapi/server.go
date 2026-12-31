@@ -7,6 +7,7 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log"
 	"net/http"
 	"strconv"
@@ -46,6 +47,8 @@ func NewServer(
 	s.mux.Handle("GET /v1/users/me/dashboard", s.requireAuth(http.HandlerFunc(s.handleUserDashboard)))
 	s.mux.Handle("POST /v1/auth/merge-guest", s.requireAuth(http.HandlerFunc(s.handleMergeGuest)))
 	s.mux.Handle("POST /v1/sessions", s.requireAuth(http.HandlerFunc(s.handleCreateSession)))
+	s.mux.Handle("POST /v1/certifications/challenges", s.requireAuth(http.HandlerFunc(s.handleCreateChallenge)))
+	s.mux.Handle("POST /v1/certifications/challenges/{challengeId}/consume", s.requireAuth(http.HandlerFunc(s.handleConsumeChallenge)))
 
 	return s
 }
@@ -244,6 +247,51 @@ func (s *Server) handleCreateSession(w http.ResponseWriter, r *http.Request) {
 		Accepted:     true,
 		Deduplicated: !inserted,
 		CreateTime:   time.Now().UTC(),
+	})
+}
+
+func (s *Server) handleCreateChallenge(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var req domain.CreateChallengeRequest
+	_ = json.NewDecoder(r.Body).Decode(&req)
+
+	ch, err := s.repo.CreateCertificationChallenge(r.Context(), user, req)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, ch)
+}
+
+func (s *Server) handleConsumeChallenge(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	challengeID := strings.TrimSpace(r.PathValue("challengeId"))
+	if challengeID == "" {
+		writeError(w, http.StatusBadRequest, "challengeId is required")
+		return
+	}
+	capsuleID, err := s.repo.ConsumeCertificationChallenge(r.Context(), user, challengeID)
+	if err != nil {
+		if errors.Is(err, domain.ErrChallengeConflict) {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, domain.ConsumeChallengeResponse{
+		ChallengeID: challengeID,
+		CapsuleID:   capsuleID,
+		Consumed:    true,
+		UpdateTime:  time.Now().UTC(),
 	})
 }
 

@@ -420,3 +420,68 @@ LIMIT 10;`, userUUID)
 		UpdateTime:          time.Now().UTC(),
 	}, nil
 }
+
+// CreateCertificationChallenge persists a single-use certification challenge in PostgreSQL (ADR-0005).
+func (r *PostgresRepository) CreateCertificationChallenge(
+	ctx context.Context,
+	user domain.AuthenticatedUser,
+	req domain.CreateChallengeRequest,
+) (domain.CertificationChallenge, error) {
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return domain.CertificationChallenge{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	userUUID, err := upsertUserTx(ctx, tx, user)
+	if err != nil {
+		return domain.CertificationChallenge{}, err
+	}
+	cap := pickChallengeCapsule(r.seed, req.TrackType)
+	capUUID, err := ensureCapsuleTx(ctx, tx, cap.CapsuleID)
+	if err != nil {
+		return domain.CertificationChallenge{}, err
+	}
+
+	now := time.Now().UTC()
+	challengeID := newRandomUUIDv4()
+	expiresAt := now.Add(resolveChallengeTTL(req.TTLSeconds))
+
+	if _, err := tx.ExecContext(ctx, SQLInsertCertificationChallenge, challengeID, userUUID, capUUID, expiresAt); err != nil {
+		return domain.CertificationChallenge{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return domain.CertificationChallenge{}, err
+	}
+
+	return domain.CertificationChallenge{
+		ChallengeID: challengeID,
+		UserID:      user.UserID,
+		CapsuleID:   cap.CapsuleID,
+		Capsule:     cap,
+		CreateTime:  now,
+		ExpireTime:  expiresAt,
+	}, nil
+}
+
+// ConsumeCertificationChallenge executes the exact atomic UPDATE ... RETURNING SQL contract.
+// 0 affected rows (already consumed, expired, or wrong user) -> domain.ErrChallengeConflict (HTTP 409).
+func (r *PostgresRepository) ConsumeCertificationChallenge(
+	ctx context.Context,
+	user domain.AuthenticatedUser,
+	challengeID string,
+) (string, error) {
+	if !uuidRe.MatchString(strings.TrimSpace(challengeID)) {
+		return "", domain.ErrChallengeConflict
+	}
+	userUUID := toDeterministicUUID(user.UserID)
+	var capsuleUUID string
+	err := r.db.QueryRowContext(ctx, SQLConsumeChallengeAtomic, strings.TrimSpace(challengeID), userUUID).Scan(&capsuleUUID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "", domain.ErrChallengeConflict
+		}
+		return "", err
+	}
+	return capsuleUUID, nil
+}

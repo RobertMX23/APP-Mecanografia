@@ -285,9 +285,32 @@ def main() -> int:
             f"Expected weak_keys ['f->ñ', 'j->f'] from analytics-py, got {weak_keys}"
         )
         assert bigram_names[0] == "f->ñ", f"Expected slowest/error bigram 'f->ñ' ranked #1, got {weak_keys}"
-        print(f"[PASS 7/7] analytics-py (T-39) actualizó weak_key_profiles -> Dashboard ({bigram_names})")
+        print(f"[PASS 7/8] analytics-py (T-39) actualizó weak_key_profiles -> Dashboard ({bigram_names})")
 
-        print("ALL 7 DB + AUTH + PUBSUB + ANALYTICS-PY INTEGRATION FLOW TESTS PASSED!")
+        # 8. Reto de certificación atómico SQL (T-42): 201 Created -> 409 para Usuario B -> 200 OK para A -> 409 replay
+        st_ch, ch_data = http_json(
+            "POST",
+            f"{API_URL}/v1/certifications/challenges",
+            {"track_type": "fundamentos", "profile_id": f"prof-test-{run_id}", "ttl_seconds": 120},
+            token=token_a,
+        )
+        assert st_ch == 201 and ch_data.get("challenge_id"), f"Create challenge failed: {st_ch} {ch_data}"
+        cid = ch_data["challenge_id"]
+
+        # Usuario B no puede consumir el reto de Usuario A -> 409 Conflict
+        st_cb, _ = http_json("POST", f"{API_URL}/v1/certifications/challenges/{cid}/consume", token=token_b)
+        assert st_cb == 409, f"Expected 409 for cross-user challenge consume, got {st_cb}"
+
+        # Usuario A consume 1 vez -> 200 OK
+        st_ca1, ca1 = http_json("POST", f"{API_URL}/v1/certifications/challenges/{cid}/consume", token=token_a)
+        assert st_ca1 == 200 and ca1.get("consumed") is True, f"First consume failed: {st_ca1} {ca1}"
+
+        # Reintento / replay del mismo challenge_id -> 409 Conflict atómico SQL
+        st_ca2, _ = http_json("POST", f"{API_URL}/v1/certifications/challenges/{cid}/consume", token=token_a)
+        assert st_ca2 == 409, f"Expected 409 Conflict on replay, got {st_ca2}"
+        print("[PASS 8/8] Reto de certificación atómico SQL (T-42) validado (201 -> 409 cross-user -> 200 -> 409 replay)")
+
+        print("ALL 8 DB + AUTH + PUBSUB + ANALYTICS-PY + CHALLENGES INTEGRATION TESTS PASSED!")
         return 0
     finally:
         cleanup_test_rows()

@@ -5,7 +5,14 @@
 // @contract contracts/openapi/v1.yaml
 package domain
 
-import "time"
+import (
+	"errors"
+	"time"
+)
+
+// ErrChallengeConflict is returned when a certification challenge is already consumed,
+// expired, missing, or belongs to a different user (maps to HTTP 409 Conflict — ADR-0005).
+var ErrChallengeConflict = errors.New("certification challenge already consumed, expired, or invalid")
 
 // Capsule represents a normalized typing exercise (AIP-148: title, create_time, etag).
 type Capsule struct {
@@ -136,6 +143,32 @@ type GhostTrackResponse struct {
 	TimelineBlobURI string          `json:"timeline_blob_uri"`
 	Keyframes       []GhostKeyframe `json:"keyframes"`
 	UpdateTime      time.Time       `json:"update_time"`
+}
+
+// CreateChallengeRequest matches POST /v1/certifications/challenges (ADR-0005).
+type CreateChallengeRequest struct {
+	TrackType  string `json:"track_type"`
+	ProfileID  string `json:"profile_id"`
+	TTLSeconds int    `json:"ttl_seconds,omitempty"`
+}
+
+// CertificationChallenge matches certification_challenges in 001_init.sql + AIP-148.
+type CertificationChallenge struct {
+	ChallengeID string     `json:"challenge_id"`
+	UserID      string     `json:"user_id"`
+	CapsuleID   string     `json:"capsule_id"`
+	Capsule     Capsule    `json:"capsule"`
+	CreateTime  time.Time  `json:"create_time"`
+	ExpireTime  time.Time  `json:"expire_time"`
+	ConsumedAt  *time.Time `json:"consumed_at,omitempty"`
+}
+
+// ConsumeChallengeResponse is returned on successful atomic challenge consumption.
+type ConsumeChallengeResponse struct {
+	ChallengeID string    `json:"challenge_id"`
+	CapsuleID   string    `json:"capsule_id"`
+	Consumed    bool      `json:"consumed"`
+	UpdateTime  time.Time `json:"update_time"`
 }
 
 // AuthenticatedUser represents a verified GCP Identity Platform principal.

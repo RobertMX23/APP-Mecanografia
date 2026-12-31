@@ -4,7 +4,9 @@ package repo
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
+	"fmt"
 	"math"
 	"sync"
 	"time"
@@ -31,7 +33,64 @@ INSERT INTO typing_sessions (
 )
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 ON CONFLICT (session_id) DO NOTHING;`
+
+	SQLInsertCertificationChallenge = `
+INSERT INTO certification_challenges (challenge_id, user_id, capsule_id, expires_at)
+VALUES ($1, $2, $3, $4);`
+
+	// Contrato Atómico Anti-Race-Condition (ATAM / ADR-0005 / 001_init.sql):
+	// 0 filas afectadas => domain.ErrChallengeConflict => HTTP 409 Conflict.
+	SQLConsumeChallengeAtomic = `
+UPDATE certification_challenges
+SET consumed_at = NOW()
+WHERE challenge_id = $1
+  AND user_id = $2
+  AND consumed_at IS NULL
+  AND expires_at > NOW()
+RETURNING capsule_id::text;`
 )
+
+func newRandomUUIDv4() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	b[6] = (b[6] & 0x0f) | 0x40 // version 4
+	b[8] = (b[8] & 0x3f) | 0x80 // RFC 4122 variant
+	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+func resolveChallengeTTL(seconds int) time.Duration {
+	if seconds <= 0 {
+		return 300 * time.Second
+	}
+	if seconds < 1 {
+		return 1 * time.Second
+	}
+	if seconds > 900 {
+		return 900 * time.Second
+	}
+	return time.Duration(seconds) * time.Second
+}
+
+func pickChallengeCapsule(capsules []domain.Capsule, track string) domain.Capsule {
+	for _, c := range capsules {
+		if track != "" && c.TrackType == track {
+			return c
+		}
+	}
+	if len(capsules) > 0 {
+		return capsules[0]
+	}
+	return domain.Capsule{
+		CapsuleID:       "11111111-1111-4111-8111-111111111101",
+		Title:           "Certificación estándar",
+		TrackType:       "fundamentos",
+		Language:        "es",
+		CharsetMode:     "unicode",
+		DifficultyLevel: 3,
+		RawTextNFC:      "La precisión sostenida construye velocidad real y verificable en cada pulsación.",
+		GraphemeCount:   79,
+	}
+}
 
 var (
 	ErrInvalidProfile = errors.New("keyboard profile requires profile_id, physical_standard, layout_id, charset_mode")
@@ -41,11 +100,12 @@ var (
 // InMemoryRepository provides a thread-safe ACID reference implementation of
 // RepositoryPort for local development and deterministic CI tests.
 type InMemoryRepository struct {
-	mu       sync.RWMutex
-	capsules []domain.Capsule
-	profiles map[string]domain.KeyboardProfile
-	sessions map[string]domain.TypingSessionRecord
-	weakKeys map[string][]domain.WeakKeyStat
+	mu         sync.RWMutex
+	capsules   []domain.Capsule
+	profiles   map[string]domain.KeyboardProfile
+	sessions   map[string]domain.TypingSessionRecord
+	weakKeys   map[string][]domain.WeakKeyStat
+	challenges map[string]domain.CertificationChallenge
 }
 
 // NewInMemoryRepository initializes the repository with seed capsules.
@@ -53,10 +113,11 @@ func NewInMemoryRepository(seed []domain.Capsule) *InMemoryRepository {
 	copied := make([]domain.Capsule, len(seed))
 	copy(copied, seed)
 	return &InMemoryRepository{
-		capsules: copied,
-		profiles: make(map[string]domain.KeyboardProfile),
-		sessions: make(map[string]domain.TypingSessionRecord),
-		weakKeys: make(map[string][]domain.WeakKeyStat),
+		capsules:   copied,
+		profiles:   make(map[string]domain.KeyboardProfile),
+		sessions:   make(map[string]domain.TypingSessionRecord),
+		weakKeys:   make(map[string][]domain.WeakKeyStat),
+		challenges: make(map[string]domain.CertificationChallenge),
 	}
 }
 
@@ -215,6 +276,48 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		WeakKeys:            wk,
 		UpdateTime:          time.Now().UTC(),
 	}, nil
+}
+
+// CreateCertificationChallenge issues a short-lived anti-replay challenge (ADR-0005).
+func (r *InMemoryRepository) CreateCertificationChallenge(
+	_ context.Context,
+	user domain.AuthenticatedUser,
+	req domain.CreateChallengeRequest,
+) (domain.CertificationChallenge, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	now := time.Now().UTC()
+	cap := pickChallengeCapsule(r.capsules, req.TrackType)
+	ch := domain.CertificationChallenge{
+		ChallengeID: newRandomUUIDv4(),
+		UserID:      user.UserID,
+		CapsuleID:   cap.CapsuleID,
+		Capsule:     cap,
+		CreateTime:  now,
+		ExpireTime:  now.Add(resolveChallengeTTL(req.TTLSeconds)),
+	}
+	r.challenges[ch.ChallengeID] = ch
+	return ch, nil
+}
+
+// ConsumeCertificationChallenge atomically marks a challenge as consumed (409 on replay/expiry).
+func (r *InMemoryRepository) ConsumeCertificationChallenge(
+	_ context.Context,
+	user domain.AuthenticatedUser,
+	challengeID string,
+) (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	ch, ok := r.challenges[challengeID]
+	now := time.Now().UTC()
+	if !ok || ch.UserID != user.UserID || ch.ConsumedAt != nil || !ch.ExpireTime.After(now) {
+		return "", domain.ErrChallengeConflict
+	}
+	ch.ConsumedAt = &now
+	r.challenges[challengeID] = ch
+	return ch.CapsuleID, nil
 }
 
 // DefaultSeedCapsules provides MVP capsules for local runs and contract tests.

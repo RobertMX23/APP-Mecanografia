@@ -27,6 +27,14 @@ function formatLatency(ms: number): string {
   return `${Math.round(ms)} ms`;
 }
 
+function formatDuration(ms: number): string {
+  const safeSec = Math.max(0, ms) / 1000;
+  if (safeSec < 60) return `${safeSec.toFixed(1)} s`;
+  const min = Math.floor(safeSec / 60);
+  const sec = Math.floor(safeSec % 60);
+  return `${min}m ${String(sec).padStart(2, "0")}s`;
+}
+
 export function SessionSummary(props: SessionSummaryProps) {
   return (
     <Show when={props.session()}>
@@ -130,6 +138,10 @@ export function SessionSummary(props: SessionSummaryProps) {
                   <span style={{ color: "var(--muted)" }}> · </span>
                   <span style={{ color: "var(--red)" }}>{uncorrectedCount()} sin corregir</span>
                 </strong>
+              </div>
+              <div class="sub-metric">
+                <span class="stat-label">Tiempo</span>
+                <strong>{formatDuration(current().summary.elapsedMs ?? 0)}</strong>
               </div>
               <div class="sub-metric">
                 <span class="stat-label">Integridad IKI</span>

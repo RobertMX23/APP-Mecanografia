@@ -264,8 +264,14 @@ export function App() {
       }
     }
     if (authUser()) {
+      const keystrokes = engine.getState().keystrokes;
       void httpSync
-        .syncSession(saved.summary, `prof-${physical()}-${layoutId()}`, policy())
+        .syncSession(
+          saved.summary,
+          `prof-${physical()}-${layoutId()}`,
+          policy(),
+          keystrokes
+        )
         .then((res) => {
           if (res.status === 401) {
             handleSessionExpired();

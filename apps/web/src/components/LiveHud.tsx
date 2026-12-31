@@ -3,7 +3,17 @@
  * @contract docs/arquitectura/diagramas/dataflow-progreso-usuario.md
  */
 
+import { createEffect, createSignal, onCleanup } from "solid-js";
 import type { ErrorPolicy, SessionMetricsDTO, SessionStatus } from "@app-mecanografia/typing-engine";
+
+function formatElapsed(ms: number): string {
+  const safeMs = Math.max(0, ms);
+  const totalSec = safeMs / 1000;
+  if (totalSec < 60) return `${totalSec.toFixed(1)} s`;
+  const min = Math.floor(totalSec / 60);
+  const sec = Math.floor(totalSec % 60);
+  return `${min}m ${String(sec).padStart(2, "0")}s`;
+}
 
 export interface LiveHudProps {
   readonly metrics: () => SessionMetricsDTO;
@@ -14,6 +24,22 @@ export interface LiveHudProps {
 }
 
 export function LiveHud(props: LiveHudProps) {
+  const [elapsedMs, setElapsedMs] = createSignal<number>(0);
+
+  createEffect(() => {
+    const st = props.status();
+    if (st === "READY" || st === "IDLE" || st === "LOADING") {
+      setElapsedMs(0);
+      return;
+    }
+    if (st !== "TYPING") return;
+    const startedAt = performance.now() - elapsedMs();
+    const timer = window.setInterval(() => {
+      setElapsedMs(performance.now() - startedAt);
+    }, 100);
+    onCleanup(() => window.clearInterval(timer));
+  });
+
   return (
     <section class="hud-card" aria-label="Métricas en vivo">
       <div class="hud-stats">
@@ -45,6 +71,10 @@ export function LiveHud(props: LiveHudProps) {
           <div class="stat">
             <span class="stat-label">IKI Promedio</span>
             <span class="stat-value">{props.metrics().avgIkiMs.toFixed(0)} ms</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Tiempo</span>
+            <span class="stat-value">{formatElapsed(elapsedMs())}</span>
           </div>
         </div>
 

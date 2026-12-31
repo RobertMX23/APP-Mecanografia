@@ -1320,3 +1320,176 @@ button.btn.amber {
   stroke-width: 2;
   stroke-opacity: 0.85;
 }
+
+/* T-44: Medallas, Certificación Ed25519 y Verificador Público */
+.cert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  margin-bottom: 14px;
+}
+
+.cert-banner-ok {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid var(--green);
+  color: var(--text);
+}
+
+.cert-banner-err {
+  background: var(--red-soft);
+  border: 1px solid var(--red);
+  color: var(--text);
+}
+
+.cert-active-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.cert-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cert-section {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.section-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+}
+
+.badge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.badge-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge-std {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.badge-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.badge-metrics {
+  display: flex;
+  gap: 20px;
+}
+
+.badge-metric-val {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.badge-metric-lbl {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.badge-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  word-break: break-all;
+}
+
+.badge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.text-input,
+.select-control {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.text-input {
+  flex: 1;
+  min-width: 240px;
+}
+
+.cert-error-text {
+  color: var(--red);
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.verify-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.verify-ok {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid var(--green);
+}
+
+.verify-fail {
+  background: var(--red-soft);
+  border: 1px solid var(--red);
+}
+
+.verify-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}

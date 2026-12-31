@@ -129,6 +129,7 @@ type UserDashboardResponse struct {
 	CompletedCapsuleIDs []string              `json:"completed_capsule_ids"`
 	RecentSessions      []TypingSessionRecord `json:"recent_sessions"`
 	WeakKeys            []WeakKeyStat         `json:"weak_keys"`
+	Badges              []SkillBadgeRecord    `json:"badges"`
 	UpdateTime          time.Time             `json:"update_time"`
 }
 

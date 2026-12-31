@@ -34,7 +34,11 @@ import {
   loadStoredAuthSession,
   type AuthSession
 } from "./adapters/firebase-auth.js";
-import { HttpSyncAdapter, type RemoteDashboardDTO } from "./adapters/http-sync.js";
+import {
+  HttpSyncAdapter,
+  type CertificationChallengeDTO,
+  type RemoteDashboardDTO
+} from "./adapters/http-sync.js";
 import {
   IndexedDbStorageAdapter,
   type StoredGuestSession
@@ -53,6 +57,7 @@ import { SidebarNav, type AppView } from "./components/SidebarNav.js";
 import { TopBar, type UiTheme } from "./components/TopBar.js";
 import { TypingBoard, type GhostMode } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
+import { BadgesView, type CertificationFeedback } from "./views/BadgesView.js";
 import { HomeView } from "./views/HomeView.js";
 import { LandingView } from "./views/LandingView.js";
 import { LibraryView } from "./views/LibraryView.js";
@@ -113,6 +118,9 @@ export function App() {
   const [ghostMode, setGhostMode] = createSignal<GhostMode>("personal");
   const [ghostVersion, setGhostVersion] = createSignal<number>(0);
   const [lastGhostOutcome, setLastGhostOutcome] = createSignal<GhostOutcomeDTO | null>(null);
+  const [activeChallenge, setActiveChallenge] = createSignal<CertificationChallengeDTO | null>(null);
+  const [certBusy, setCertBusy] = createSignal<boolean>(false);
+  const [certFeedback, setCertFeedback] = createSignal<CertificationFeedback | null>(null);
 
   type StoredGhostRecord = GhostTrackDTO & {
     readonly accuracyPct?: number;
@@ -299,21 +307,59 @@ export function App() {
     }
     if (authUser()) {
       const keystrokes = engine.getState().keystrokes;
-      void httpSync
-        .syncSession(
-          saved.summary,
-          `prof-${physical()}-${layoutId()}`,
-          policy(),
-          keystrokes
-        )
-        .then((res) => {
-          if (res.status === 401) {
-            handleSessionExpired();
-          } else if (res.ok) {
-            setSyncNotice("Guardado en PostgreSQL (202)");
-            void refreshRemoteDashboard();
-          }
-        });
+      const challenge = activeChallenge();
+      if (challenge) {
+        setActiveChallenge(null);
+        setCertBusy(true);
+        void httpSync
+          .verifyCertification({
+            challengeId: challenge.challenge_id,
+            sessionId: saved.summary.sessionId,
+            profileId: `prof-${physical()}-${layoutId()}`,
+            trackType: challenge.capsule.track_type || activeCapsule().trackType,
+            physicalStandard: physical(),
+            keystrokeBatch: keystrokes
+          })
+          .then((res) => {
+            setCertBusy(false);
+            if (res.status === 401) {
+              handleSessionExpired();
+            } else if (res.ok && res.badge) {
+              setCertFeedback({
+                kind: "success",
+                message: `Insignia ${res.badge.badge_id.slice(0, 12)}… firmada con Ed25519 (${res.badge.net_wpm.toFixed(1)} WPM · ${res.badge.accuracy_pct.toFixed(1)}%). Ya puedes añadirla a LinkedIn.`,
+                badge: res.badge
+              });
+              setSyncNotice("Certificación Ed25519 emitida (201)");
+              void refreshRemoteDashboard();
+              setActiveView("medallas");
+            } else {
+              setCertFeedback({
+                kind: "error",
+                message:
+                  res.error ??
+                  "El examen no cumplió los requisitos de precisión (≥ 95%) o cadencia IKI humana (≥ 85%)."
+              });
+              setActiveView("medallas");
+            }
+          });
+      } else {
+        void httpSync
+          .syncSession(
+            saved.summary,
+            `prof-${physical()}-${layoutId()}`,
+            policy(),
+            keystrokes
+          )
+          .then((res) => {
+            if (res.status === 401) {
+              handleSessionExpired();
+            } else if (res.ok) {
+              setSyncNotice("Guardado en PostgreSQL (202)");
+              void refreshRemoteDashboard();
+            }
+          });
+      }
     }
   });
   const engine = new TypingSessionEngine(clock, storage);
@@ -365,10 +411,13 @@ export function App() {
     document.documentElement.setAttribute("data-theme", next);
   };
 
-  const launchCapsule = (cap: SeedContentCapsule) => {
-    if (!isTrackAllowedForRole(userRole(), cap.trackType)) {
-      checkFeatureGate("advanced_tracks");
-      return;
+  const launchCapsule = (cap: SeedContentCapsule, keepChallenge = false) => {
+    if (!keepChallenge) {
+      setActiveChallenge(null);
+      if (!isTrackAllowedForRole(userRole(), cap.trackType)) {
+        checkFeatureGate("advanced_tracks");
+        return;
+      }
     }
     setActiveCapsule(cap);
     setActiveView("practica");
@@ -385,6 +434,48 @@ export function App() {
     setMetrics(INITIAL_METRICS);
     setLastSummary(null);
     void storage.saveKeyboardProfile(profile);
+  };
+
+  const startCertificationChallenge = async (track: TrackType) => {
+    if (!authUser()) {
+      openAuthModal("Inicia sesión para presentar un Examen Oficial y emitir tu insignia Ed25519.");
+      return;
+    }
+    setCertBusy(true);
+    setCertFeedback(null);
+    const res = await httpSync.createCertificationChallenge(
+      track,
+      `prof-${physical()}-${layoutId()}`
+    );
+    setCertBusy(false);
+    if (res.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+    if (!res.ok || !res.challenge) {
+      setCertFeedback({
+        kind: "error",
+        message: res.error ?? "No se pudo emitir el reto de certificación."
+      });
+      return;
+    }
+    const ch = res.challenge;
+    setActiveChallenge(ch);
+    const certCapsule: SeedContentCapsule = {
+      capsuleId: ch.capsule.capsule_id,
+      title: `🏆 Examen Oficial: ${ch.capsule.title}`,
+      trackType: (ch.capsule.track_type as TrackType) || track,
+      language:
+        ch.capsule.language === "en" || ch.capsule.language === "bilingual"
+          ? ch.capsule.language
+          : "es",
+      charsetMode: ch.capsule.charset_mode === "ascii" ? "ascii" : "unicode",
+      difficultyLevel: ch.capsule.difficulty_level || 2,
+      validateNewlines: Boolean(ch.capsule.validate_newlines),
+      syntaxHint: "plain",
+      rawTextNfc: ch.capsule.raw_text_nfc
+    };
+    launchCapsule(certCapsule, true);
   };
 
   const selectTrack = (track: TrackType) => {
@@ -575,15 +666,49 @@ export function App() {
             />
           </Match>
 
-          <Match when={activeView() === "medallas" || activeView() === "arcade"}>
+          <Match when={activeView() === "medallas"}>
+            <BadgesView
+              isAuthenticated={() => authUser() !== null}
+              badges={() => remoteDashboard()?.badges ?? []}
+              history={recentHistory}
+              certBusy={certBusy}
+              certFeedback={certFeedback}
+              onStartChallenge={(track) => void startCertificationChallenge(track)}
+              onVerifyBadgePublic={(id) => httpSync.verifyBadgePublic(id)}
+              onOpenAuth={(reason) => openAuthModal(reason)}
+              onGoPractice={() => setActiveView("practica")}
+            />
+          </Match>
+
+          <Match when={activeView() === "arcade"}>
             <RoadmapView
-              mode={activeView() === "medallas" ? "medallas" : "arcade"}
+              mode="arcade"
               history={recentHistory}
               onGoPractice={() => setActiveView("practica")}
             />
           </Match>
 
           <Match when={activeView() === "practica"}>
+            <Show when={activeChallenge()}>
+              {(ch) => (
+                <div class="cert-active-bar" role="status">
+                  <span>
+                    🛡️ <strong>Modo Certificación Oficial</strong> · Reto{" "}
+                    <code>{ch().challenge_id.slice(0, 12)}…</code> · Precisión ≥ 95% · Paste bloqueado
+                  </span>
+                  <button
+                    class="btn"
+                    type="button"
+                    onClick={() => {
+                      setActiveChallenge(null);
+                      setActiveView("medallas");
+                    }}
+                  >
+                    Cancelar examen
+                  </button>
+                </div>
+              )}
+            </Show>
             <nav class="tracks-bar" aria-label="Tracks de práctica">
               <div class="track-chips">
                 <For each={TRACK_CHIPS}>

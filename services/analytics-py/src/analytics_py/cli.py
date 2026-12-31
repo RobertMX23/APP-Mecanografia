@@ -22,6 +22,7 @@ from analytics_py.adapters_olap import BigQueryRestOlapSink, LocalJsonlOlapSink
 from analytics_py.adapters_postgres import PostgresWeakKeyRepository
 from analytics_py.adapters_pubsub import PubSubRestConsumer
 from analytics_py.bigram_analyzer import compute_bigram_metrics
+from analytics_py.iki_auditor import audit_olap_file, audit_olap_lines
 from analytics_py.news_curator import RawNewsArticle, curate_article, parse_rss_xml
 from analytics_py.ports import (
     NewsPublisherPort,
@@ -106,7 +107,33 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--language", default="es", help="Language (es|en|bilingual) for --curate-stdin")
     parser.add_argument("--charset", default="unicode", help="Charset mode (unicode|ascii)")
     parser.add_argument("--output-dir", default="", help="Optional directory to publish curated .json files")
+    parser.add_argument(
+        "--audit-iki",
+        action="store_true",
+        help="Run batch IKI anti-fraud audit over LOCAL_OLAP_JSONL_PATH (T-44)",
+    )
+    parser.add_argument(
+        "--audit-stdin",
+        action="store_true",
+        help="Run batch IKI anti-fraud audit over NDJSON telemetry from stdin -> stdout (T-44)",
+    )
     args = parser.parse_args(argv)
+
+    if args.audit_stdin or args.audit_iki:
+        if args.audit_stdin:
+            reports = audit_olap_lines(sys.stdin.read().splitlines())
+        else:
+            olap_path = os.getenv("LOCAL_OLAP_JSONL_PATH", "/tmp/olap/keystroke_events.jsonl")
+            reports = audit_olap_file(olap_path)
+        flagged = sum(1 for r in reports if r.verdict != "PASS")
+        output = {
+            "total_sessions": len(reports),
+            "passed": len(reports) - flagged,
+            "flagged": flagged,
+            "reports": [r.to_dict() for r in reports],
+        }
+        print(json.dumps(output, ensure_ascii=False, indent=2), flush=True)
+        return 0
 
     if args.curate_stdin:
         raw_input = sys.stdin.read()

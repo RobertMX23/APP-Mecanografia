@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"math"
 	"regexp"
@@ -401,6 +402,47 @@ LIMIT 10;`, userUUID)
 		}
 	}
 
+	badgeRows, err := r.db.QueryContext(ctx, `
+SELECT
+    sb.badge_id::text,
+    sb.session_id::text,
+    sb.track_type,
+    sb.physical_standard,
+    sb.net_wpm,
+    sb.accuracy_pct,
+    sb.open_badge_v3_payload::text,
+    sb.signature_hash,
+    sb.public_verify_url,
+    sb.issued_at
+FROM skill_badges sb
+WHERE sb.user_id = $1
+ORDER BY sb.issued_at DESC
+LIMIT 20;`, userUUID)
+	badges := make([]domain.SkillBadgeRecord, 0)
+	if err == nil {
+		defer badgeRows.Close()
+		for badgeRows.Next() {
+			var b domain.SkillBadgeRecord
+			var payloadText string
+			if scanErr := badgeRows.Scan(
+				&b.BadgeID,
+				&b.SessionID,
+				&b.TrackType,
+				&b.PhysicalStandard,
+				&b.NetWPM,
+				&b.AccuracyPct,
+				&payloadText,
+				&b.SignatureHash,
+				&b.PublicVerifyURL,
+				&b.CreateTime,
+			); scanErr == nil {
+				b.DisplayName = user.DisplayName
+				b.OpenBadgeV3Payload = json.RawMessage(payloadText)
+				badges = append(badges, b)
+			}
+		}
+	}
+
 	displayName := user.DisplayName
 	if len(displayName) > 63 {
 		displayName = displayName[:63]
@@ -417,6 +459,7 @@ LIMIT 10;`, userUUID)
 		CompletedCapsuleIDs: completedIDs,
 		RecentSessions:      recentSessions,
 		WeakKeys:            weakKeys,
+		Badges:              badges,
 		UpdateTime:          time.Now().UTC(),
 	}, nil
 }

@@ -40,6 +40,55 @@ export interface RemoteSessionRecordDTO {
   readonly create_time: string;
 }
 
+export interface RemoteSkillBadgeDTO {
+  readonly badge_id: string;
+  readonly display_name: string;
+  readonly session_id: string;
+  readonly capsule_id?: string;
+  readonly track_type: string;
+  readonly physical_standard: string;
+  readonly net_wpm: number;
+  readonly accuracy_pct: number;
+  readonly integrity_score?: number;
+  readonly signature_hash: string;
+  readonly public_verify_url: string;
+  readonly create_time: string;
+}
+
+export interface CertificationChallengeDTO {
+  readonly challenge_id: string;
+  readonly user_id: string;
+  readonly capsule_id: string;
+  readonly capsule: {
+    readonly capsule_id: string;
+    readonly title: string;
+    readonly track_type: string;
+    readonly language: string;
+    readonly charset_mode: "ascii" | "unicode";
+    readonly difficulty_level: number;
+    readonly validate_newlines: boolean;
+    readonly raw_text_nfc: string;
+    readonly grapheme_count: number;
+    readonly source_type: string;
+  };
+  readonly create_time: string;
+  readonly expire_time: string;
+}
+
+export interface BadgeVerifyResponseDTO {
+  readonly badge_id: string;
+  readonly verified: boolean;
+  readonly display_name: string;
+  readonly track_type: string;
+  readonly physical_standard: string;
+  readonly net_wpm: number;
+  readonly accuracy_pct: number;
+  readonly signature_hash: string;
+  readonly public_key_ed25519: string;
+  readonly public_verify_url: string;
+  readonly create_time: string;
+}
+
 export interface RemoteDashboardDTO {
   readonly user_id: string;
   readonly display_name: string;
@@ -50,6 +99,7 @@ export interface RemoteDashboardDTO {
   readonly badge_eligible: boolean;
   readonly completed_capsule_ids: readonly string[];
   readonly recent_sessions?: readonly RemoteSessionRecordDTO[];
+  readonly badges?: readonly RemoteSkillBadgeDTO[];
 }
 
 export interface FetchDashboardResult {
@@ -184,6 +234,133 @@ export class HttpSyncAdapter {
       return { ok: true, status: res.status, dashboard };
     } catch {
       return { ok: false, status: 0, dashboard: null };
+    }
+  }
+
+  public async createCertificationChallenge(
+    trackType: string,
+    profileId: string
+  ): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly challenge: CertificationChallengeDTO | null;
+    readonly error?: string;
+  }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, challenge: null, error: "Inicia sesión para certificarte." };
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/v1/certifications/challenges`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          track_type: trackType,
+          profile_id: profileId
+        })
+      });
+      if (!res.ok) {
+        let msg = `Error HTTP ${res.status}`;
+        try {
+          const errJson = (await res.json()) as { error?: string };
+          if (errJson.error) msg = errJson.error;
+        } catch {
+          // ignore
+        }
+        return { ok: false, status: res.status, challenge: null, error: msg };
+      }
+      const challenge = (await res.json()) as CertificationChallengeDTO;
+      return { ok: true, status: res.status, challenge };
+    } catch {
+      return { ok: false, status: 0, challenge: null, error: "Sin conexión con el servidor de certificación." };
+    }
+  }
+
+  public async verifyCertification(params: {
+    readonly challengeId: string;
+    readonly sessionId: string;
+    readonly profileId: string;
+    readonly trackType: string;
+    readonly physicalStandard: string;
+    readonly keystrokeBatch: readonly KeystrokeEvent[];
+  }): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly badge: RemoteSkillBadgeDTO | null;
+    readonly error?: string;
+  }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, badge: null, error: "Sesión expirada." };
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/v1/certifications/verify`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          challenge_id: params.challengeId,
+          session_id: params.sessionId,
+          profile_id: params.profileId,
+          track_type: params.trackType,
+          physical_standard: params.physicalStandard,
+          keystroke_batch: params.keystrokeBatch.map((k) => ({
+            seq_idx: k.seqIdx,
+            timestamp_ms: k.timestampMs,
+            iki_ms: k.ikiMs,
+            physical_code: k.physicalCode,
+            expected_char: k.expectedChar,
+            actual_char: k.actualChar,
+            is_correct: k.isCorrect,
+            is_dead_key_composed: k.isDeadKeyComposed,
+            caret_index: k.caretIndex,
+            is_correction: Boolean(k.isCorrection)
+          }))
+        })
+      });
+      if (!res.ok) {
+        let msg = `Error HTTP ${res.status}`;
+        try {
+          const errJson = (await res.json()) as { error?: string; reason?: string };
+          msg = errJson.reason ?? errJson.error ?? msg;
+        } catch {
+          // ignore
+        }
+        return { ok: false, status: res.status, badge: null, error: msg };
+      }
+      const badge = (await res.json()) as RemoteSkillBadgeDTO;
+      return { ok: true, status: res.status, badge };
+    } catch {
+      return { ok: false, status: 0, badge: null, error: "Error de red al verificar la certificación." };
+    }
+  }
+
+  public async verifyBadgePublic(badgeId: string): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly verification: BadgeVerifyResponseDTO | null;
+    readonly error?: string;
+  }> {
+    const cleanId = badgeId.trim();
+    if (!cleanId) return { ok: false, status: 400, verification: null, error: "Ingresa un ID de insignia válido." };
+    try {
+      const res = await this.fetchImpl(
+        `${this.baseUrl}/v1/badges/${encodeURIComponent(cleanId)}/verify`,
+        { method: "GET" }
+      );
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          verification: null,
+          error: res.status === 404 ? "Insignia no encontrada." : `Error HTTP ${res.status}`
+        };
+      }
+      const verification = (await res.json()) as BadgeVerifyResponseDTO;
+      return { ok: true, status: res.status, verification };
+    } catch {
+      return { ok: false, status: 0, verification: null, error: "No se pudo contactar al verificador público." };
     }
   }
 

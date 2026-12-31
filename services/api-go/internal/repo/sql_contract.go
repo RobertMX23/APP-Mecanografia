@@ -289,6 +289,13 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		displayName = displayName[:63]
 	}
 
+	badges := make([]domain.SkillBadgeRecord, 0)
+	for _, b := range r.badges {
+		if b.UserID == user.UserID {
+			badges = append(badges, b)
+		}
+	}
+
 	return domain.UserDashboardResponse{
 		UserID:              user.UserID,
 		DisplayName:         displayName,
@@ -300,6 +307,7 @@ func (r *InMemoryRepository) GetUserDashboard(_ context.Context, user domain.Aut
 		CompletedCapsuleIDs: completedIDs,
 		RecentSessions:      recent,
 		WeakKeys:            wk,
+		Badges:              badges,
 		UpdateTime:          time.Now().UTC(),
 	}, nil
 }

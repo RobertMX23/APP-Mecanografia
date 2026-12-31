@@ -26,20 +26,24 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'staging' }}
     env:
       GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      GCP_WIF_PROVIDER: ${{ secrets.GCP_WIF_PROVIDER }}
+      GCP_DEPLOY_SA: ${{ secrets.GCP_DEPLOY_SA }}
+      STAGING_API_URL: ${{ secrets.STAGING_API_URL }}
+      STAGING_WEB_URL: ${{ secrets.STAGING_WEB_URL }}
       GCP_REGION: us-central1
       TARGET_ENV: ${{ github.event.inputs.environment || 'staging' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Authenticate to GCP via Workload Identity Federation
-        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        if: ${{ env.GCP_WIF_PROVIDER != '' }}
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
-          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOY_SA }}
 
       - name: Setup Cloud SDK
-        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        if: ${{ env.GCP_WIF_PROVIDER != '' }}
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Build SPA (apps/web)
@@ -51,13 +55,13 @@ jobs:
       - run: npm run build:web
 
       - name: Deploy SPA to Cloud Storage (Cloud CDN)
-        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        if: ${{ env.GCP_WIF_PROVIDER != '' }}
         run: |
           gcloud storage rsync -r --delete-unmatched-destination-objects \
             apps/web/dist "gs://${GCP_PROJECT_ID}-web-assets-${TARGET_ENV}"
 
       - name: Build & Push services/api-go to Artifact Registry
-        if: ${{ secrets.GCP_WIF_PROVIDER != '' }}
+        if: ${{ env.GCP_WIF_PROVIDER != '' }}
         run: |
           IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/core/api-go:${GITHUB_SHA}"
           gcloud builds submit services/api-go --tag "${IMAGE}"
@@ -69,8 +73,8 @@ jobs:
             --allow-unauthenticated
 
       - name: Run Staging Smoke Test (T-37)
-        if: ${{ secrets.STAGING_API_URL != '' && secrets.STAGING_WEB_URL != '' }}
+        if: ${{ env.STAGING_API_URL != '' && env.STAGING_WEB_URL != '' }}
         run: |
           python3 scripts/smoke-test-staging.py \
-            --api-url "${{ secrets.STAGING_API_URL }}" \
-            --web-url "${{ secrets.STAGING_WEB_URL }}"
+            --api-url "${STAGING_API_URL}" \
+            --web-url "${STAGING_WEB_URL}"

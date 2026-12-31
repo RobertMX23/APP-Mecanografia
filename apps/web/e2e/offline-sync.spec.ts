@@ -12,7 +12,8 @@ test("T-34: sesión offline completa un texto personalizado y persiste en Indexe
 }) => {
   await page.goto("/");
 
-  // 1. Abrir Biblioteca -> Texto personalizado y crear una cápsula corta ("abc")
+  // 1. Entrar desde Landing en Modo Guest -> Biblioteca -> Texto personalizado ("abc")
+  await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
   await page.getByRole("button", { name: "Biblioteca" }).click();
   await page.getByRole("button", { name: "+ Texto personalizado" }).click();
   await page.getByPlaceholder("Título del ejercicio (opcional)").fill("Prueba Offline");
@@ -31,6 +32,7 @@ test("T-34: sesión offline completa un texto personalizado y persiste en Indexe
   // 4. Restaurar red y recargar: el historial local debe conservar la sesión en Estadísticas
   await context.setOffline(false);
   await page.reload();
+  await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
   await page.getByRole("button", { name: "Estadísticas" }).click();
   await expect(page.getByText(/Sobre 1 sesiones registradas|1 sesión/)).toBeVisible();
 });

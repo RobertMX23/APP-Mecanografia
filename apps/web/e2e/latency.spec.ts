@@ -11,7 +11,8 @@ test("T-33: flujo de teclado cumple presupuesto local-first y navega por las vis
 }) => {
   await page.goto("/");
 
-  // 1. Validar que el tablero está listo sin registro (Try-before-Login)
+  // 1. Desde la Landing pública (U1->U3), entrar en 1 clic a Modo Guest (Try-before-Login)
+  await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
   await expect(page.getByLabel("Tablero de mecanografía")).toBeVisible();
   await expect(page.getByLabel("Navegación principal")).toBeVisible();
 

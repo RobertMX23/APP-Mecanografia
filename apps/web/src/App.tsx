@@ -43,6 +43,7 @@ import { TopBar, type UiTheme } from "./components/TopBar.js";
 import { TypingBoard } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
 import { HomeView } from "./views/HomeView.js";
+import { LandingView } from "./views/LandingView.js";
 import { LibraryView } from "./views/LibraryView.js";
 import { RoadmapView } from "./views/RoadmapView.js";
 import { StatsView } from "./views/StatsView.js";
@@ -69,7 +70,11 @@ const INITIAL_METRICS: SessionMetricsDTO = {
 };
 
 export function App() {
-  const [activeView, setActiveView] = createSignal<AppView>("practica");
+  const initialAuth = loadStoredAuthSession();
+  const [enteredApp, setEnteredApp] = createSignal<boolean>(initialAuth !== null);
+  const [activeView, setActiveView] = createSignal<AppView>(
+    initialAuth !== null ? "inicio" : "practica"
+  );
   const [openCustomInLibrary, setOpenCustomInLibrary] = createSignal(false);
   const [theme, setTheme] = createSignal<UiTheme>("dark");
   const [physical, setPhysical] = createSignal<PhysicalStandard>("ISO");
@@ -89,7 +94,7 @@ export function App() {
 
   const [lastSummary, setLastSummary] = createSignal<StoredGuestSession | null>(null);
   const [recentHistory, setRecentHistory] = createSignal<readonly StoredGuestSession[]>([]);
-  const [authUser, setAuthUser] = createSignal<AuthSession | null>(loadStoredAuthSession());
+  const [authUser, setAuthUser] = createSignal<AuthSession | null>(initialAuth);
   const [authModalOpen, setAuthModalOpen] = createSignal(false);
   const [syncNotice, setSyncNotice] = createSignal<string | null>(null);
 
@@ -152,6 +157,7 @@ export function App() {
       setSyncNotice("Conectado a api-go");
     }
     // user-happy-path.md A4/A5 -> D1: dirigir al Dashboard tras login/merge
+    setEnteredApp(true);
     setActiveView("inicio");
   };
 
@@ -159,6 +165,7 @@ export function App() {
     clearStoredAuthSession();
     setAuthUser(null);
     setSyncNotice(null);
+    setEnteredApp(false);
   };
 
   const applyTheme = (next: UiTheme) => {
@@ -203,16 +210,26 @@ export function App() {
 
   onMount(() => {
     applyTheme("dark");
-    launchCapsule(CATALOG_CAPSULES[0]!);
+    const cap = CATALOG_CAPSULES[0]!;
+    const profile: KeyboardProfile = {
+      physical: physical(),
+      layoutId: layoutId(),
+      charsetMode: cap.charsetMode
+    };
+    const st = engine.loadSession(cap, profile, policy());
+    setGraphemes(st.targetGraphemes);
+    setCharStates(Array.from(st.charStates));
+    setCaretIndex(st.caretIndex);
+    setStatus(st.status);
     void storage.loadRecentSessions(30).then(setRecentHistory);
 
     const detach = attachDomInputAdapter(window, {
       onPhysicalKeyDown: (code) => {
-        if (activeView() === "practica") setPressedCode(code);
+        if (enteredApp() && activeView() === "practica") setPressedCode(code);
       },
       onPhysicalKeyUp: () => setPressedCode(null),
       onKeyInput: (dto) => {
-        if (activeView() !== "practica" || authModalOpen()) return;
+        if (!enteredApp() || activeView() !== "practica" || authModalOpen()) return;
         const tag = (document.activeElement as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (dto.key === "Escape") {
@@ -247,30 +264,47 @@ export function App() {
   });
 
   return (
-    <div
-      class={`app-layout${
-        activeView() === "practica" && status() === "TYPING" ? " is-typing" : ""
-      }`}
-    >
-      <SidebarNav
-        activeView={activeView}
-        onNavigate={(view) => {
-          setOpenCustomInLibrary(false);
-          setActiveView(view);
-        }}
-        sessionCount={() => recentHistory().length}
-        authUser={authUser}
-        syncNotice={syncNotice}
-        onOpenAuth={() => setAuthModalOpen(true)}
-        onSignOut={handleSignOut}
-      />
-
+    <>
       <AuthModal
         open={authModalOpen}
         guestSessionCount={() => recentHistory().length}
         onClose={() => setAuthModalOpen(false)}
         onAuthenticated={(s) => void handleAuthenticated(s)}
       />
+
+      <Show
+        when={enteredApp()}
+        fallback={
+          <LandingView
+            theme={theme}
+            capsuleCount={CATALOG_CAPSULES.length}
+            guestSessionCount={() => recentHistory().length}
+            onThemeChange={applyTheme}
+            onStartGuest={() => {
+              setEnteredApp(true);
+              launchCapsule(activeCapsule());
+            }}
+            onOpenAuth={() => setAuthModalOpen(true)}
+          />
+        }
+      >
+        <div
+          class={`app-layout${
+            activeView() === "practica" && status() === "TYPING" ? " is-typing" : ""
+          }`}
+        >
+          <SidebarNav
+            activeView={activeView}
+            onNavigate={(view) => {
+              setOpenCustomInLibrary(false);
+              setActiveView(view);
+            }}
+            sessionCount={() => recentHistory().length}
+            authUser={authUser}
+            syncNotice={syncNotice}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onSignOut={handleSignOut}
+          />
 
       <main class="app-shell">
         <TopBar
@@ -411,5 +445,7 @@ export function App() {
         </Switch>
       </main>
     </div>
+      </Show>
+    </>
   );
 }

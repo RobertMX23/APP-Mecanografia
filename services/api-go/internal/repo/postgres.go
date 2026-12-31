@@ -384,6 +384,23 @@ LIMIT 20;`, userUUID)
 		}
 	}
 
+	weakRows, err := r.db.QueryContext(ctx, `
+SELECT bigram_key, avg_iki_ms, error_rate
+FROM weak_key_profiles
+WHERE user_id = $1
+ORDER BY (error_rate * 1000.0 + avg_iki_ms) DESC
+LIMIT 10;`, userUUID)
+	weakKeys := make([]domain.WeakKeyStat, 0)
+	if err == nil {
+		defer weakRows.Close()
+		for weakRows.Next() {
+			var wk domain.WeakKeyStat
+			if scanErr := weakRows.Scan(&wk.BigramKey, &wk.AvgIKIMs, &wk.ErrorRate); scanErr == nil {
+				weakKeys = append(weakKeys, wk)
+			}
+		}
+	}
+
 	displayName := user.DisplayName
 	if len(displayName) > 63 {
 		displayName = displayName[:63]
@@ -399,7 +416,7 @@ LIMIT 20;`, userUUID)
 		BadgeEligible:       eligible,
 		CompletedCapsuleIDs: completedIDs,
 		RecentSessions:      recentSessions,
-		WeakKeys:            []domain.WeakKeyStat{},
+		WeakKeys:            weakKeys,
 		UpdateTime:          time.Now().UTC(),
 	}, nil
 }

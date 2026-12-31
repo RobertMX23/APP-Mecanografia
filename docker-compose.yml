@@ -73,6 +73,28 @@ services:
       pubsub-emulator:
         condition: service_started
 
+  analytics-py:
+    build:
+      context: ./services/analytics-py
+      dockerfile: Dockerfile
+    container_name: app-mecanografia-analytics-py
+    command: ["--poll-interval", "2"]
+    environment:
+      GCP_PROJECT_ID: app-mecanografia-local
+      CLOUD_SQL_DSN: postgresql://app_user:app_dev_password@postgres:5432/app_mecanografia
+      PUBSUB_EMULATOR_HOST: pubsub-emulator:8085
+      PUBSUB_SUBSCRIPTION_ANALYTICS: keystroke-events-analytics-sub
+      LOCAL_OLAP_JSONL_PATH: /data/olap/keystroke_events.jsonl
+    volumes:
+      - olap_data:/data/olap
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pubsub-emulator:
+        condition: service_started
+      api-go:
+        condition: service_started
+
   web:
     build:
       context: .
@@ -86,3 +108,4 @@ services:
 volumes:
   pgdata:
   firebase_data:
+  olap_data:

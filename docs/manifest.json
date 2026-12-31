@@ -1,6 +1,6 @@
 {
-  "fingerprint": "dcc34686cb59400c",
-  "generatedAt": "2026-12-31T03:50:14.029089+00:00",
+  "fingerprint": "f0b04cd24606a295",
+  "generatedAt": "2026-12-31T03:53:17.250382+00:00",
   "totalDocs": 32,
   "totalDiagrams": 15,
   "docs": [
@@ -170,7 +170,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.4",
+      "version": "v1.0.5",
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "diagramCount": 0

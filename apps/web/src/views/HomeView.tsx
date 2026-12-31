@@ -17,42 +17,56 @@ export interface HomeViewProps {
 
 const TRACK_META: ReadonlyArray<{
   readonly id: TrackType;
+  readonly icon: string;
+  readonly accent: "blue" | "green" | "purple" | "amber" | "cyan" | "red";
   readonly title: string;
   readonly desc: string;
   readonly badge: string;
 }> = [
   {
     id: "fundamentos",
+    icon: "⌨",
+    accent: "blue",
     title: "Fundamentos",
     desc: "Fila guía (ASDF · JKLÑ) y alcance progresivo de dedos.",
     badge: "Inicial"
   },
   {
     id: "positivo",
+    icon: "✦",
+    accent: "green",
     title: "Aprendizaje Positivo",
     desc: "Frases de ritmo, enfoque y precisión sostenida.",
     badge: "Fluidez"
   },
   {
     id: "poesia",
+    icon: "¶",
+    accent: "purple",
     title: "Poesía y Saltos",
     desc: "Tildes en español (Unicode NFC) y control de Enter.",
     badge: "Unicode"
   },
   {
     id: "correo",
+    icon: "✉",
+    accent: "amber",
     title: "Correos Ejecutivos",
     desc: "Redacción profesional, puntuación y formato limpio.",
     badge: "Oficina"
   },
   {
     id: "codigo",
+    icon: "</>",
+    accent: "cyan",
     title: "Código (C / C++ / Lisp)",
     desc: "Punteros, templates, paréntesis y delimitadores ASCII.",
     badge: "Developer"
   },
   {
     id: "ai_agents",
+    icon: "{ }",
+    accent: "red",
     title: "AI Agents (JSON / CLI)",
     desc: "Payloads JSON, comandos Git/GCP y prompts estructurados.",
     badge: "AI-Era"
@@ -90,33 +104,54 @@ export function HomeView(props: HomeViewProps) {
         </button>
       </div>
 
-      <div class="mode-cards-grid">
-        <button class="mode-card" type="button" onClick={() => props.onSelectTrack("fundamentos")}>
-          <span class="mode-tag">Modo Guiado</span>
-          <strong>Práctica Progresiva</strong>
-          <span>Empieza en fila guía con teclado visual ANSI/ISO/JIS y guía por dedo.</span>
-        </button>
-        <button class="mode-card" type="button" onClick={props.onOpenLibraryCustom}>
-          <span class="mode-tag amber">Personalizado</span>
-          <strong>Texto Personalizado</strong>
-          <span>Pega o escribe cualquier texto, código o nota y practícalo al instante.</span>
-        </button>
-        <button class="mode-card" type="button" onClick={() => props.onSelectTrack("codigo")}>
-          <span class="mode-tag cyan">Developer</span>
-          <strong>Código y AI-Era</strong>
-          <span>Entrena símbolos reales de C, C++20, Lisp, JSON y CLI en ASCII estricto.</span>
-        </button>
-        <button class="mode-card" type="button" onClick={props.onOpenStats}>
-          <span class="mode-tag green">Tu Avance</span>
-          <strong>
-            {props.history().length} {props.history().length === 1 ? "sesión" : "sesiones"} · Mejor {bestWpm().toFixed(0)} WPM
-          </strong>
-          <span>Consulta tu tiempo practicado, precisión histórica y teclas débiles.</span>
-        </button>
+      <div>
+        <div class="section-bar">
+          <h2 class="section-heading">Modos Rápidos</h2>
+          <span class="section-hint">Acceso directo en 1 clic</span>
+        </div>
+        <div class="mode-cards-grid">
+          <button class="mode-card accent-blue" type="button" onClick={() => props.onSelectTrack("fundamentos")}>
+            <div class="mode-card-head">
+              <span class="mode-icon">⌨</span>
+              <span class="mode-tag">Modo Guiado</span>
+            </div>
+            <strong>Práctica Progresiva</strong>
+            <span>Empieza en fila guía con teclado visual ANSI/ISO/JIS y guía por dedo.</span>
+          </button>
+          <button class="mode-card accent-amber" type="button" onClick={props.onOpenLibraryCustom}>
+            <div class="mode-card-head">
+              <span class="mode-icon">✎</span>
+              <span class="mode-tag amber">Personalizado</span>
+            </div>
+            <strong>Texto Personalizado</strong>
+            <span>Pega o escribe cualquier texto, código o nota y practícalo al instante.</span>
+          </button>
+          <button class="mode-card accent-cyan" type="button" onClick={() => props.onSelectTrack("codigo")}>
+            <div class="mode-card-head">
+              <span class="mode-icon">&lt;/&gt;</span>
+              <span class="mode-tag cyan">Developer</span>
+            </div>
+            <strong>Código y AI-Era</strong>
+            <span>Entrena símbolos reales de C, C++20, Lisp, JSON y CLI en ASCII estricto.</span>
+          </button>
+          <button class="mode-card accent-green" type="button" onClick={props.onOpenStats}>
+            <div class="mode-card-head">
+              <span class="mode-icon">▤</span>
+              <span class="mode-tag green">Tu Avance</span>
+            </div>
+            <strong>
+              {props.history().length} {props.history().length === 1 ? "sesión" : "sesiones"} · Mejor {bestWpm().toFixed(0)} WPM
+            </strong>
+            <span>Consulta tu tiempo practicado, precisión histórica y teclas débiles.</span>
+          </button>
+        </div>
       </div>
 
       <div>
-        <h2 class="section-heading">Tracks del Catálogo ({props.capsules.length} ejercicios disponibles)</h2>
+        <div class="section-bar">
+          <h2 class="section-heading">Tracks del Catálogo</h2>
+          <span class="section-hint">{props.capsules.length} ejercicios disponibles</span>
+        </div>
         <div class="tracks-grid">
           <For each={TRACK_META}>
             {(t) => {
@@ -125,17 +160,20 @@ export function HomeView(props: HomeViewProps) {
               const pct = () => (items().length > 0 ? Math.round((done() / items().length) * 100) : 0);
 
               return (
-                <button class="track-card" type="button" onClick={() => props.onSelectTrack(t.id)}>
+                <button class={`track-card track-${t.accent}`} type="button" onClick={() => props.onSelectTrack(t.id)}>
                   <div class="track-card-top">
-                    <strong>{t.title}</strong>
-                    <span class="summary-badge">{t.badge}</span>
+                    <div class="track-title-wrap">
+                      <span class={`track-icon track-icon-${t.accent}`}>{t.icon}</span>
+                      <strong>{t.title}</strong>
+                    </div>
+                    <span class={`track-pill track-pill-${t.accent}`}>{t.badge}</span>
                   </div>
                   <p class="track-card-desc">{t.desc}</p>
                   <div class="track-card-foot">
                     <span>
                       {done()} / {items().length} completados
                     </span>
-                    <span>{pct()}%</span>
+                    <strong>{pct()}%</strong>
                   </div>
                   <div class="progress-track">
                     <div class="progress-fill" style={{ width: `${pct()}%` }} />

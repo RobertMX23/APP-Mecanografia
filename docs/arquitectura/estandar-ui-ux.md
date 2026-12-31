@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.4`  
+**Versión:** `v1.0.5`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -52,6 +52,10 @@
 * **Lenguaje humano sin abreviaturas forzadas (NN/g):** cuando haya espacio disponible, escribir palabras completas (`corregidos`, `sin corregir`, `por minuto`, `IKI Promedio`, singular/plural natural `1 sesión` / `N sesiones`), evitar jerga técnica (`IndexedDB`) y formatear latencias `>= 1000 ms` en segundos (`5.1 s`).
 * **Panel diagnóstico de 2 columnas:** lado izquierdo **Teclas con error (para repaso)** y lado derecho **Teclas más lentas (Ritmo IKI)**.
 * **Borde semántico según precisión:** verde (`>= 95%`), ámbar (`80%–94.9%`) o rojo/alerta (`< 80%`) priorizando el botón **Repasar errores**.
+* **Diferenciación visual de contenedores en Hub (`UX-06`):**
+  * **Modos rápidos** (acción inmediata): tarjetas con acento superior de color (`border-top: 3px solid`), ícono destacado y título `16px`.
+  * **Tracks del catálogo** (currículo progresivo): tarjetas con franja lateral de color por categoría (`border-left: 3.5px solid`), insignia cromática, título `16px` y barra de progreso contrastada.
+  * **Títulos de sección:** encabezado de página `24px`, título de sección `15px` en mayúsculas suaves con separador, y un único botón primario por vista para evitar competencia visual.
 
 ---
 
@@ -64,3 +68,4 @@
 | `v1.0.2` | 2026-12-30 | Baseline | Agregada Sección 4: estándar UX/UI de Pantalla de Resultados (3 KPIs Hero, panel diagnóstico 2 columnas, lenguaje humano y borde semántico — `UX-05`). |
 | `v1.0.3` | 2026-12-30 | Baseline | Ajustada proporción tipográfica de Resultados (`34px` Hero / `14.5px` secundaria / `13.5px` pills) y regla de palabras completas sin abreviaturas forzadas. |
 | `v1.0.4` | 2026-12-30 | Baseline | Regla cromática para delimitadores de código/JSON: usar `--purple` (nunca `--cyan`) para diferenciar claramente de `--green` (`BUG-007`). |
+| `v1.0.5` | 2026-12-30 | Baseline | Diferenciación visual entre Modos rápidos y Tracks del catálogo (`UX-06`: acentos cromáticos, íconos, escala tipográfica `24px`/`16px`/`13.5px` y CTA primario único). |

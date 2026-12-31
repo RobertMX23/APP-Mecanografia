@@ -76,7 +76,7 @@ export function SidebarNav(props: SidebarNavProps) {
                 {props.sessionCount()}{" "}
                 {props.sessionCount() === 1 ? "sesión local" : "sesiones locales"}
               </span>
-              <button class="btn primary" type="button" onClick={props.onOpenAuth}>
+              <button class="btn" type="button" onClick={props.onOpenAuth}>
                 Iniciar sesión
               </button>
             </>

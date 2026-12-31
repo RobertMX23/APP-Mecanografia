@@ -1,0 +1,11 @@
+.git
+.venv
+.devtools
+.docs-cache
+node_modules
+**/node_modules
+**/dist
+docs
+infra
+scripts
+*.log

@@ -1,0 +1,52 @@
+# Local GCP-equivalent stack for APP-Mecanografia (ADR-0003, ADR-0004, ADR-0006)
+# - postgres (port 5432)  -> Cloud SQL PostgreSQL 16 initialized with contracts/sql/001_init.sql
+# - api-go   (port 8081)  -> Cloud Run services/api-go (distroless Go 1.23)
+# - web      (port 3000)  -> Cloud Storage + Cloud CDN SPA (Nginx + SolidJS dist)
+# Note: port 8080 is reserved for local docs-server.py
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: app-mecanografia-postgres
+    environment:
+      POSTGRES_DB: app_mecanografia
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./contracts/sql/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d app_mecanografia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-go:
+    build:
+      context: ./services/api-go
+      dockerfile: Dockerfile
+    container_name: app-mecanografia-api-go
+    environment:
+      PORT: "8080"
+      APP_ENV: dev
+      CLOUD_SQL_DSN: postgres://app_user:app_dev_password@postgres:5432/app_mecanografia?sslmode=disable
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: app-mecanografia-web
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-go
+
+volumes:
+  pgdata:

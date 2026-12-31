@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.0`  
+**Versión:** `v1.3.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -92,6 +92,7 @@ flowchart LR
 | **`KB-007`** | `2 · 3` | UX/UI + Ergonomía | Contraste WCAG 2.1 AA, Geometría Física `15.0u` y Feedback de Errores | `d307091`, `83e3f45`, `214d010` |
 | **`KB-008`** | `1` | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
 | **`KB-009`** | `6` | Data Pipeline + ML | Agregación Incremental de Bigramas (EMA), Filtro de Outliers y Pub/Sub `:pull` | `85ea55b` |
+| **`KB-010`** | `6` | Data Pipeline + Contenido | Curación de Texto Unicode NFC/ASCII, Pipes `stdin→stdout` y Publicación CDN | `2440509` |
 
 ---
 
@@ -218,6 +219,19 @@ flowchart LR
 
 ---
 
+### `KB-010` — Curación de Texto Unicode NFC/ASCII, Pipes `stdin → stdout` y Publicación Cloud CDN
+* **Disciplina:** Data Pipeline + Content Engineering
+* **Tema teórico:** *Unicode Canonical Normalization (UAX #15 NFC), UNIX `stdio` Filter Composition & Edge Caching*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Unicode Standard Annex #15 — *Normalization Forms (NFC/NFKD)* (https://unicode.org/reports/tr15/) y Google Cloud Storage JSON Upload API + Cache-Control CDN (https://cloud.google.com/storage/docs/uploading-objects).
+  2. **Libro de Referencia:** *The Pragmatic Programmer* — David Thomas & Andrew Hunt (Addison-Wesley — *The Power of Plain Text & Shell Pipes*) y *The Art of UNIX Programming* — Eric S. Raymond.
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Cloud Storage & Cloud CDN: Qwik Start* (https://www.cloudskillsboost.google/) y Coursera — *Python for Everybody* (XML/RSS & Text Processing).
+* **Aplicación en `APP-Mecanografia`:**
+  * Implementado en [news_curator.py](../../services/analytics-py/src/analytics_py/news_curator.py) y [adapters_cdn.py](../../services/analytics-py/src/analytics_py/adapters_cdn.py): parseo RSS/Atom con stdlib, limpieza HTML/URL/emojis, normalización NFC/ASCII, recorte exacto 40–70 palabras validado contra `capsule.schema.json` y modo `--curate-stdin` (`stdin → stdout`) para composición UNIX.
+  * **Evidencia V&V:** `7/7` `pytest` (incluyendo test real de pipe `stdin → stdout`) · Commit `2440509`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -225,3 +239,4 @@ flowchart LR
 | `v1.0.0` | 2026-12-31 | Baseline | Creación del Engineering Playbook, Runbook operativo local y Knowledge Book incremental con las primeras 8 fichas trianguladas (`KB-001`–`KB-008`: 3 fuentes oficiales + aplicación real con commit SHA). |
 | `v1.1.0` | 2026-12-31 | Baseline | Reestructuración en 3 capas estándar de la industria: **Bloque A (Runbook)**, **Bloque B (Playbook Cronológico End-to-End 0→7 con diagrama ELK)** y **Bloque C (Cookbook `KB-001`–`KB-008` mapeado por Etapa)**. |
 | `v1.2.0` | 2026-12-31 | Baseline | Agregado `analytics-py` al Runbook local y nueva receta triangulada **`KB-009`** (EMA de bigramas, filtro de pausas, `returnImmediately` en Pub/Sub `:pull` y paridad UUID Go↔Python — `T-39`, `85ea55b`). |
+| `v1.3.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-010`** (Curación NFC/ASCII 40–70 palabras, pipes `stdin→stdout` y publicación Cloud CDN — `T-40`, `2440509`). |

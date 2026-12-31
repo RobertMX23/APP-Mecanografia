@@ -1,8 +1,8 @@
 {
-  "fingerprint": "9d3f374444876f51",
-  "generatedAt": "2026-12-31T16:49:46.965287+00:00",
+  "fingerprint": "e57807d2f81570fa",
+  "generatedAt": "2026-12-31T16:57:42.979816+00:00",
   "totalDocs": 35,
-  "totalDiagrams": 16,
+  "totalDiagrams": 17,
   "docs": [
     {
       "path": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
@@ -237,12 +237,12 @@
     {
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "label": "Engineering Playbook, Runbook & Knowledge Book (`KB-001`+)",
-      "version": "v1.0.0",
+      "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
+      "version": "v1.1.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "",
-      "diagramCount": 0
+      "gitSha": "00d17cb",
+      "diagramCount": 1
     },
     {
       "path": "docs/pm/plan-desarrollo-sprints.md",
@@ -563,6 +563,19 @@
       "title": "4. Ranking: Del Más Sencillo al Más Complejo de Implementar",
       "type": "flowchart",
       "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    R1[\"1. Token Optimization\\n(Muy Baja · 1-2 h)\"] --> R2[\"2. Targeted Retrieval\\n(Baja · 3-4 h)\"]\n    R2 --> R3[\"3. Conflict Resolution\\n(Media-Baja · 4-6 h)\"]\n    R3 --> R4[\"4. Data Governance\\n(Media · 1 día)\"]\n    R4 --> R5[\"5. Unified System Context\\n(Media-Alta · 2-3 días)\"]\n    R5 --> R6[\"6. Personalized Relevance\\n(Alta · 1-2 semanas)\"]"
+    },
+    {
+      "index": 16,
+      "category": "3. Flujos Operativos y Procesos",
+      "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
+      "docPath": "docs/guias/engineering-playbook-runbook.md",
+      "folder": "guias",
+      "version": "v1.1.0",
+      "docStatus": "Baseline",
+      "updatedAt": "2026-12-31",
+      "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",
+      "type": "flowchart",
+      "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    E0[\"Etapa 0: Descubrimiento y ADRs (C4, NFRs, ATAM)\"] --> E1[\"Etapa 1: Contratos, Gobierno y CI (Contract-First)\"]\n    E1 --> E2[\"Etapa 2: Core Hexagonal Puro (0 DOM + TDD)\"]\n    E2 --> E3[\"Etapa 3: Producto Local-First y UX/UI (< 16 ms)\"]\n    E3 --> E4[\"Etapa 4: Backend API, OLTP ACID y Zero-Trust\"]\n    E4 --> E5[\"Etapa 5: Paridad Docker, Terraform IaC y E2E\"]\n    E5 --> E6[\"Etapa 6: Event-Driven, Data Pipelines y ML\"]\n    E6 --> E7[\"Etapa 7: Hardening, SRE y Operación Prod\"]"
     }
   ]
 }

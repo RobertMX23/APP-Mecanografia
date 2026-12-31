@@ -1,16 +1,16 @@
-# Engineering Playbook, Runbook & Knowledge Book (`KB-001`+)
+# Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
-**Propósito:** Libro vivo e incremental de conocimiento técnico aplicado. Conecta cada decisión real del proyecto con su **tema teórico**, **3 fuentes oficiales distintas** (documentación web oficial, libro de referencia y curso/laboratorio práctico) y su **evidencia verificable (archivos, pruebas V&V y commit SHA)**.
+**Guía de Agentes (Handbook):** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
+**Propósito:** Libro vivo e incremental organizado en **3 capas estándar de la industria (Diátaxis / Google SRE)**: **Bloque A (Runbook Operativo)**, **Bloque B (Playbook Cronológico End-to-End 0→7)** y **Bloque C (Cookbook de Recetas Trianguladas `KB-XXX`: 3 fuentes oficiales + aplicación real con SHA)**.
 
 ---
 
-## 1. Runbook Operativo Local (Stack Equivalente a GCP 1:1)
+## Bloque A — Runbook Operativo Local (Stack Equivalente a GCP 1:1)
 
 > **Regla de entorno aislado:** Todo corre dentro de `C:\Users\Rober\projects\app-MECANOGRAFIA` usando `.venv\` (Python 3.13), `node_modules\` (Node/npm) y Docker Compose.
 
@@ -47,24 +47,53 @@ docker run --rm -v "${PWD}\services\api-go:/src" -w /src golang:1.23-alpine sh -
 
 ---
 
-## 2. Índice Maestro del Knowledge Book (`KB-001` – `KB-008`)
+## Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)
 
-> **Regla de escalamiento a *Books*:** Cuando una disciplina supere **5 entradas `KB-XXX`**, se extrae a su propio libro temático en `docs/guias/books/<disciplina>.md` manteniendo este índice como tabla maestra.
+> **Propósito:** Blueprint repetible que muestra la cronología real para llevar un sistema desde los ADRs iniciales hasta la operación en producción, mapeando cada etapa a su futuro *Book* y a las recetas `KB-XXX` del Cookbook.
 
-| ID | Disciplina | Tema Teórico | Commit SHA |
-| :-: | :--- | :--- | :---: |
-| **`KB-001`** | Cloud + Backend + Data Pipeline | Event-Driven Architecture (EDA), Caché OAuth2 y Backoff Resiliente | `504f5c6`, `9684c82` |
-| **`KB-002`** | Database (OLTP) | Integridad Referencial, Transacciones ACID e Idempotencia | `219dce0`, `6812490` |
-| **`KB-003`** | Cybersecurity + Frontend | Gestión de Sesiones JWT (`401`), Aislamiento de Privacidad e Hidratación | `1408af8`, `34e1e0d` |
-| **`KB-004`** | DevOps + FinOps (CI/CD) | Pipelines Declarativos Seguros y Control de Costos en GitHub Actions | `10d9d85`, `74e25e8` |
-| **`KB-005`** | QA + E2E Testing | Simulación de Teclado Internacional (ISO/IME) y Selectores Estrictos | `20fa492`, `74e25e8` |
-| **`KB-006`** | Architecture + Governance | Living Documentation, TDD Documental (V&V) y Detección de Drift Git | `1cd3284`, `06a884c` |
-| **`KB-007`** | UX/UI + Ergonomía | Contraste WCAG 2.1 AA, Geometría Física `15.0u` y Feedback de Errores | `d307091`, `83e3f45`, `214d010` |
-| **`KB-008`** | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
+```mermaid
+%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%
+flowchart LR
+    E0["Etapa 0: Descubrimiento y ADRs (C4, NFRs, ATAM)"] --> E1["Etapa 1: Contratos, Gobierno y CI (Contract-First)"]
+    E1 --> E2["Etapa 2: Core Hexagonal Puro (0 DOM + TDD)"]
+    E2 --> E3["Etapa 3: Producto Local-First y UX/UI (< 16 ms)"]
+    E3 --> E4["Etapa 4: Backend API, OLTP ACID y Zero-Trust"]
+    E4 --> E5["Etapa 5: Paridad Docker, Terraform IaC y E2E"]
+    E5 --> E6["Etapa 6: Event-Driven, Data Pipelines y ML"]
+    E6 --> E7["Etapa 7: Hardening, SRE y Operación Prod"]
+```
+
+| Etapa | Book / Fase Cronológica | Qué se decide y construye en esta etapa | Materialización en `APP-Mecanografia` | Recetas `KB` |
+| :-: | :--- | :--- | :--- | :---: |
+| **0** | **Descubrimiento y Arquitectura Base** | Análisis exploratorio, diagramas C4 (`L1`–`L3`), **ADRs inmutables** (`ADR-0001`..`0006`), SLOs/NFRs y auditoría ATAM/STRIDE. | `docs/arquitectura/` (`arch-v1.0.0`), `nfrs-slos.md`, `auditoria-atam-stress-test.md` | `KB-006` |
+| **1** | **Contratos, Gobierno y CI Base** | **Contract-First** (`SQL`, `OpenAPI`, `JSON Schema`), monorepo, `AGENTS.md` (Handbook), Living Docs (`SQL ↔ ERD`) y CI inicial. | `contracts/`, `AGENTS.md`, `sync-architecture.py`, `validate-pm-docs.py`, `ci.yml` *(Sprint 1)* | `KB-004`, `KB-006`, `KB-008` |
+| **2** | **Núcleo de Dominio Puro (Hexagonal + TDD)** | Lógica de dominio con **0 dependencias de DOM/framework**, puertos e interfaces y suite TDD de casos borde. | `packages/keyboard-layouts`, `packages/typing-engine` *(Sprint 1)* | `KB-007` |
+| **3** | **Producto Local-First y UX/UI** | Sistema de diseño (Material 3 / WCAG AA), SPA reactiva `< 16 ms`, `IndexedDB` y catálogo plug-and-play `.json`. | `apps/web/`, `packages/content-packs/`, `estandar-ui-ux.md` *(Sprints 2, 2.5 y 3.5)* | `KB-007` |
+| **4** | **Backend API, OLTP ACID y Seguridad** | API REST (Google AIP-148), transacciones ACID e idempotencia (`PostgreSQL`), Zero-Trust JWT, RBAC y privacidad (`401`). | `services/api-go`, `001_init.sql`, `entitlements.ts`, `AuthModal.tsx` *(Sprint 3 + `BUG-011`/`012`)* | `KB-002`, `KB-003` |
+| **5** | **Paridad Local-Nube, IaC y E2E** | Stack local Docker equivalente 1:1 a GCP, Terraform IaC (`min-instances=0`, FinOps), E2E Playwright y CD (`dev`/`staging`). | `docker-compose.yml`, `infra/gcp/*.tf`, `apps/web/e2e/`, `deploy-gcp.yml` *(Sprint 4 — `v1.0.0-mvp`)* | `KB-004`, `KB-005` |
+| **6** | **Event-Driven, Data Pipelines y ML** | Desacoplamiento asíncrono (`Pub/Sub → BigQuery`), `analytics-py`, curación diaria, *Ghost* y certificación Ed25519. | `pubsub_telemetry.go`, `pubsub.tf`, `sprint-05.md` *(Fase 2: `T-38` ✅ → `T-39`..`T-44`)* | `KB-001` |
+| **7** | **Hardening, SRE y Operación en Producción** | Caché OAuth2, reintentos con *backoff*, dashboards SLOs/alertas, *smoke tests* y gestión de defectos (`IEEE 1044`). | `pubsub_telemetry.go` (`9684c82`), `monitoring.tf`, `registro-bugs-fixes.md` (`BUG-001`..`014`) | `KB-001`, `KB-006` |
 
 ---
 
-## 3. Fichas Trianguladas de Conocimiento (`KB-001` – `KB-008`)
+## Bloque C — Cookbook de Ingeniería (`KB-001` – `KB-008`)
+
+> **Regla de escalamiento a *Books* independientes:** Cuando una etapa/disciplina supere **5 recetas `KB-XXX`** (o el Cookbook supere 15 recetas totales), se extrae a `docs/guias/books/<disciplina>.md` manteniendo este índice como tabla maestra.
+
+| ID | Etapa | Disciplina | Tema Teórico | Commit SHA |
+| :-: | :-: | :--- | :--- | :---: |
+| **`KB-001`** | `6 · 7` | Cloud + Backend + Data Pipeline | Event-Driven Architecture (EDA), Caché OAuth2 y Backoff Resiliente | `504f5c6`, `9684c82` |
+| **`KB-002`** | `4` | Database (OLTP) | Integridad Referencial, Transacciones ACID e Idempotencia | `219dce0`, `6812490` |
+| **`KB-003`** | `4` | Cybersecurity + Frontend | Gestión de Sesiones JWT (`401`), Aislamiento de Privacidad e Hidratación | `1408af8`, `34e1e0d` |
+| **`KB-004`** | `1 · 5` | DevOps + FinOps (CI/CD) | Pipelines Declarativos Seguros y Control de Costos en GitHub Actions | `10d9d85`, `74e25e8` |
+| **`KB-005`** | `5` | QA + E2E Testing | Simulación de Teclado Internacional (ISO/IME) y Selectores Estrictos | `20fa492`, `74e25e8` |
+| **`KB-006`** | `0 · 1 · 7` | Architecture + Governance | Living Documentation, TDD Documental (V&V) y Detección de Drift Git | `1cd3284`, `06a884c` |
+| **`KB-007`** | `2 · 3` | UX/UI + Ergonomía | Contraste WCAG 2.1 AA, Geometría Física `15.0u` y Feedback de Errores | `d307091`, `83e3f45`, `214d010` |
+| **`KB-008`** | `1` | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
+
+---
+
+### Recetas Trianguladas (`KB-001` – `KB-008`)
 
 ### `KB-001` — Mensajería Asíncrona Event-Driven, Caché OAuth2 y Backoff en Cloud Run
 * **Disciplina:** Cloud Engineering + Backend + Data Pipeline
@@ -179,3 +208,4 @@ docker run --rm -v "${PWD}\services\api-go:/src" -w /src golang:1.23-alpine sh -
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Baseline | Creación del Engineering Playbook, Runbook operativo local y Knowledge Book incremental con las primeras 8 fichas trianguladas (`KB-001`–`KB-008`: 3 fuentes oficiales + aplicación real con commit SHA). |
+| `v1.1.0` | 2026-12-31 | Baseline | Reestructuración en 3 capas estándar de la industria: **Bloque A (Runbook)**, **Bloque B (Playbook Cronológico End-to-End 0→7 con diagrama ELK)** y **Bloque C (Cookbook `KB-001`–`KB-008` mapeado por Etapa)**. |

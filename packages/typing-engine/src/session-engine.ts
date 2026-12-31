@@ -354,13 +354,19 @@ export class TypingSessionEngine implements SessionControllerPort {
   }
 
   private computeMetrics(nowMs: number) {
+    const effectiveNowMs =
+      this.completedAtMs !== null &&
+      (this.status === "COMPLETED" || this.status === "SYNCING")
+        ? this.completedAtMs
+        : nowMs;
+
     return computeLiveMetrics({
       charStates: this.charStates,
       caretIndex: this.caretIndex,
       totalGraphemes: this.targetGraphemes.length,
       keystrokes: this.keystrokes,
       startedAtMs: this.startedAtMs,
-      nowMs,
+      nowMs: effectiveNowMs,
       currentStreak: this.currentStreak
     });
   }

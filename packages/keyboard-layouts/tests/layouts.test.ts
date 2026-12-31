@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   createKeyboardLayoutService,
+  formatCodeDisplayLabel,
+  resolveCodeForChar,
   SUPPORTED_LAYOUT_IDS
 } from "../src/index.js";
 
@@ -51,5 +53,18 @@ describe("packages/keyboard-layouts (ANSI / ISO / JIS & Logical Maps)", () => {
     const colemak = service.getLayoutLabels("en-US-colemak");
     expect(colemak.get("KeyJ")?.normal).toBe("n");
     expect(colemak.get("KeyK")?.normal).toBe("e");
+  });
+
+  it("BUG-02: fila numérica completa y resolución humana de tecla objetivo", () => {
+    const esLa = service.getLayoutLabels("es-LA-qwerty");
+    expect(esLa.get("Backquote")?.normal).toBe("|");
+    expect(esLa.get("Digit1")?.normal).toBe("1");
+    expect(esLa.get("Digit0")?.shift).toBe("=");
+
+    expect(resolveCodeForChar("ñ", "es-LA-qwerty")).toBe("Semicolon");
+    expect(resolveCodeForChar("á", "es-LA-qwerty")).toBe("KeyA");
+    expect(resolveCodeForChar(" ", "es-LA-qwerty")).toBe("Space");
+    expect(formatCodeDisplayLabel("Semicolon", "es-LA-qwerty")).toBe("Ñ");
+    expect(formatCodeDisplayLabel("Space", "es-LA-qwerty")).toBe("Espacio");
   });
 });

@@ -1,15 +1,17 @@
 /**
  * @adr ADR-0001, ADR-0002, ADR-0004
  * @contract docs/arquitectura/diagramas/user-happy-path.md
- * Landing Try-before-Login + Board < 16 ms + Teclado Visual ANSI/ISO/JIS + IndexedDB Guest.
+ * Sprint 2.5 UX/UI: single-screen 100vh, chips de Track, 3 temas, Modo Foco, tecla objetivo y Heatmap IKI.
  */
 
-import { For, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import {
   ALL_SEED_CAPSULES,
-  type SeedContentCapsule
+  type SeedContentCapsule,
+  type TrackType
 } from "@app-mecanografia/content-packs";
 import {
+  resolveCodeForChar,
   SUPPORTED_LAYOUT_IDS,
   type PhysicalStandard
 } from "@app-mecanografia/keyboard-layouts";
@@ -31,6 +33,17 @@ import { SessionSummary } from "./components/SessionSummary.js";
 import { TypingBoard } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
 
+type UiTheme = "dark" | "light" | "terminal";
+
+const TRACK_CHIPS: ReadonlyArray<{ readonly id: TrackType; readonly label: string }> = [
+  { id: "fundamentos", label: "Fundamentos" },
+  { id: "positivo", label: "Positivo" },
+  { id: "poesia", label: "Poesía" },
+  { id: "correo", label: "Correos" },
+  { id: "codigo", label: "Código (C/C++/Lisp)" },
+  { id: "ai_agents", label: "AI Agents (JSON/CLI)" }
+];
+
 const INITIAL_METRICS: SessionMetricsDTO = {
   grossWpm: 0,
   netWpm: 0,
@@ -41,6 +54,7 @@ const INITIAL_METRICS: SessionMetricsDTO = {
 };
 
 export function App() {
+  const [theme, setTheme] = createSignal<UiTheme>("dark");
   const [physical, setPhysical] = createSignal<PhysicalStandard>("ISO");
   const [layoutId, setLayoutId] = createSignal<string>("es-LA-qwerty");
   const [policy, setPolicy] = createSignal<ErrorPolicy>("flow");
@@ -60,12 +74,41 @@ export function App() {
   const currentCapsule = (): SeedContentCapsule =>
     ALL_SEED_CAPSULES[capsuleIdx()] ?? ALL_SEED_CAPSULES[0]!;
 
+  const activeTrack = () => currentCapsule().trackType;
+
+  const trackCapsules = createMemo(() =>
+    ALL_SEED_CAPSULES.map((cap, idx) => ({ cap, idx })).filter(
+      (x) => x.cap.trackType === activeTrack()
+    )
+  );
+
+  const nextTargetCode = createMemo(() => {
+    const ch = graphemes()[caretIndex()];
+    if (!ch || status() === "COMPLETED" || status() === "SYNCING") return null;
+    return resolveCodeForChar(ch, layoutId());
+  });
+
+  const sessionHeatmap = createMemo<ReadonlyMap<string, number> | null>(() => {
+    const s = lastSummary();
+    if (!s) return null;
+    const map = new Map<string, number>();
+    for (const k of s.slowKeys) {
+      map.set(k.code, k.avgIkiMs);
+    }
+    return map;
+  });
+
   const clock = new BrowserClockAdapter();
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 9)]);
   });
   const engine = new TypingSessionEngine(clock, storage);
+
+  const applyTheme = (next: UiTheme) => {
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+  };
 
   const startCapsule = (idx = capsuleIdx()) => {
     setCapsuleIdx(idx);
@@ -85,7 +128,13 @@ export function App() {
     void storage.saveKeyboardProfile(profile);
   };
 
+  const selectTrack = (track: TrackType) => {
+    const firstIdx = ALL_SEED_CAPSULES.findIndex((c) => c.trackType === track);
+    if (firstIdx !== -1) startCapsule(firstIdx);
+  };
+
   onMount(() => {
+    applyTheme("dark");
     startCapsule(0);
     void storage.loadRecentSessions(10).then(setRecentHistory);
 
@@ -123,12 +172,12 @@ export function App() {
   });
 
   return (
-    <main class="app-shell">
+    <main class={`app-shell${status() === "TYPING" ? " is-typing" : ""}`}>
       <header class="topbar">
         <div>
           <div class="brand-title">APP-Mecanografia</div>
           <div class="brand-sub">
-            Try-before-Login · Motor Local-First &lt; 16 ms · ANSI / ISO / JIS · Unicode NFC &amp; ASCII
+            Local-First &lt; 16 ms · ANSI / ISO / JIS · Unicode NFC &amp; ASCII
           </div>
         </div>
 
@@ -143,9 +192,9 @@ export function App() {
               startCapsule(capsuleIdx());
             }}
           >
-            <option value="ISO">Teclado ISO (ES/EU)</option>
-            <option value="ANSI">Teclado ANSI (US)</option>
-            <option value="JIS">Teclado JIS (JP)</option>
+            <option value="ISO">Teclado ISO</option>
+            <option value="ANSI">Teclado ANSI</option>
+            <option value="JIS">Teclado JIS</option>
           </select>
 
           <select
@@ -162,20 +211,44 @@ export function App() {
           </select>
 
           <select
-            aria-label="Track y cápsula"
-            value={capsuleIdx()}
-            onChange={(e) => startCapsule(Number(e.currentTarget.value))}
+            aria-label="Tema visual"
+            value={theme()}
+            onChange={(e) => applyTheme(e.currentTarget.value as UiTheme)}
           >
-            <For each={ALL_SEED_CAPSULES}>
-              {(cap, i) => (
-                <option value={i()}>
-                  [{cap.trackType}] {cap.title}
-                </option>
-              )}
-            </For>
+            <option value="dark">Tema Oscuro</option>
+            <option value="light">Tema Claro</option>
+            <option value="terminal">Tema Terminal</option>
           </select>
         </div>
       </header>
+
+      <nav class="tracks-bar" aria-label="Tracks de práctica">
+        <div class="track-chips">
+          <For each={TRACK_CHIPS}>
+            {(t) => (
+              <button
+                type="button"
+                class={`chip${activeTrack() === t.id ? " active" : ""}`}
+                onClick={() => selectTrack(t.id)}
+              >
+                {t.label}
+              </button>
+            )}
+          </For>
+        </div>
+
+        <Show when={trackCapsules().length > 1}>
+          <select
+            aria-label="Cápsula del track"
+            value={capsuleIdx()}
+            onChange={(e) => startCapsule(Number(e.currentTarget.value))}
+          >
+            <For each={trackCapsules()}>
+              {(item) => <option value={item.idx}>{item.cap.title}</option>}
+            </For>
+          </select>
+        </Show>
+      </nav>
 
       <LiveHud
         metrics={metrics}
@@ -188,26 +261,36 @@ export function App() {
         onRestart={() => startCapsule(capsuleIdx())}
       />
 
-      <TypingBoard
-        capsule={currentCapsule}
-        graphemes={graphemes}
-        charStates={charStates}
-        caretIndex={caretIndex}
-        status={status}
-        shake={shake}
-      />
-
-      <SessionSummary
-        session={lastSummary}
-        recentHistory={recentHistory}
-        onRetry={() => startCapsule(capsuleIdx())}
-        onNextCapsule={() => startCapsule((capsuleIdx() + 1) % ALL_SEED_CAPSULES.length)}
-      />
+      <Show
+        when={!lastSummary()}
+        fallback={
+          <SessionSummary
+            session={lastSummary}
+            layoutId={layoutId}
+            recentHistory={recentHistory}
+            onRetry={() => startCapsule(capsuleIdx())}
+            onNextCapsule={() =>
+              startCapsule((capsuleIdx() + 1) % ALL_SEED_CAPSULES.length)
+            }
+          />
+        }
+      >
+        <TypingBoard
+          capsule={currentCapsule}
+          graphemes={graphemes}
+          charStates={charStates}
+          caretIndex={caretIndex}
+          status={status}
+          shake={shake}
+        />
+      </Show>
 
       <VisualKeyboard
         physicalStandard={physical}
         layoutId={layoutId}
         pressedCode={pressedCode}
+        targetCode={nextTargetCode}
+        heatmap={sessionHeatmap}
       />
     </main>
   );

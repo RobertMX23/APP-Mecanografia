@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.3.0`  
+**Versión:** `v1.4.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -200,3 +200,4 @@
 | `v1.1.0` | 2026-12-30 | Baseline | Agregado catálogo correlacionado de **50 tareas (`T-01` a `T-50`)** con dependencias progresivas y enlace a `AGENTS.md`. |
 | `v1.2.0` | 2026-12-30 | Baseline | Sprint 1 cerrado al 100% (`T-01` a `T-14` ✅ Hecho; `12/12` tests TDD y `tsc --noEmit` en verde). `T-15` marcada como siguiente (Sprint 2). |
 | `v1.3.0` | 2026-12-30 | Baseline | Sprint 2 cerrado al 100% (`T-15` a `T-24` ✅ Hecho; `16/16` tests TDD, `apps/web` SolidJS `14.78 kB gzip`). `T-25` marcada como siguiente (Sprint 3). |
+| `v1.4.0` | 2026-12-30 | Baseline | Completado **Sprint 2.5 UX/UI & Fixes** ([sprint-02.5-ux-ui.md](./sprint-02.5-ux-ui.md): `BUG-01`, `BUG-02`, `UX-01`–`UX-04`, `17/17` tests TDD). Listo para Sprint 3 (`T-25`). |

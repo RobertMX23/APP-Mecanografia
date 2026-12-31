@@ -320,5 +320,17 @@ describe("packages/typing-engine — Matriz TDD de 9 casos borde (0 DOM)", () =>
     expect(summary.isCertifiable).toBe(true);
     expect(telemetry.syncedSummary?.sessionId).toBe("sess-offline-1");
     expect(engine.getState().status).toBe("SYNCING");
+
+    // BUG-01 regression: pulsar una tecla 15 segundos después no debe degradar netWpm
+    const lateIgnored = engine.processKeyInput({
+      physicalCode: "KeyA",
+      key: "a",
+      isComposing: false,
+      isDeadKey: false,
+      isPaste: false,
+      timestampMs: clock.advance(15_000)
+    });
+    expect(lateIgnored.ignored).toBe(true);
+    expect(lateIgnored.liveMetrics.netWpm).toBe(summary.netWpm);
   });
 });

@@ -11,7 +11,12 @@ import type { KeyboardLayoutPort } from "./types.js";
 export * from "./types.js";
 export { getPhysicalGeometry } from "./physical.js";
 export { resolveFingerForCode } from "./fingers.js";
-export { getLayoutLabels, SUPPORTED_LAYOUT_IDS } from "./logical.js";
+export {
+  getLayoutLabels,
+  SUPPORTED_LAYOUT_IDS,
+  resolveCodeForChar,
+  formatCodeDisplayLabel
+} from "./logical.js";
 
 export function createKeyboardLayoutService(): KeyboardLayoutPort {
   return {

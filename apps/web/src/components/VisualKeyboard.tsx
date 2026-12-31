@@ -1,12 +1,13 @@
 /**
  * @adr ADR-0001, ADR-0002
  * @contract docs/arquitectura/diagramas/core-hexagonal-c4.md
- * Teclado visual físico ANSI / ISO (IntlBackslash) / JIS sincronizado por KeyboardEvent.code.
+ * Teclado visual ANSI/ISO/JIS con guía de siguiente tecla, colores por dedo y Mapa de Calor IKI.
  */
 
 import { For, createMemo } from "solid-js";
 import {
   createKeyboardLayoutService,
+  type FingerId,
   type KeyGeometry,
   type PhysicalStandard
 } from "@app-mecanografia/keyboard-layouts";
@@ -15,9 +16,27 @@ export interface VisualKeyboardProps {
   readonly physicalStandard: () => PhysicalStandard;
   readonly layoutId: () => string;
   readonly pressedCode: () => string | null;
+  readonly targetCode: () => string | null;
+  readonly heatmap: () => ReadonlyMap<string, number> | null;
 }
 
 const layoutService = createKeyboardLayoutService();
+
+function fingerClass(finger: FingerId | null): string {
+  if (!finger) return "";
+  if (finger.endsWith("pinky")) return "f-pinky";
+  if (finger.endsWith("ring")) return "f-ring";
+  if (finger.endsWith("middle")) return "f-middle";
+  if (finger.endsWith("index")) return "f-index";
+  return "f-thumb";
+}
+
+function heatClass(avgIkiMs: number | undefined): string {
+  if (avgIkiMs === undefined) return "";
+  if (avgIkiMs >= 320) return "heat-slow";
+  if (avgIkiMs >= 190) return "heat-mid";
+  return "heat-fast";
+}
 
 export function VisualKeyboard(props: VisualKeyboardProps) {
   const rows = createMemo(() => {
@@ -35,11 +54,19 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
 
   const labels = createMemo(() => layoutService.getLayoutLabels(props.layoutId()));
 
-  const activeFinger = createMemo(() => {
-    const code = props.pressedCode();
-    if (!code) return "Descansa en fila guía (ASDF · JKLÑ)";
-    const finger = layoutService.resolveFingerForCode(code, props.physicalStandard());
-    return finger ? `Tecla: ${code} · Dedo: ${finger}` : `Tecla: ${code}`;
+  const statusHint = createMemo(() => {
+    if (props.heatmap()) {
+      return "Mapa de calor IKI: Verde (<190 ms) · Ámbar (190-320 ms) · Rojo (>320 ms)";
+    }
+    const target = props.targetCode();
+    if (target) {
+      const finger = layoutService.resolveFingerForCode(target, props.physicalStandard());
+      const lbl = labels().get(target)?.normal ?? target;
+      return finger
+        ? `Siguiente tecla: [${lbl.toUpperCase()}] · Dedo: ${finger}`
+        : `Siguiente tecla: [${lbl.toUpperCase()}]`;
+    }
+    return "Descansa en fila guía (ASDF · JKLÑ)";
   });
 
   return (
@@ -49,7 +76,7 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
           Estándar físico: <strong>{props.physicalStandard()}</strong> · Layout:{" "}
           <strong>{props.layoutId()}</strong>
         </span>
-        <span>{activeFinger()}</span>
+        <span>{statusHint()}</span>
       </div>
 
       <div class="kb-rows">
@@ -59,11 +86,16 @@ export function VisualKeyboard(props: VisualKeyboardProps) {
               <For each={rowKeys}>
                 {(keyGeo) => {
                   const lbl = () => labels().get(keyGeo.code);
+                  const finger = () =>
+                    layoutService.resolveFingerForCode(keyGeo.code, props.physicalStandard());
                   const isPressed = () => props.pressedCode() === keyGeo.code;
-                  const widthPx = `${Math.round(keyGeo.widthUnits * 48)}px`;
+                  const isTarget = () =>
+                    !props.heatmap() && props.targetCode() === keyGeo.code;
+                  const heat = () => heatClass(props.heatmap()?.get(keyGeo.code));
+                  const widthPx = `${Math.round(keyGeo.widthUnits * 46)}px`;
                   return (
                     <div
-                      class={`kb-key${keyGeo.isHomeRow ? " home-row" : ""}${isPressed() ? " pressed" : ""}${lbl()?.isDeadKey ? " dead-key" : ""}`}
+                      class={`kb-key ${fingerClass(finger())}${keyGeo.isHomeRow ? " home-row" : ""}${isTarget() ? " target" : ""}${isPressed() ? " pressed" : ""} ${heat()}`}
                       style={{ width: widthPx }}
                       title={keyGeo.code}
                     >

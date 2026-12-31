@@ -1,0 +1,181 @@
+# Engineering Playbook, Runbook & Knowledge Book (`KB-001`+)
+
+**Proyecto:** `APP-Mecanografia`  
+**Versión:** `v1.0.0`  
+**Estado:** `Baseline`  
+**Autores:** `Roberto_Garcia / Equipo Arquitectura`  
+**Última actualización:** `2026-12-31`  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
+**Propósito:** Libro vivo e incremental de conocimiento técnico aplicado. Conecta cada decisión real del proyecto con su **tema teórico**, **3 fuentes oficiales distintas** (documentación web oficial, libro de referencia y curso/laboratorio práctico) y su **evidencia verificable (archivos, pruebas V&V y commit SHA)**.
+
+---
+
+## 1. Runbook Operativo Local (Stack Equivalente a GCP 1:1)
+
+> **Regla de entorno aislado:** Todo corre dentro de `C:\Users\Rober\projects\app-MECANOGRAFIA` usando `.venv\` (Python 3.13), `node_modules\` (Node/npm) y Docker Compose.
+
+### 1.1 Mapa de Servicios y Puertos Locales
+| Puerto / URL | Servicio Local | Equivalente en GCP |
+| :--- | :--- | :--- |
+| `http://localhost:3000/` | `app-mecanografia-web` (Nginx + SolidJS dist) | Cloud Storage + Cloud CDN |
+| `http://localhost:8080/docs/` | `scripts/docs-server.py` (Hub + Visor ELK + Drift Monitor) | Portal interno Docs-as-Code |
+| `http://localhost:8081/healthz` | `app-mecanografia-api-go` (Go 1.23 distroless `14 MB`) | Cloud Run (`min-instances=0`) |
+| `http://localhost:4000/auth` | `app-mecanografia-firebase-auth` (UI + API `:9099`, volumen `firebase_data`) | GCP Identity Platform |
+| `localhost:5432` | `app-mecanografia-postgres` (`postgres:16-alpine`, volumen `pgdata`) | Cloud SQL PostgreSQL 16 |
+| `http://localhost:8085/` | `app-mecanografia-pubsub` (Cloud Pub/Sub Emulator) | Cloud Pub/Sub |
+
+### 1.2 Comandos Esenciales (PowerShell 5.1)
+```powershell
+# 1. Levantar todo el stack local equivalente a GCP
+docker compose up -d
+
+# 2. Reconstruir solo api-go o web tras cambios
+docker compose up -d --build api-go web
+
+# 3. Levantar el Hub de Documentación + Visor ELK + Monitor de Drift (puerto 8080)
+.\.venv\Scripts\python.exe scripts/docs-server.py --port 8080
+
+# 4. Batería completa de verificación V&V local
+npm run typecheck
+npm test
+docker run --rm -v "${PWD}\services\api-go:/src" -w /src golang:1.23-alpine sh -c "go vet ./... && go test -v ./..."
+.\.venv\Scripts\python.exe scripts/test-db-auth-flow.py
+.\.venv\Scripts\python.exe scripts/sync-architecture.py --check
+.\.venv\Scripts\python.exe scripts/validate-pm-docs.py
+.\.venv\Scripts\python.exe scripts/docs-server.py --check-drift
+```
+
+---
+
+## 2. Índice Maestro del Knowledge Book (`KB-001` – `KB-008`)
+
+> **Regla de escalamiento a *Books*:** Cuando una disciplina supere **5 entradas `KB-XXX`**, se extrae a su propio libro temático en `docs/guias/books/<disciplina>.md` manteniendo este índice como tabla maestra.
+
+| ID | Disciplina | Tema Teórico | Commit SHA |
+| :-: | :--- | :--- | :---: |
+| **`KB-001`** | Cloud + Backend + Data Pipeline | Event-Driven Architecture (EDA), Caché OAuth2 y Backoff Resiliente | `504f5c6`, `9684c82` |
+| **`KB-002`** | Database (OLTP) | Integridad Referencial, Transacciones ACID e Idempotencia | `219dce0`, `6812490` |
+| **`KB-003`** | Cybersecurity + Frontend | Gestión de Sesiones JWT (`401`), Aislamiento de Privacidad e Hidratación | `1408af8`, `34e1e0d` |
+| **`KB-004`** | DevOps + FinOps (CI/CD) | Pipelines Declarativos Seguros y Control de Costos en GitHub Actions | `10d9d85`, `74e25e8` |
+| **`KB-005`** | QA + E2E Testing | Simulación de Teclado Internacional (ISO/IME) y Selectores Estrictos | `20fa492`, `74e25e8` |
+| **`KB-006`** | Architecture + Governance | Living Documentation, TDD Documental (V&V) y Detección de Drift Git | `1cd3284`, `06a884c` |
+| **`KB-007`** | UX/UI + Ergonomía | Contraste WCAG 2.1 AA, Geometría Física `15.0u` y Feedback de Errores | `d307091`, `83e3f45`, `214d010` |
+| **`KB-008`** | Agent Ops + PM | Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks) | `15a7b24`, `32179df` |
+
+---
+
+## 3. Fichas Trianguladas de Conocimiento (`KB-001` – `KB-008`)
+
+### `KB-001` — Mensajería Asíncrona Event-Driven, Caché OAuth2 y Backoff en Cloud Run
+* **Disciplina:** Cloud Engineering + Backend + Data Pipeline
+* **Tema teórico:** *Event-Driven Architecture (EDA), Asynchronous Decoupling & Resilient Retries*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Cloud Pub/Sub Publisher & REST API (https://cloud.google.com/pubsub/docs/publisher) y Service Identity / Metadata Server en Cloud Run (https://cloud.google.com/run/docs/securing/service-identity).
+  2. **Libro de Referencia:** *Designing Data-Intensive Applications* — Martin Kleppmann (O'Reilly, Cap. 11 *Stream Processing*) y *Site Reliability Engineering* — Google SRE Book (Cap. 22 *Addressing Cascading Failures*, https://sre.google/sre-book/table-of-contents/).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Pub/Sub: Qwik Start* y ruta *Preparing for Google Cloud Certification: Cloud Developer* (https://www.cloudskillsboost.google/).
+* **Aplicación en `APP-Mecanografia`:**
+  * Implementado en [pubsub_telemetry.go](../../services/api-go/internal/adapters/pubsub_telemetry.go) detrás de `TelemetryPublisherPort` usando stdlib Go REST v1 (imagen distroless `14 MB`, 0 SDKs gRPC pesados).
+  * Cola acotada no bloqueante (`POST /v1/sessions` en `9.4–11.5 ms`), caché OAuth2 (`expires_in - 60 s`), 2 reintentos con backoff ante `5xx`/`429` y `0` PII (`NFR-08`).
+  * **Evidencia V&V:** `8/8` tests Go (`-race` en CI) + `6/6` E2E contra `pubsub-emulator:8085` · Commits `504f5c6`, `9684c82`.
+
+---
+
+### `KB-002` — Integridad Referencial, Transacciones ACID e Idempotencia en OLTP
+* **Disciplina:** Database Engineering (OLTP) + Backend
+* **Tema teórico:** *ACID Transactions, Foreign Key Ordering & Idempotent Ingestion*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** PostgreSQL 16 Documentation — *Transactions* y *INSERT ... ON CONFLICT* (https://www.postgresql.org/docs/16/sql-insert.html) y Google Cloud SQL Best Practices (https://cloud.google.com/sql/docs/postgres/best-practices).
+  2. **Libro de Referencia:** *Database Internals* — Alex Petrov (O'Reilly) y *Designing Data-Intensive Applications* — Martin Kleppmann (Cap. 7 *Transactions*).
+  3. **Curso / Laboratorio Práctico:** Coursera / University of Michigan — *PostgreSQL for Everybody* y Google Cloud Skills Boost — *Cloud SQL for PostgreSQL: Qwik Start* (https://www.cloudskillsboost.google/).
+* **Aplicación en `APP-Mecanografia`:**
+  * En `POST /v1/auth/merge-guest` ([postgres.go](../../services/api-go/internal/repo/postgres.go)), se ejecuta `UPSERT keyboard_profiles` **antes** de `INSERT typing_sessions ON CONFLICT (session_id) DO NOTHING` dentro de una sola transacción ACID.
+  * Al limpiar datos de prueba (`test-db-auth-flow.py`), se eliminan primero `typing_sessions` antes de `users` respetando la FK `typing_sessions_profile_id_fkey` de [001_init.sql](../../contracts/sql/001_init.sql).
+  * **Evidencia V&V:** `scripts/test-db-auth-flow.py` (`[PASS 2/5]` ACID y `[PASS 3/5]` Idempotencia) · Commits `219dce0`, `6812490`.
+
+---
+
+### `KB-003` — Manejo de Expiración JWT (`401`), Aislamiento Local y Rehidratación desde BD
+* **Disciplina:** Cybersecurity + Frontend Engineering (Local-First)
+* **Tema teórico:** *Zero-Trust Token Lifecycle, Client Cache Invalidation & Local-First Hydration*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Cloud Identity Platform / Firebase Auth ID Tokens (https://firebase.google.com/docs/auth/admin/verify-id-tokens) y OWASP Session Management Cheat Sheet (https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+  2. **Libro de Referencia:** *Building Secure and Reliable Systems* — Heather Adkins et al., Google (O'Reilly, https://sre.google/books/building-secure-reliable-systems/).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Securing Applications on Google Cloud* y Coursera — *Google Cybersecurity Professional Certificate* (https://www.coursera.org/professional-certificates/google-cybersecurity).
+* **Aplicación en `APP-Mecanografia`:**
+  * Al cerrar sesión (`BUG-011`), `clearLocalSessions()` limpia `IndexedDB` para evitar fugas entre usuarios en el mismo navegador (`NFR-08`).
+  * Al iniciar sesión (`BUG-012`), `GET /v1/users/me/dashboard` devuelve `recent_sessions[]` desde PostgreSQL para hidratar **Estadísticas** e **Inicio**; ante un `401`, `handleSessionExpired()` elimina sesiones "fantasma" y abre `AuthModal`.
+  * **Evidencia V&V:** `BUG-011` (`1408af8`), `BUG-012` (`34e1e0d`) + `scripts/test-db-auth-flow.py` (`[PASS 1/5]`, `[PASS 4/5]`, `[PASS 5/6]`).
+
+---
+
+### `KB-004` — Pipelines CI/CD Seguros y FinOps en GitHub Actions
+* **Disciplina:** Cloud Engineering & DevOps (FinOps / CI/CD)
+* **Tema teórico:** *Continuous Integration Quality Gates, Secret Scoping & Pipeline FinOps*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** GitHub Actions Expressions & Contexts (`secrets` vs `env` en `if:`) (https://docs.github.com/en/actions/writing-workflows/choosing-what-your-workflow-does/evaluate-expressions-in-workflows-and-actions) y Google Cloud Workload Identity Federation (https://cloud.google.com/iam/docs/workload-identity-federation).
+  2. **Libro de Referencia:** *Continuous Delivery* — Jez Humble & David Farley (Addison-Wesley).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Implementing CI/CD Pipelines on Google Cloud* y GitHub Skills — *Automate workflows with GitHub Actions* (https://skills.github.com/).
+* **Aplicación en `APP-Mecanografia`:**
+  * En [deploy-gcp.yml](../../.github/workflows/deploy-gcp.yml) (`BUG-014`), los secretos se proyectan en `env:` del job para usar `if: ${{ env.GCP_WIF_PROVIDER != '' }}` sin errores de sintaxis.
+  * En [ci.yml](../../.github/workflows/ci.yml), `validate-pm-docs.py` se ejecuta en `0.2 s` dentro del job existente `living-docs-and-contracts` (`fetch-depth: 0`) con costo extra de `0` minutos.
+  * **Evidencia V&V:** GitHub Actions 5/5 jobs en verde (`RUN 52994765478`, `RUN 52999877637`) · Commits `10d9d85`, `74e25e8`.
+
+---
+
+### `KB-005` — Pruebas E2E Deterministas con Teclado Internacional (ISO/Unicode) en Playwright
+* **Disciplina:** QA, SRE & Observability
+* **Tema teórico:** *Browser Input Event Pipeline (`keydown` vs `insertText`) & Strict Locator Discipline*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Playwright Keyboard API (`keyboard.type` vs `insertText`) y Strict Mode Locators (https://playwright.dev/docs/api/class-keyboard) y MDN `KeyboardEvent.code` vs `KeyboardEvent.key` (https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/code).
+  2. **Libro de Referencia:** *Software Engineering at Google* — Titus Winters, Tom Manshreck & Hyrum Wright (O'Reilly, Cap. 11–14 *Testing*, https://abseil.io/resources/swe-book).
+  3. **Curso / Laboratorio Práctico:** Test Automation University — *Introduction to Playwright* y Google Codelabs — *Web Performance & Testing* (https://codelabs.developers.google.com/).
+* **Aplicación en `APP-Mecanografia`:**
+  * En [offline-sync.spec.ts](../../apps/web/e2e/offline-sync.spec.ts) (`BUG-014`), se reemplaza `keyboard.type("...ñ...")` por despacho explícito de `KeyboardEvent("keydown", { key: "ñ", code: "Semicolon" })` y selectores estrictos únicos para validar `NFR-01` y `NFR-05` en Linux headless.
+  * **Evidencia V&V:** `e2e-playwright` job en verde en GitHub Actions · Commits `20fa492`, `74e25e8`.
+
+---
+
+### `KB-006` — Living Documentation, TDD Documental (V&V) y Detección de Drift Git
+* **Disciplina:** Architecture & Governance (Docs-as-Code)
+* **Tema teórico:** *Docs-as-Code, Architectural Fitness Functions & Conflict Resolution via Git Recency*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Architecture Decision Records (ADRs) Guide (https://cloud.google.com/architecture/architecture-decision-records) y Google AIP-148 Standard Fields (https://google.aip.dev/148).
+  2. **Libro de Referencia:** *Building Evolutionary Architectures* — Neal Ford, Rebecca Parsons & Patrick Kua (O'Reilly — *Fitness Functions*).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Architecture Center — *Cloud Architecture Framework* (https://cloud.google.com/architecture/framework) y Coursera — *Software Architecture* (University of Alberta).
+* **Aplicación en `APP-Mecanografia`:**
+  * [sync-architecture.py](../../scripts/sync-architecture.py) regenera el ERD desde `001_init.sql`; [validate-pm-docs.py](../../scripts/validate-pm-docs.py) verifica 7 columnas, SHAs reales vía `git cat-file` y coherencia PM (`22 errores → 0 errores`, `BUG-013`); [docs-server.py](../../scripts/docs-server.py) expone un Monitor de Drift en tiempo real con 7 reglas.
+  * **Evidencia V&V:** `HEALTHY | Dirty: 0 | Drift: 0 | Bug SHAs: 0` · Commits `1cd3284`, `06a884c`.
+
+---
+
+### `KB-007` — Ergonomía Visual, Contraste WCAG 2.1 AA y Trazabilidad de Errores al Teclear
+* **Disciplina:** UX / UI Engineering & Design Systems
+* **Tema teórico:** *Perceptual Accessibility (WCAG 2.1 AA), Visual Hierarchy & Motor Learning Feedback*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Material Design 3 — *Color & Typography* (https://m3.material.io/) y W3C WCAG 2.1 AA — *1.4.1 Use of Color & 1.4.3 Contrast* (https://www.w3.org/WAI/WCAG21/quickref/).
+  2. **Libro de Referencia:** *Don't Make Me Think* — Steve Krug (New Riders) y *The Design of Everyday Things* — Don Norman (Basic Books).
+  3. **Curso / Laboratorio Práctico:** Coursera — *Google UX Design Professional Certificate* (https://www.coursera.org/professional-certificates/google-ux-design) y Google Web.dev — *Learn Accessibility* (https://web.dev/learn/accessibility).
+* **Aplicación en `APP-Mecanografia`:**
+  * Teclado físico estandarizado a `15.0u` exactos (ANSI/ISO/JIS, `BUG-003`), preservación de errores corregidos en ámbar con `everErrored` (`BUG-005`), `border-bottom` uniforme evitando `skip-ink` en descendentes (`BUG-006`) y delimitadores en `--purple` (`BUG-007`).
+  * **Evidencia V&V:** [estandar-ui-ux.md](../arquitectura/estandar-ui-ux.md) (`v1.0.8`) + `29/29` Vitest · Commits `d307091`, `83e3f45`, `214d010`.
+
+---
+
+### `KB-008` — Ingeniería Agéntica Estructurada (*Context Engineering* y Playbooks)
+* **Disciplina:** Product Management + Agent Ops
+* **Tema teórico:** *Context Engineering, Spec-Driven Development & Role-Scoped Agent Workflows*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Cloud — *Prompt Design & Agentic Workflows* (https://cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/introduction-prompt-design) y Google SRE — *Managing Technical Debt & Documentation*.
+  2. **Libro de Referencia:** *Software Engineering at Google* — Titus Winters et al. (Cap. 10 *Documentation* y Cap. 19 *Critique / Code Review*).
+  3. **Curso / Laboratorio Práctico:** DeepLearning.AI / Coursera — *Agentic AI & Multi-Agent Workflows* (https://www.deeplearning.ai/courses/) y Google Cloud Skills Boost — *Introduction to Generative AI Learning Path*.
+* **Aplicación en `APP-Mecanografia`:**
+  * Estándar de 2 tablas acopladas por `ID` en `sprint-05+` (`Sección 2`: 7 cols Scrum/DoD + `Sección 4`: Matriz de Ejecución Agéntica de 6 cols con Disciplina, Comando `/`, Skill/Plugin y V&V), validado por `V&V-5` en [validate-pm-docs.py](../../scripts/validate-pm-docs.py) y diagnosticado en [diagnostico-context-engine.md](../arquitectura/diagnostico-context-engine.md).
+  * **Evidencia V&V:** `AGENTS.md v1.2.1` + `sprint-05.md v1.2.1` + `validate-pm-docs.py` (`EXIT=0`) · Commits `32179df`, `15a7b24`.
+
+---
+
+## Historial de Cambios
+
+| Versión | Fecha | Estado | Resumen de cambios |
+| :--- | :---: | :---: | :--- |
+| `v1.0.0` | 2026-12-31 | Baseline | Creación del Engineering Playbook, Runbook operativo local y Knowledge Book incremental con las primeras 8 fichas trianguladas (`KB-001`–`KB-008`: 3 fuentes oficiales + aplicación real con commit SHA). |

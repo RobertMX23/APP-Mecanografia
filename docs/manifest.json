@@ -1,7 +1,7 @@
 {
-  "fingerprint": "8f4b78b510749094",
-  "generatedAt": "2026-12-31T16:41:50.226646+00:00",
-  "totalDocs": 34,
+  "fingerprint": "9d3f374444876f51",
+  "generatedAt": "2026-12-31T16:49:46.965287+00:00",
+  "totalDocs": 35,
   "totalDiagrams": 16,
   "docs": [
     {
@@ -221,7 +221,7 @@
       "version": "v1.0.8",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "504f5c6",
+      "gitSha": "b3c71e6",
       "diagramCount": 0
     },
     {
@@ -232,6 +232,16 @@
       "status": "Baseline",
       "updatedAt": "2026-12-30",
       "gitSha": "c4177b9",
+      "diagramCount": 0
+    },
+    {
+      "path": "docs/guias/engineering-playbook-runbook.md",
+      "folder": "guias",
+      "label": "Engineering Playbook, Runbook & Knowledge Book (`KB-001`+)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2026-12-31",
+      "gitSha": "",
       "diagramCount": 0
     },
     {
@@ -331,7 +341,7 @@
       "version": "v1.2.1",
       "status": "En progreso",
       "updatedAt": "2026-12-31",
-      "gitSha": "504f5c6",
+      "gitSha": "b3c71e6",
       "diagramCount": 0
     },
     {

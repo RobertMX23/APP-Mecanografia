@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.1`  
+**Versión:** `v1.0.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -45,9 +45,19 @@
 
 ---
 
+## 4. Pantalla de Resultados / Resumen de Sesión (M3 + NN/g)
+* **Encabezado anclado arriba (`justify-content: flex-start`):** sin bloques vacíos arriba/abajo.
+* **Jerarquía de métricas en 2 niveles:** 3 KPIs *Hero* destacados (**WPM Neto**, **Precisión**, **CPM**) y barra secundaria compacta de 1 línea (**WPM Bruto**, **Errores `corr · sin corr`**, **Integridad IKI**), sin labels partidos en 2 líneas.
+* **Lenguaje humano (NN/g):** evitar jerga técnica interna (como `IndexedDB`) en títulos principales y formatear latencias `>= 1000 ms` en segundos (`5.1 s`).
+* **Panel diagnóstico de 2 columnas:** lado izquierdo **Teclas con error (para repaso)** y lado derecho **Teclas más lentas (Ritmo IKI)**.
+* **Borde semántico según precisión:** verde (`>= 95%`), ámbar (`80%–94.9%`) o rojo/alerta (`< 80%`) priorizando el botón **Repasar errores**.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Definición oficial del estándar UI/UX (Material Design 3, WCAG 2.1 AA >= 4.5:1, 8pt grid y geometría exacta de teclado 15.0u). |
 | `v1.0.1` | 2026-12-30 | Baseline | Agregada regla WCAG 1.4.1 para estados de carácter (`CORRECT` / `CORRECTED` / `ERROR` con `border-bottom` uniforme — `BUG-006`). |
+| `v1.0.2` | 2026-12-30 | Baseline | Agregada Sección 4: estándar UX/UI de Pantalla de Resultados (3 KPIs Hero, panel diagnóstico 2 columnas, lenguaje humano y borde semántico — `UX-05`). |

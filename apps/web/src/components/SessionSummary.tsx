@@ -1,7 +1,7 @@
 /**
  * @adr ADR-0004, ADR-0005
  * @contract docs/arquitectura/diagramas/user-happy-path.md
- * Momento ¡Ajá! — Resumen compacto integrado + etiquetas humanas del layout activo (UX-02).
+ * UX-05 (estandar-ui-ux.md v1.0.2): 3 KPIs Hero, barra secundaria 1 línea, panel diagnóstico 2 columnas y lenguaje humano.
  */
 
 import { For, Show } from "solid-js";
@@ -17,6 +17,11 @@ export interface SessionSummaryProps {
   readonly onPracticeErrors: (chars: readonly string[]) => void;
 }
 
+function formatLatency(ms: number): string {
+  if (ms >= 1000) return `${(ms / 1000).toFixed(1)} s`;
+  return `${Math.round(ms)} ms`;
+}
+
 export function SessionSummary(props: SessionSummaryProps) {
   return (
     <Show when={props.session()}>
@@ -25,15 +30,32 @@ export function SessionSummary(props: SessionSummaryProps) {
         const correctedCount = () => current().summary.correctedErrors ?? 0;
         const uncorrectedCount = () => current().summary.uncorrectedErrors ?? 0;
         const cpmValue = () => current().summary.cpm ?? 0;
+        const accuracy = () => current().summary.accuracyPct;
+
+        const tierClass = () => {
+          if (accuracy() >= 95) return "tier-good";
+          if (accuracy() >= 80) return "tier-mid";
+          return "tier-low";
+        };
+
+        const accuracyColor = () => {
+          if (accuracy() >= 95) return "var(--green)";
+          if (accuracy() >= 80) return "var(--amber)";
+          return "var(--red)";
+        };
 
         return (
-          <section class="summary-card" aria-label="Resumen de sesión">
-            <div style={{ display: "flex", "justify-content": "space-between", "align-items": "center", gap: "12px", "flex-wrap": "wrap" }}>
+          <section class={`summary-card ${tierClass()}`} aria-label="Resumen de sesión">
+            <div class="summary-header">
               <div>
-                <h2 style={{ "font-size": "17px" }}>Sesión completada (Guardada en IndexedDB — Modo Guest)</h2>
-                <p style={{ color: "var(--muted)", "font-size": "12px", "margin-top": "2px" }}>
-                  Revisa abajo tu <strong>Mapa de Calor IKI</strong> en el teclado visual · Historial local:{" "}
-                  <strong>{props.recentHistory().length}</strong> sesión(es).
+                <div class="summary-title-row">
+                  <h2 class="summary-title">¡Sesión completada!</h2>
+                  <span class="summary-badge">
+                    Guardado local · {props.recentHistory().length} sesión(es)
+                  </span>
+                </div>
+                <p class="summary-subtitle">
+                  Revisa abajo el <strong>Mapa de Calor</strong> en tu teclado para identificar teclas lentas.
                 </p>
               </div>
               <div class="controls-row">
@@ -47,7 +69,7 @@ export function SessionSummary(props: SessionSummaryProps) {
                   </button>
                 </Show>
                 <button class="btn" type="button" onClick={props.onRetry}>
-                  Repetir cápsula (Esc)
+                  Repetir (Esc)
                 </button>
                 <button class="btn primary" type="button" onClick={props.onNextCapsule}>
                   Siguiente cápsula →
@@ -55,76 +77,90 @@ export function SessionSummary(props: SessionSummaryProps) {
               </div>
             </div>
 
-            <div class="summary-grid">
-              <div class="summary-box">
+            <div class="summary-hero-grid">
+              <div class="summary-hero-box">
                 <span class="stat-label">WPM Neto</span>
-                <div class="stat-value" style={{ color: "var(--accent)" }}>
+                <div class="hero-value" style={{ color: "var(--accent)" }}>
                   {current().summary.netWpm.toFixed(1)}
                 </div>
+                <span class="hero-hint">Palabras limpias / min</span>
               </div>
-              <div class="summary-box">
-                <span class="stat-label">CPM (Teclas/min)</span>
-                <div class="stat-value">{cpmValue().toFixed(0)}</div>
-              </div>
-              <div class="summary-box">
-                <span class="stat-label">WPM Bruto</span>
-                <div class="stat-value">{current().summary.grossWpm.toFixed(1)}</div>
-              </div>
-              <div class="summary-box">
+              <div class="summary-hero-box">
                 <span class="stat-label">Precisión</span>
-                <div class="stat-value" style={{ color: "var(--green)" }}>
-                  {current().summary.accuracyPct.toFixed(1)}%
+                <div class="hero-value" style={{ color: accuracyColor() }}>
+                  {accuracy().toFixed(1)}%
                 </div>
+                <span class="hero-hint">Sobre pulsaciones reales</span>
               </div>
-              <div class="summary-box">
-                <span class="stat-label">Errores (Corr / Sin corr)</span>
-                <div class="stat-value" style={{ "font-size": "16px" }}>
-                  <span style={{ color: "var(--amber)" }}>{correctedCount()}</span>
-                  <span style={{ color: "var(--muted)" }}> / </span>
-                  <span style={{ color: "var(--red)" }}>{uncorrectedCount()}</span>
-                </div>
-              </div>
-              <div class="summary-box">
-                <span class="stat-label">Integridad IKI</span>
-                <div class="stat-value">
-                  {(current().summary.integrityScore * 100).toFixed(0)}%
-                </div>
+              <div class="summary-hero-box">
+                <span class="stat-label">CPM</span>
+                <div class="hero-value">{cpmValue().toFixed(0)}</div>
+                <span class="hero-hint">Teclas / min</span>
               </div>
             </div>
 
-            <Show when={errorList().length > 0}>
-              <div>
-                <div class="stat-label" style={{ "margin-bottom": "6px" }}>
-                  Caracteres con error (registrados para repaso)
-                </div>
-                <div class="slow-keys">
-                  <For each={errorList()}>
-                    {(e) => (
-                      <span class="error-pill">
-                        {e.char === " " ? "Espacio" : e.char === "\n" ? "Enter" : e.char} × {e.count}
-                      </span>
-                    )}
-                  </For>
-                </div>
+            <div class="summary-sub-strip">
+              <div class="sub-metric">
+                <span class="stat-label">WPM Bruto</span>
+                <strong>{current().summary.grossWpm.toFixed(1)}</strong>
               </div>
-            </Show>
+              <div class="sub-metric">
+                <span class="stat-label">Errores</span>
+                <strong>
+                  <span style={{ color: "var(--amber)" }}>{correctedCount()} corr</span>
+                  <span style={{ color: "var(--muted)" }}> · </span>
+                  <span style={{ color: "var(--red)" }}>{uncorrectedCount()} sin corr</span>
+                </strong>
+              </div>
+              <div class="sub-metric">
+                <span class="stat-label">Integridad IKI</span>
+                <strong>{(current().summary.integrityScore * 100).toFixed(0)}%</strong>
+              </div>
+            </div>
 
-            <Show when={current().slowKeys.length > 0}>
-              <div>
-                <div class="stat-label" style={{ "margin-bottom": "6px" }}>
-                  Teclas más lentas (IKI — Candidatas a refuerzo adaptativo)
+            <div class="summary-diag-grid">
+              <div class="diag-box">
+                <div class="stat-label" style={{ "margin-bottom": "8px" }}>
+                  Teclas con error (para repaso)
                 </div>
-                <div class="slow-keys">
-                  <For each={current().slowKeys}>
-                    {(k) => (
-                      <span class="slow-pill">
-                        {formatCodeDisplayLabel(k.code, props.layoutId())} · {k.avgIkiMs} ms
-                      </span>
-                    )}
-                  </For>
-                </div>
+                <Show
+                  when={errorList().length > 0}
+                  fallback={
+                    <span class="diag-empty">Sin errores registrados — ¡excelente control!</span>
+                  }
+                >
+                  <div class="slow-keys">
+                    <For each={errorList()}>
+                      {(e) => (
+                        <span class="error-pill">
+                          {e.char === " " ? "Espacio" : e.char === "\n" ? "Enter" : e.char} × {e.count}
+                        </span>
+                      )}
+                    </For>
+                  </div>
+                </Show>
               </div>
-            </Show>
+
+              <div class="diag-box">
+                <div class="stat-label" style={{ "margin-bottom": "8px" }}>
+                  Teclas más lentas (Ritmo IKI)
+                </div>
+                <Show
+                  when={current().slowKeys.length > 0}
+                  fallback={<span class="diag-empty">Ritmo estable en todas las teclas.</span>}
+                >
+                  <div class="slow-keys">
+                    <For each={current().slowKeys}>
+                      {(k) => (
+                        <span class="slow-pill">
+                          {formatCodeDisplayLabel(k.code, props.layoutId())} · {formatLatency(k.avgIkiMs)}
+                        </span>
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              </div>
+            </div>
           </section>
         );
       }}

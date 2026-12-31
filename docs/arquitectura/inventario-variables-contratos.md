@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.5`  
+**Versión:** `v1.0.6`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -82,7 +82,7 @@
 | :---: | :--- | :---: | :--- | :--- |
 | `GET` | `/healthz` | Pública | — | Estado de salud del servicio (`status: "ok"`, `service: "api-go"`, `update_time`) para sondas Cloud Run |
 | `GET` | `/v1/capsules` | Pública (CDN) | `?track=&lang=&difficulty=` | Lista de `ContentCapsule[]` cacheadas |
-| `GET` | `/v1/users/me/dashboard` | JWT requerido | — | Historial WPM/precisión, avance por Track, `WEAK_KEY_PROFILE` y estado de Badge |
+| `GET` | `/v1/users/me/dashboard` | JWT requerido | — | Historial WPM/precisión, avance por Track, `recent_sessions[]` (últimas 20 sesiones desde PostgreSQL), `WEAK_KEY_PROFILE` y estado de Badge |
 | `POST` | `/v1/auth/merge-guest` | JWT requerido | `{ guest_id, sessions[], profile }` | `200 OK` idempotente (ACID: `UPSERT keyboard_profiles` → `INSERT typing_sessions ON CONFLICT DO NOTHING`) |
 | `POST` | `/v1/sessions` | JWT requerido | `{ session, keystroke_batch[] }` | `202 Accepted` idempotente por `session_id` UUID |
 | `GET` | `/v1/ghosts/{capsuleId}` | JWT / Pública | `capsuleId` | `GhostTrack` (`net_wpm`, `timeline_blob_uri`) |
@@ -120,3 +120,4 @@
 | `v1.0.3` | 2026-12-30 | Baseline | Cerrados los 5 hallazgos ATAM: `GET /v1/users/me/dashboard`, `409 Conflict`, idempotencia y orden ACID en `merge-guest`. |
 | `v1.0.4` | 2026-12-30 | Baseline | Agregados `everErrored`, `cpm`, `correctedErrors` y `uncorrectedErrors` al Core (`BUG-005` — preservación de errores tras `Backspace` y métricas estándar). |
 | `v1.0.5` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`8026dae`): documentado endpoint `/healthz` y variable `FIREBASE_AUTH_EMULATOR_HOST` para emulador Auth local. |
+| `v1.0.6` | 2026-12-31 | Baseline | Sincronizado con `services/api-go` (`34e1e0d` / `BUG-012`): documentado campo aditivo `recent_sessions[]` en `GET /v1/users/me/dashboard` y logging JSON estructurado (0 tokens/PII). |

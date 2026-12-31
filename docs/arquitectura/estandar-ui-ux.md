@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.7`  
+**Versión:** `v1.0.8`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -58,6 +58,7 @@
   * **Tracks del catálogo** (currículo progresivo): tarjetas con franja lateral de color por categoría (`border-left: 3.5px solid`), insignia cromática, título `16px` y barra de progreso contrastada.
   * **Títulos de sección:** encabezado de página `24px`, título de sección `15px` en mayúsculas suaves con separador, y un único botón primario por vista para evitar competencia visual.
   * **Estados bloqueados RBAC / *Metered Guest Trial* (`ADR-0004 v1.0.4`):** tarjetas, chips y botones restringidos a cuenta gratuita muestran indicador `🔒` con atenuación controlada (`opacity: 0.75–0.88`, `white-space: nowrap` en pills) y al interactuar abren `AuthModal` con `.auth-gate-banner` explicando la razón exacta.
+  * **Sesión expirada (`401`) e hidratación de estadísticas (`BUG-012`):** si el JWT expira o es rechazado por `api-go`, la UI limpia el estado local obsoleto (sin sesiones "fantasma") y abre `AuthModal` con aviso claro; al iniciar sesión, **Estadísticas** e **Inicio** se hidratan automáticamente desde `recent_sessions[]` en PostgreSQL.
 
 ---
 
@@ -73,3 +74,4 @@
 | `v1.0.5` | 2026-12-30 | Baseline | Diferenciación visual entre Modos rápidos y Tracks del catálogo (`UX-06`: acentos cromáticos, íconos, escala tipográfica `24px`/`16px`/`13.5px` y CTA primario único). |
 | `v1.0.6` | 2026-12-30 | Baseline | Agregada guía animada de manos translúcidas SVG (`UX-07`: `HandGuideOverlay.tsx`, 0 dependencias, soporte ANSI/ISO/JIS y `Shift` automático). |
 | `v1.0.7` | 2026-12-31 | Baseline | Documentados estados visuales bloqueados `🔒` (RBAC / *Metered Guest Trial* `1cc8475`), `.auth-gate-banner` y regla `white-space: nowrap` en `.track-pill`. |
+| `v1.0.8` | 2026-12-31 | Baseline | Documentado patrón UX de expiración de sesión (`401` → limpieza + `AuthModal`) e hidratación de **Estadísticas** / **Inicio** desde `recent_sessions[]` (`BUG-012`, `34e1e0d`). |

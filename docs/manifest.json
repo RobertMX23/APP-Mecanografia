@@ -1,6 +1,6 @@
 {
-  "fingerprint": "07dc1ea1ff96c9a6",
-  "generatedAt": "2026-12-31T14:50:32.805101+00:00",
+  "fingerprint": "561d976e75d22123",
+  "generatedAt": "2026-12-31T14:56:55.141891+00:00",
   "totalDocs": 33,
   "totalDiagrams": 16,
   "docs": [
@@ -181,7 +181,7 @@
       "version": "v1.1.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "ac22960",
+      "gitSha": "32179df",
       "diagramCount": 1
     },
     {
@@ -198,7 +198,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.7",
+      "version": "v1.0.8",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "4d6d3ac",
@@ -218,7 +218,7 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.5",
+      "version": "v1.0.6",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
       "gitSha": "4d6d3ac",

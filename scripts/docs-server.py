@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +24,187 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
 MANIFEST_OUTPUT = DOCS_DIR / "manifest.json"
 
+DRIFT_RULES: list[dict[str, Any]] = [
+    {
+        "id": "sql-erd",
+        "label": "SQL 001_init.sql ↔ Modelo ERD",
+        "codePaths": ["contracts/sql/001_init.sql"],
+        "docPath": "docs/arquitectura/diagramas/modelo-datos-erd.md",
+    },
+    {
+        "id": "api-inventory",
+        "label": "OpenAPI / api-go ↔ Inventario Contratos",
+        "codePaths": ["contracts/openapi/v1.yaml", "services/api-go"],
+        "docPath": "docs/arquitectura/inventario-variables-contratos.md",
+    },
+    {
+        "id": "core-adr0001",
+        "label": "Core Hexagonal ↔ ADR-0001",
+        "codePaths": ["packages/typing-engine", "packages/keyboard-layouts"],
+        "docPath": "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
+    },
+    {
+        "id": "ui-standard",
+        "label": "UI/UX (apps/web) ↔ Estándar UI/UX",
+        "codePaths": ["apps/web/src/styles.css", "apps/web/src/components", "apps/web/src/views"],
+        "docPath": "docs/arquitectura/estandar-ui-ux.md",
+    },
+    {
+        "id": "catalog-sprint35",
+        "label": "Catálogo .json ↔ Sprint 3.5",
+        "codePaths": ["packages/content-packs/catalog"],
+        "docPath": "docs/pm/sprint-03.5-catalogo-vistas.md",
+    },
+    {
+        "id": "auth-adr0004",
+        "label": "Auth / Entitlements ↔ ADR-0004",
+        "codePaths": ["apps/web/src/auth", "apps/web/src/adapters/firebase-auth.ts"],
+        "docPath": "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md",
+    },
+]
+
+SHA_TOKEN_RE = re.compile(r"`([0-9a-f]{7,40})`")
+BUG_ROW_RE = re.compile(r"^\|\s*\*\*`(BUG-\d+)`\*\*.*\|([^|]+)\|\s*$")
+
+
+def run_git(*args: str) -> tuple[int, str]:
+    try:
+        proc = subprocess.run(
+            ["git", *args],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+        )
+        return proc.returncode, proc.stdout.strip()
+    except Exception:
+        return 1, ""
+
+
+def get_git_last_commit(paths: list[str]) -> dict[str, Any]:
+    rc, out = run_git("log", "-1", "--format=%h|%ct|%cs|%s", "--", *paths)
+    if rc != 0 or not out:
+        return {"sha": "", "epoch": 0, "date": "", "subject": ""}
+    parts = out.split("|", 3)
+    return {
+        "sha": parts[0] if len(parts) > 0 else "",
+        "epoch": int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0,
+        "date": parts[2] if len(parts) > 2 else "",
+        "subject": parts[3] if len(parts) > 3 else "",
+    }
+
+
+def get_git_dirty_files() -> list[str]:
+    rc, out = run_git("status", "--porcelain")
+    if rc != 0 or not out:
+        return []
+    dirty: list[str] = []
+    for line in out.splitlines():
+        if len(line) > 3:
+            dirty.append(line[3:].strip().strip('"'))
+    return dirty
+
+
+def check_bug_registry_shas() -> list[dict[str, str]]:
+    bug_file = DOCS_DIR / "pm" / "registro-bugs-fixes.md"
+    if not bug_file.exists():
+        return []
+    issues: list[dict[str, str]] = []
+    for line in bug_file.read_text(encoding="utf-8").splitlines():
+        m = BUG_ROW_RE.match(line)
+        if not m:
+            continue
+        bug_id = m.group(1)
+        status_cell = m.group(2)
+        if "Cerrado" not in status_cell:
+            continue
+        sha_match = SHA_TOKEN_RE.search(status_cell)
+        if not sha_match:
+            issues.append(
+                {
+                    "bugId": bug_id,
+                    "detail": f"{bug_id} está marcado Cerrado sin commit SHA verificable ({status_cell.strip()})",
+                }
+            )
+            continue
+        sha = sha_match.group(1)
+        rc, _ = run_git("cat-file", "-e", f"{sha}^{{commit}}")
+        if rc != 0:
+            issues.append(
+                {
+                    "bugId": bug_id,
+                    "detail": f"{bug_id} cita SHA `{sha}` que no existe en Git",
+                }
+            )
+    return issues
+
+
+def build_health_report() -> dict[str, Any]:
+    _, head_sha = run_git("rev-parse", "--short", "HEAD")
+    dirty_files = get_git_dirty_files()
+    dirty_set = set(dirty_files)
+
+    rules_out: list[dict[str, Any]] = []
+    drift_count = 0
+    dirty_rule_count = 0
+
+    for rule in DRIFT_RULES:
+        code_commit = get_git_last_commit(rule["codePaths"])
+        doc_commit = get_git_last_commit([rule["docPath"]])
+        code_dirty = any(
+            any(df == cp or df.startswith(cp.rstrip("/") + "/") for cp in rule["codePaths"])
+            for df in dirty_set
+        )
+        doc_dirty = rule["docPath"] in dirty_set
+
+        if code_dirty and not doc_dirty:
+            status = "dirty"
+            dirty_rule_count += 1
+            detail = "Cambios locales en código sin actualizar su documento asociado"
+        elif code_commit["epoch"] > doc_commit["epoch"] and code_commit["sha"] != doc_commit["sha"]:
+            status = "drift"
+            drift_count += 1
+            detail = (
+                f"Código cambió en {code_commit['sha']} ({code_commit['date']}) "
+                f"más reciente que doc {doc_commit['sha'] or 'sin commit'}"
+            )
+        else:
+            status = "ok"
+            detail = f"Sincronizado (doc {doc_commit['sha'] or 'local'} >= código {code_commit['sha'] or 'local'})"
+
+        rules_out.append(
+            {
+                "id": rule["id"],
+                "label": rule["label"],
+                "docPath": rule["docPath"],
+                "status": status,
+                "codeSha": code_commit["sha"],
+                "docSha": doc_commit["sha"],
+                "detail": detail,
+            }
+        )
+
+    bug_sha_issues = check_bug_registry_shas()
+
+    overall = "healthy"
+    if dirty_rule_count > 0 or len(bug_sha_issues) > 0:
+        overall = "alert"
+    elif drift_count > 0 or len(dirty_files) > 0:
+        overall = "warning"
+
+    return {
+        "headSha": head_sha or "no-git",
+        "overallStatus": overall,
+        "dirtyCount": len(dirty_files),
+        "dirtyFiles": dirty_files[:15],
+        "driftCount": drift_count,
+        "bugShaIssues": bug_sha_issues,
+        "rules": rules_out,
+        "checkedAt": datetime.now(timezone.utc).isoformat(),
+    }
+
 VERSION_RE = re.compile(r"\*\*(?:Versi[oó]n|Version):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 STATUS_RE = re.compile(r"\*\*(?:Estado|Status):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
 UPDATED_RE = re.compile(r"\*\*(?:[UÚ]ltima actualizaci[oó]n|Date):\*\*\s*`?([^`\r\n]+)`?", re.IGNORECASE)
@@ -33,16 +215,17 @@ H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 
 
 def compute_docs_fingerprint() -> str:
-    """Calcula una huella determinista de todos los .md bajo docs/."""
+    """Calcula una huella determinista de docs/*.md + HEAD SHA + estado Git."""
     hasher = hashlib.sha256()
-    if not DOCS_DIR.exists():
-        return hasher.hexdigest()
-
-    md_files = sorted(p for p in DOCS_DIR.rglob("*.md") if p.is_file())
-    for md_path in md_files:
-        stat = md_path.stat()
-        rel = md_path.relative_to(REPO_ROOT).as_posix()
-        hasher.update(f"{rel}:{stat.st_mtime_ns}:{stat.st_size}\n".encode("utf-8"))
+    if DOCS_DIR.exists():
+        md_files = sorted(p for p in DOCS_DIR.rglob("*.md") if p.is_file())
+        for md_path in md_files:
+            stat = md_path.stat()
+            rel = md_path.relative_to(REPO_ROOT).as_posix()
+            hasher.update(f"{rel}:{stat.st_mtime_ns}:{stat.st_size}\n".encode("utf-8"))
+    _, head_sha = run_git("rev-parse", "--short", "HEAD")
+    dirty = get_git_dirty_files()
+    hasher.update(f"HEAD:{head_sha}|DIRTY:{','.join(dirty)}".encode("utf-8"))
     return hasher.hexdigest()[:16]
 
 
@@ -164,6 +347,7 @@ def build_manifest() -> dict[str, Any]:
 
         meta = extract_doc_meta(content, md_path.stem)
         blocks = extract_mermaid_blocks(content, meta["label"])
+        git_info = get_git_last_commit([rel_path])
 
         docs_list.append(
             {
@@ -173,6 +357,7 @@ def build_manifest() -> dict[str, Any]:
                 "version": meta["version"],
                 "status": meta["status"],
                 "updatedAt": meta["updatedAt"],
+                "gitSha": git_info["sha"],
                 "diagramCount": len(blocks),
             }
         )
@@ -229,6 +414,9 @@ class DocsRequestHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/docs-manifest":
             self._send_json(build_manifest())
             return
+        if parsed.path == "/api/docs-health":
+            self._send_json(build_health_report())
+            return
         if parsed.path == "/api/docs-fingerprint":
             self._send_json({"fingerprint": compute_docs_fingerprint()})
             return
@@ -254,7 +442,23 @@ def main() -> int:
         action="store_true",
         help="Genera docs/manifest.json estático y termina",
     )
+    parser.add_argument(
+        "--check-drift",
+        action="store_true",
+        help="Ejecuta auditoría redundante de Drift Git (Código <-> Docs + SHAs de bugs) y termina",
+    )
     args = parser.parse_args()
+
+    if args.check_drift:
+        report = build_health_report()
+        print(f"=== MONITOR DE SALUD & DRIFT GIT (HEAD {report['headSha']}) ===")
+        print(f"Estado global: {report['overallStatus'].upper()} | Dirty: {report['dirtyCount']} | Drift: {report['driftCount']} | Bug SHAs: {len(report['bugShaIssues'])}")
+        for r in report["rules"]:
+            icon = "OK   " if r["status"] == "ok" else ("DRIFT" if r["status"] == "drift" else "DIRTY")
+            print(f"[{icon}] {r['label']} -> {r['detail']}")
+        for issue in report["bugShaIssues"]:
+            print(f"[SHA! ] {issue['detail']}")
+        return 0
 
     if args.generate_manifest:
         manifest = build_manifest()

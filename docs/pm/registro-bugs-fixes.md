@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.1`  
+**Versión:** `v1.2.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -31,7 +31,8 @@
 | **`BUG-002`** | 🟡 Media | Sprint 2.5 · `packages/keyboard-layouts` | **Fila numérica mostraba códigos crudos (`Backquote`, `Digit1`–`Digit0`):** Faltaban etiquetas de fila numérica y teclas de control en `logical.ts`. | Ninguno | Completados mapas de fila numérica y controles (`es-LA`, `es-ES`, `en-US`, `colemak`) + `resolveCodeForChar` + `formatCodeDisplayLabel` + test en `layouts.test.ts`. | ✅ Cerrado (`253e195`) |
 | **`BUG-003`** | 🟠 Alta | Sprint 2.5 · `keyboard-layouts` / `apps/web` | **Teclado visual desalineado en sus 5 filas:** Fila guía ISO sumaba `13.75u` y fila espacio `12.5u` frente a `15.0u`, desplazando las columnas (`ASDF`/`JKLÑ`). | Ninguno *(nuevo `estandar-ui-ux.md`)* | Estandarizadas las 5 filas a `15.0u` exactos (ANSI/ISO/JIS) en `physical.ts` + `flex: <widthUnits>` en `VisualKeyboard.tsx` + test de regresión (`sum(row) === 15.0`) en `layouts.test.ts`. | ✅ Cerrado (`18/18` TDD) |
 | **`BUG-004`** | 🟡 Media | Sprint 2.5 · `apps/web` | **Hueco vacío arriba del Board y contraste bajo en Modo Foco (`opacity: 0.42`):** `justify-content: center` desplazaba el encabezado hacia el centro y los labels quedaban debajo de WCAG AA. | Ninguno *(nuevo `estandar-ui-ux.md`)* | Encabezado `board-meta` anclado arriba, texto a `24px`, paleta Material Design 3 / WCAG 2.1 AA (`>= 4.5:1`) y Modo Foco a `0.78` en `styles.css`. | ✅ Cerrado (`d307091`) |
-| **`BUG-005`** | 🟠 Alta | Sprint 2.5 · `typing-engine` / `apps/web` | **`Backspace` borraba el rastro visual del error (`ERROR` → `PENDING` → `CORRECT` verde):** Al retroceder y corregir, `wasPreviouslyError` resultaba `false` y el carácter volvía a verde en vez de ámbar (`CORRECTED`). Además faltaban métricas estándar (`CPM`, desglose `correctedErrors`/`uncorrectedErrors`) y flujo de **Repasar errores**. | Menor (`inventario-variables-contratos.md v1.0.4`: `everErrored`, `cpm`, `correctedErrors`, `uncorrectedErrors` en Core DTOs; 0 breaking changes en SQL/OpenAPI) | Agregado `everErrored: Uint8Array` en `session-engine.ts`, bloqueo de `Backspace` en `strict`, `CPM` + desglose de errores + botón **Repasar errores** en `apps/web` + test de regresión (`19/19` TDD). | ✅ Cerrado (`19/19` TDD) |
+| **`BUG-005`** | 🟠 Alta | Sprint 2.5 · `typing-engine` / `apps/web` | **`Backspace` borraba el rastro visual del error (`ERROR` → `PENDING` → `CORRECT` verde):** Al retroceder y corregir, `wasPreviouslyError` resultaba `false` y el carácter volvía a verde en vez de ámbar (`CORRECTED`). Además faltaban métricas estándar (`CPM`, desglose `correctedErrors`/`uncorrectedErrors`) y flujo de **Repasar errores**. | Menor (`inventario-variables-contratos.md v1.0.4`: `everErrored`, `cpm`, `correctedErrors`, `uncorrectedErrors` en Core DTOs; 0 breaking changes en SQL/OpenAPI) | Agregado `everErrored: Uint8Array` en `session-engine.ts`, bloqueo de `Backspace` en `strict`, `CPM` + desglose de errores + botón **Repasar errores** en `apps/web` + test de regresión (`19/19` TDD). | ✅ Cerrado (`83e3f45`) |
+| **`BUG-006`** | 🟢 Baja | Sprint 2.5 · `apps/web` (`styles.css`) | **Subrayado rojo recortado como "punto" en letras con descendente (`j`, `g`, `p`, `q`, `y`):** `text-decoration: underline` + `text-decoration-skip-ink: auto` cortaba la línea roja al cruzar la colita de la `j`. | Ninguno *(actualizado `estandar-ui-ux.md v1.0.1` — regla WCAG 1.4.1)* | Reemplazado `text-decoration: underline` por `border-bottom: 2px solid var(--red)` en `.char.error` y retirada línea inferior en `.char.corrected` (Opción A: verde limpio / ámbar fondo suave / rojo fondo + línea recta). | ✅ Cerrado (`vite build` OK) |
 
 ---
 
@@ -44,3 +45,4 @@
 | `v1.1.1` | 2026-12-30 | Baseline | Cierre de `BUG-003` y `BUG-004` con test de regresión (`18/18` TDD), `estandar-ui-ux.md v1.0.0` y `vite build` (`444 ms`). |
 | `v1.2.0` | 2026-12-30 | En progreso | Apertura de `BUG-005` (`Backspace` borraba rastro de error `CORRECTED`, falta `CPM`, desglose de errores y repaso dirigido). |
 | `v1.2.1` | 2026-12-30 | Baseline | Cierre de `BUG-005` con `everErrored`, bloqueo de `Backspace` en `strict`, métricas `CPM`/errores, cápsula de repaso dirigido y test de regresión (`19/19` TDD). |
+| `v1.2.2` | 2026-12-30 | Baseline | Registro y cierre de `BUG-006` (artefacto `skip-ink` en descendentes `j/g/p/q/y` y jerarquía visual Opción A en `styles.css` + `estandar-ui-ux.md v1.0.1`). |

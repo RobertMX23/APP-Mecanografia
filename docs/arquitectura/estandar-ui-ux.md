@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-30`  
@@ -30,6 +30,10 @@
 * **Encabezado Principal (`Title Large`):** `18px`, peso `800`, tracking `-0.01em`.
 * **Encabezado de Sección / Board (`Title Small`):** `13px`, peso `600`, siempre anclado en la parte superior de la tarjeta (`align-items: flex-start`, cero huecos vacíos superiores).
 * **Superficie de Mecanografía (`Typing Display`):** `24px` monoespaciada (`JetBrains Mono / Cascadia Code`), `line-height: 1.7`.
+* **Semáforo de Estados de Carácter (WCAG 2.1 AA Criterio 1.4.1 — Uso del Color):**
+  * `CORRECT` (acierto limpio): solo texto `--green`, sin fondo ni borde.
+  * `CORRECTED` (error corregido tras `Backspace`): texto `--amber` + fondo `--amber-soft`, sin subrayado.
+  * `ERROR` (error sin corregir): texto `--red` + fondo `--red-soft` + **`border-bottom: 2px solid var(--red)`** *(prohibido usar `text-decoration: underline` para evitar recortes `skip-ink` en letras con descendente `j, g, p, q, y` — `BUG-006`)*.
 * **Labels y Controles (`Label Medium`):** mínimo **`12px`** (prohibido usar `< 11px` en controles interactivos); altura uniforme de botones/selects `34px–36px`.
 
 ---
@@ -46,3 +50,4 @@
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-30 | Baseline | Definición oficial del estándar UI/UX (Material Design 3, WCAG 2.1 AA >= 4.5:1, 8pt grid y geometría exacta de teclado 15.0u). |
+| `v1.0.1` | 2026-12-30 | Baseline | Agregada regla WCAG 1.4.1 para estados de carácter (`CORRECT` / `CORRECTED` / `ERROR` con `border-bottom` uniforme — `BUG-006`). |

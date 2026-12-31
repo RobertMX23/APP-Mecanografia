@@ -277,9 +277,12 @@ button.btn.amber {
 .char.corrected {
   color: var(--amber);
   background: var(--amber-soft);
-  border-bottom: 1.5px solid var(--amber);
 }
-.char.error { color: var(--red); background: var(--red-soft); text-decoration: underline; }
+.char.error {
+  color: var(--red);
+  background: var(--red-soft);
+  border-bottom: 2px solid var(--red);
+}
 .char.active { background: var(--accent-soft); color: var(--text); }
 
 .caret-bar {

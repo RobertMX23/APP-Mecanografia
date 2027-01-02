@@ -2,7 +2,7 @@
 # - postgres        (port 5432)       -> Cloud SQL PostgreSQL 16 (contracts/sql/001_init.sql)
 # - firebase-auth   (ports 9099/4000) -> GCP Identity Platform / Firebase Auth Emulator + UI
 # - pubsub-emulator (port 8085)       -> Cloud Pub/Sub Emulator (T-38 keystroke-events)
-# - api-go          (port 8081)       -> Cloud Run services/api-go (distroless Go 1.23)
+# - api-go          (port 8081)       -> Cloud Run services/api-go (distroless Go 1.27)
 # - web             (port 3000)       -> Cloud Storage + Cloud CDN SPA (Nginx + SolidJS dist)
 # Note: port 8080 is reserved for local docs-server.py
 

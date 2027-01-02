@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.16`  
+**Versión:** `v1.0.17`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -141,3 +141,4 @@
 | `v1.0.14` | 2026-12-31 | Baseline | Hardening Contract-First: sincronizados `POST /v1/certifications/challenges/{challengeId}/consume`, `PORT` y `CDN_BUCKET_NAME` con `services/api-go`, `services/analytics-py` y `contracts/openapi/v1.yaml` (`v1.1.0`). |
 | `v1.0.15` | 2027-01-01 | Baseline | Sincronizado con `T-49` (Fase 4 B2B Multi-tenancy + RBAC): tablas `organizations` y `organization_members` en `001_init.sql` y 4 endpoints `/v1/orgs*` en `openapi/v1.yaml` (`v1.2.0`). |
 | `v1.0.16` | 2027-01-02 | Baseline | **FASE-A DevSecOps (`govulncheck`):** actualizado `services/api-go/Dockerfile` y `ci.yml` a Go `1.27` (`golang:1.27-alpine`), eliminando 40 CVEs de stdlib Go 1.23 (`govulncheck ./...` → `No vulnerabilities found`, `14/14` tests Go PASS). |
+| `v1.0.17` | 2027-01-02 | Baseline | Homologado `services/api-go/go.mod` (`go 1.27`), `docker-compose.yml`, Runbook y bloque `Toolchain Oficial` en `AGENTS.md`. |

@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.16.0`  
+**Versión:** `v1.16.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -19,7 +19,7 @@
 | :--- | :--- | :--- |
 | `http://localhost:3000/` | `app-mecanografia-web` (Nginx + SolidJS dist) | Cloud Storage + Cloud CDN |
 | `http://localhost:8080/docs/` | `scripts/docs-server.py` (Hub + Visor ELK + Drift Monitor) | Portal interno Docs-as-Code |
-| `http://localhost:8081/healthz` | `app-mecanografia-api-go` (Go 1.23 distroless `14 MB`) | Cloud Run (`min-instances=0`) |
+| `http://localhost:8081/healthz` | `app-mecanografia-api-go` (Go 1.27 distroless `14 MB`) | Cloud Run (`min-instances=0`) |
 | `http://localhost:4000/auth` | `app-mecanografia-firebase-auth` (UI + API `:9099`, volumen `firebase_data`) | GCP Identity Platform |
 | `localhost:5432` | `app-mecanografia-postgres` (`postgres:16-alpine`, volumen `pgdata`) | Cloud SQL PostgreSQL 16 |
 | `http://localhost:8085/` | `app-mecanografia-pubsub` (Cloud Pub/Sub Emulator) | Cloud Pub/Sub |
@@ -42,7 +42,7 @@ Get-Content contracts/sql/001_init.sql -Raw | docker exec -i app-mecanografia-po
 # 4. Batería completa de verificación V&V local
 npm run typecheck
 npm test
-docker run --rm -v "${PWD}\services\api-go:/src" -w /src golang:1.23-alpine sh -c "go vet ./... && go test -v ./..."
+docker run --rm -v "${PWD}\services\api-go:/src" -w /src golang:1.27-alpine sh -c "go vet ./... && go test -v ./..."
 .\.venv\Scripts\python.exe scripts/test-db-auth-flow.py
 .\.venv\Scripts\python.exe scripts/sync-architecture.py --check
 .\.venv\Scripts\python.exe scripts/validate-pm-docs.py
@@ -429,3 +429,4 @@ flowchart LR
 | `v1.15.0` | 2027-01-02 | Baseline | Incorporada la **Sección 2.1 (Ciclo de Vida de Lanzamiento de Producto — *Release Lifecycle & Exit Gates*: Pre-Alpha → GA)** en el Bloque B y actualizado el título del Bloque C a `KB-001`–`KB-021`. |
 | `v1.15.1` | 2027-01-02 | Baseline | Agregado comando oficial de sincronización idempotente de esquema SQL en el Runbook local (`Bloque A`, Sec. 1.2) tras cierre de `BUG-019` (`8e71b90`). |
 | `v1.16.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-022`** (FASE-A DevSecOps Supply Chain `gitleaks`/`trivy`/`govulncheck` Go `1.27` + Accesibilidad WCAG 2.1 AA automatizada con `@axe-core/playwright`). |
+| `v1.16.1` | 2027-01-02 | Baseline | Homologadas referencias del Runbook local a **Go `1.27`** (`golang:1.27-alpine`) alineadas con `go.mod`, `Dockerfile`, `docker-compose.yml`, `ci.yml` y `AGENTS.md`. |

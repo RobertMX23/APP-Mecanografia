@@ -73,7 +73,8 @@ Para ejecutar cualquier tarea `T-XX` con máxima precisión, usar esta ficha com
 ---
 
 ## 6. Comandos de Verificación Local (Entornos Aislados en el Proyecto)
-> **Regla de entorno:** Todo corre dentro de la carpeta del proyecto usando `.venv\` (Python) y `node_modules\` (Node/npm), ambos ignorados en `.gitignore`.
+> **Regla de entorno:** Todo corre dentro de la carpeta del proyecto usando `.venv\` (Python) y `node_modules\` (Node/npm), ambos ignorados en `.gitignore`.  
+> **Toolchain Oficial (homologado en Docker/CI):** `Node 22` · `Python 3.13` · `Go 1.27` · `Rust 1.83.0` (`wasm-bindgen 0.2.99`) · `PostgreSQL 16` · `Terraform 1.10.0`.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/docs-server.py --port 8080             # Hub + Visor ELK + Inventario + /api/context-graph

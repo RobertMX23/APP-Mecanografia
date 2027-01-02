@@ -1,6 +1,6 @@
 {
-  "fingerprint": "f7b6527912da68ba",
-  "generatedAt": "2027-01-02T18:58:23.539035+00:00",
+  "fingerprint": "c3a57750849c4b0a",
+  "generatedAt": "2027-01-02T19:03:20.987781+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -218,7 +218,7 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.16",
+      "version": "v1.0.17",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "990b0c6",
@@ -258,7 +258,7 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.16.0",
+      "version": "v1.16.1",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "990b0c6",
@@ -281,7 +281,7 @@
       "version": "v1.2.17",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "cdce5ce",
+      "gitSha": "3a2697d",
       "diagramCount": 0
     },
     {
@@ -633,7 +633,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.16.0",
+      "version": "v1.16.1",
       "docStatus": "Baseline",
       "updatedAt": "2027-01-02",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

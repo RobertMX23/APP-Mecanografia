@@ -16,6 +16,8 @@ import (
 var (
 	ErrChallengeConflict = errors.New("certification challenge already consumed, expired, or invalid")
 	ErrBadgeNotFound     = errors.New("skill badge not found")
+	ErrForbidden         = errors.New("forbidden: insufficient RBAC role or tenant mismatch")
+	ErrOrgNotFound       = errors.New("organization not found")
 )
 
 // Capsule represents a normalized typing exercise (AIP-148: title, create_time, etag).
@@ -225,4 +227,57 @@ type AuthenticatedUser struct {
 	UserID      string
 	Email       string
 	DisplayName string
+}
+
+// OrganizationRecord represents a B2B/Bootcamp tenant (contracts/sql/001_init.sql organizations + AIP-148).
+type OrganizationRecord struct {
+	OrgID       string    `json:"org_id"`
+	Slug        string    `json:"slug"`
+	DisplayName string    `json:"display_name"`
+	PlanTier    string    `json:"plan_tier"` // team | bootcamp | enterprise
+	Role        string    `json:"role,omitempty"`
+	CreateTime  time.Time `json:"create_time"`
+}
+
+// CreateOrgRequest matches POST /v1/orgs.
+type CreateOrgRequest struct {
+	Slug        string `json:"slug"`
+	DisplayName string `json:"display_name"`
+	PlanTier    string `json:"plan_tier,omitempty"`
+}
+
+// AddOrgMemberRequest matches POST /v1/orgs/{orgId}/members (RBAC: owner|admin).
+type AddOrgMemberRequest struct {
+	UserID      string `json:"user_id"`
+	DisplayName string `json:"display_name,omitempty"`
+	Email       string `json:"email,omitempty"`
+	Role        string `json:"role"` // owner | admin | instructor | member
+}
+
+// OrgMemberMetric summarizes a single member's performance inside a tenant.
+type OrgMemberMetric struct {
+	UserID         string    `json:"user_id"`
+	DisplayName    string    `json:"display_name"`
+	Role           string    `json:"role"`
+	TotalSessions  int       `json:"total_sessions"`
+	AvgNetWPM      float64   `json:"avg_net_wpm"`
+	AvgAccuracyPct float64   `json:"avg_accuracy_pct"`
+	BadgesCount    int       `json:"badges_count"`
+	JoinedAt       time.Time `json:"joined_at"`
+}
+
+// OrgAnalyticsResponse matches GET /v1/orgs/{orgId}/analytics (RBAC: owner|admin|instructor).
+type OrgAnalyticsResponse struct {
+	OrgID               string            `json:"org_id"`
+	DisplayName         string            `json:"display_name"`
+	PlanTier            string            `json:"plan_tier"`
+	CallerRole          string            `json:"caller_role"`
+	MemberCount         int               `json:"member_count"`
+	TotalSessions       int               `json:"total_sessions"`
+	AvgNetWPM           float64           `json:"avg_net_wpm"`
+	AvgAccuracyPct      float64           `json:"avg_accuracy_pct"`
+	CertifiedBadges     int               `json:"certified_badges"`
+	TopWeakBigrams      []WeakKeyStat     `json:"top_weak_bigrams"`
+	Members             []OrgMemberMetric `json:"members"`
+	UpdateTime          time.Time         `json:"update_time"`
 }

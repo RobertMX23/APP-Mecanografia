@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 
@@ -22,6 +23,16 @@ func newTestServer() (*httpapi.Server, *adapters.NoopTelemetryPublisher) {
 			UserID:      "user-001",
 			Email:       "dev@app-mecanografia.dev",
 			DisplayName: "Roberto Garcia",
+		},
+		"user-2-jwt": {
+			UserID:      "user-002",
+			Email:       "alumno@app-mecanografia.dev",
+			DisplayName: "Alumno Dos",
+		},
+		"outsider-jwt": {
+			UserID:      "user-999",
+			Email:       "outsider@other-tenant.dev",
+			DisplayName: "External User",
 		},
 	})
 	return httpapi.NewServer(store, pub, auth), pub
@@ -339,5 +350,72 @@ func TestCertificationVerifyEd25519AndAntiBot(t *testing.T) {
 	srv.ServeHTTP(bW, bReq)
 	if bW.Code != http.StatusUnprocessableEntity {
 		t.Fatalf("expected 422 Unprocessable Entity for macro bot, got %d: %s", bW.Code, bW.Body.String())
+	}
+}
+
+func TestMultiTenantRBACAndOrgAnalytics(t *testing.T) {
+	srv, _ := newTestServer()
+
+	// 1. Owner creates a Bootcamp tenant
+	reqCreate := httptest.NewRequest(
+		http.MethodPost,
+		"/v1/orgs",
+		strings.NewReader(`{"slug":"bootcamp-alpha","display_name":"Bootcamp Alpha","plan_tier":"bootcamp"}`),
+	)
+	reqCreate.Header.Set("Authorization", "Bearer valid-jwt")
+	wCreate := httptest.NewRecorder()
+	srv.ServeHTTP(wCreate, reqCreate)
+	if wCreate.Code != http.StatusCreated {
+		t.Fatalf("expected 201 creating org, got %d: %s", wCreate.Code, wCreate.Body.String())
+	}
+	var org domain.OrganizationRecord
+	_ = json.Unmarshal(wCreate.Body.Bytes(), &org)
+	if org.OrgID == "" || org.Role != "owner" {
+		t.Fatalf("unexpected org response: %+v", org)
+	}
+
+	// 2. Owner adds user-002 as "member"
+	reqAdd := httptest.NewRequest(
+		http.MethodPost,
+		"/v1/orgs/"+org.OrgID+"/members",
+		strings.NewReader(`{"user_id":"user-002","display_name":"Alumno Dos","role":"member"}`),
+	)
+	reqAdd.Header.Set("Authorization", "Bearer valid-jwt")
+	wAdd := httptest.NewRecorder()
+	srv.ServeHTTP(wAdd, reqAdd)
+	if wAdd.Code != http.StatusCreated {
+		t.Fatalf("expected 201 adding member, got %d: %s", wAdd.Code, wAdd.Body.String())
+	}
+
+	// 3. Owner queries org analytics -> 200 OK with 2 members
+	reqOwner := httptest.NewRequest(http.MethodGet, "/v1/orgs/"+org.OrgID+"/analytics", nil)
+	reqOwner.Header.Set("Authorization", "Bearer valid-jwt")
+	wOwner := httptest.NewRecorder()
+	srv.ServeHTTP(wOwner, reqOwner)
+	if wOwner.Code != http.StatusOK {
+		t.Fatalf("expected 200 for owner analytics, got %d: %s", wOwner.Code, wOwner.Body.String())
+	}
+	var analytics domain.OrgAnalyticsResponse
+	_ = json.Unmarshal(wOwner.Body.Bytes(), &analytics)
+	if analytics.MemberCount != 2 || analytics.CallerRole != "owner" {
+		t.Fatalf("unexpected analytics payload: %+v", analytics)
+	}
+
+	// 4. Member (user-002) tries to view analytics -> 403 Forbidden
+	reqMember := httptest.NewRequest(http.MethodGet, "/v1/orgs/"+org.OrgID+"/analytics", nil)
+	reqMember.Header.Set("Authorization", "Bearer user-2-jwt")
+	wMember := httptest.NewRecorder()
+	srv.ServeHTTP(wMember, reqMember)
+	if wMember.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 Forbidden for member role, got %d", wMember.Code)
+	}
+
+	// 5. Outsider (user-999 from another tenant) tries to view analytics -> 403 Forbidden
+	reqOut := httptest.NewRequest(http.MethodGet, "/v1/orgs/"+org.OrgID+"/analytics", nil)
+	reqOut.Header.Set("Authorization", "Bearer outsider-jwt")
+	wOut := httptest.NewRecorder()
+	srv.ServeHTTP(wOut, reqOut)
+	if wOut.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 Forbidden for cross-tenant outsider, got %d", wOut.Code)
 	}
 }

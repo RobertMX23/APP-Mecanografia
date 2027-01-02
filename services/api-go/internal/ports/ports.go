@@ -20,6 +20,10 @@ type RepositoryPort interface {
 	ConsumeCertificationChallenge(ctx context.Context, user domain.AuthenticatedUser, challengeID string) (capsuleID string, err error)
 	InsertSkillBadge(ctx context.Context, user domain.AuthenticatedUser, badge domain.SkillBadgeRecord) error
 	GetSkillBadge(ctx context.Context, badgeID string) (domain.SkillBadgeRecord, error)
+	ListUserOrganizations(ctx context.Context, user domain.AuthenticatedUser) ([]domain.OrganizationRecord, error)
+	CreateOrganization(ctx context.Context, user domain.AuthenticatedUser, req domain.CreateOrgRequest) (domain.OrganizationRecord, error)
+	AddOrganizationMember(ctx context.Context, caller domain.AuthenticatedUser, orgID string, req domain.AddOrgMemberRequest) (domain.OrgMemberMetric, error)
+	GetOrganizationAnalytics(ctx context.Context, caller domain.AuthenticatedUser, orgID string) (domain.OrgAnalyticsResponse, error)
 }
 
 // TelemetryPublisherPort abstracts asynchronous keystroke telemetry ingestion.

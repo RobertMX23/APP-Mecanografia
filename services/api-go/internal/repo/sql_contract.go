@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 	"sync"
 	"time"
 
@@ -121,6 +122,13 @@ var (
 	ErrMissingSession = errors.New("session_id and capsule_id are required")
 )
 
+type orgMemberEntry struct {
+	UserID      string
+	DisplayName string
+	Role        string
+	JoinedAt    time.Time
+}
+
 // InMemoryRepository provides a thread-safe ACID reference implementation of
 // RepositoryPort for local development and deterministic CI tests.
 type InMemoryRepository struct {
@@ -131,6 +139,8 @@ type InMemoryRepository struct {
 	weakKeys   map[string][]domain.WeakKeyStat
 	challenges map[string]domain.CertificationChallenge
 	badges     map[string]domain.SkillBadgeRecord
+	orgs       map[string]domain.OrganizationRecord
+	orgMembers map[string]map[string]orgMemberEntry
 }
 
 // NewInMemoryRepository initializes the repository with seed capsules.
@@ -144,6 +154,8 @@ func NewInMemoryRepository(seed []domain.Capsule) *InMemoryRepository {
 		weakKeys:   make(map[string][]domain.WeakKeyStat),
 		challenges: make(map[string]domain.CertificationChallenge),
 		badges:     make(map[string]domain.SkillBadgeRecord),
+		orgs:       make(map[string]domain.OrganizationRecord),
+		orgMembers: make(map[string]map[string]orgMemberEntry),
 	}
 }
 
@@ -379,6 +391,213 @@ func (r *InMemoryRepository) GetSkillBadge(
 		return domain.SkillBadgeRecord{}, domain.ErrBadgeNotFound
 	}
 	return b, nil
+}
+
+func normalizeOrgRole(role string) string {
+	switch strings.ToLower(strings.TrimSpace(role)) {
+	case "owner", "admin", "instructor", "member":
+		return strings.ToLower(strings.TrimSpace(role))
+	default:
+		return "member"
+	}
+}
+
+func normalizePlanTier(plan string) string {
+	switch strings.ToLower(strings.TrimSpace(plan)) {
+	case "team", "bootcamp", "enterprise":
+		return strings.ToLower(strings.TrimSpace(plan))
+	default:
+		return "bootcamp"
+	}
+}
+
+func (r *InMemoryRepository) ListUserOrganizations(_ context.Context, user domain.AuthenticatedUser) ([]domain.OrganizationRecord, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	out := make([]domain.OrganizationRecord, 0)
+	for orgID, members := range r.orgMembers {
+		if m, ok := members[user.UserID]; ok {
+			if org, exists := r.orgs[orgID]; exists {
+				org.Role = m.Role
+				out = append(out, org)
+			}
+		}
+	}
+	return out, nil
+}
+
+func (r *InMemoryRepository) CreateOrganization(_ context.Context, user domain.AuthenticatedUser, req domain.CreateOrgRequest) (domain.OrganizationRecord, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	now := time.Now().UTC()
+	displayName := strings.TrimSpace(req.DisplayName)
+	if displayName == "" {
+		displayName = "Mi Bootcamp"
+	}
+	if len(displayName) > 63 {
+		displayName = displayName[:63]
+	}
+	slug := strings.ToLower(strings.TrimSpace(req.Slug))
+	if slug == "" {
+		slug = "org-" + newRandomUUIDv4()[:8]
+	}
+	orgID := newRandomUUIDv4()
+	org := domain.OrganizationRecord{
+		OrgID:       orgID,
+		Slug:        slug,
+		DisplayName: displayName,
+		PlanTier:    normalizePlanTier(req.PlanTier),
+		Role:        "owner",
+		CreateTime:  now,
+	}
+	r.orgs[orgID] = org
+	r.orgMembers[orgID] = map[string]orgMemberEntry{
+		user.UserID: {
+			UserID:      user.UserID,
+			DisplayName: user.DisplayName,
+			Role:        "owner",
+			JoinedAt:    now,
+		},
+	}
+	return org, nil
+}
+
+func (r *InMemoryRepository) AddOrganizationMember(_ context.Context, caller domain.AuthenticatedUser, orgID string, req domain.AddOrgMemberRequest) (domain.OrgMemberMetric, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	members, ok := r.orgMembers[orgID]
+	if !ok {
+		return domain.OrgMemberMetric{}, domain.ErrOrgNotFound
+	}
+	callerEntry, isMember := members[caller.UserID]
+	if !isMember || (callerEntry.Role != "owner" && callerEntry.Role != "admin") {
+		return domain.OrgMemberMetric{}, domain.ErrForbidden
+	}
+	targetID := strings.TrimSpace(req.UserID)
+	if targetID == "" {
+		targetID = strings.TrimSpace(req.Email)
+	}
+	if targetID == "" {
+		return domain.OrgMemberMetric{}, errors.New("user_id or email is required")
+	}
+	dn := strings.TrimSpace(req.DisplayName)
+	if dn == "" {
+		dn = targetID
+	}
+	if len(dn) > 63 {
+		dn = dn[:63]
+	}
+	role := normalizeOrgRole(req.Role)
+	now := time.Now().UTC()
+	members[targetID] = orgMemberEntry{
+		UserID:      targetID,
+		DisplayName: dn,
+		Role:        role,
+		JoinedAt:    now,
+	}
+	return domain.OrgMemberMetric{
+		UserID:      targetID,
+		DisplayName: dn,
+		Role:        role,
+		JoinedAt:    now,
+	}, nil
+}
+
+func (r *InMemoryRepository) GetOrganizationAnalytics(_ context.Context, caller domain.AuthenticatedUser, orgID string) (domain.OrgAnalyticsResponse, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	org, exists := r.orgs[orgID]
+	if !exists {
+		return domain.OrgAnalyticsResponse{}, domain.ErrOrgNotFound
+	}
+	members := r.orgMembers[orgID]
+	callerEntry, isMember := members[caller.UserID]
+	if !isMember || (callerEntry.Role != "owner" && callerEntry.Role != "admin" && callerEntry.Role != "instructor") {
+		return domain.OrgAnalyticsResponse{}, domain.ErrForbidden
+	}
+
+	var (
+		totalSess int
+		sumWPM    float64
+		sumAcc    float64
+		certCount int
+	)
+	memberList := make([]domain.OrgMemberMetric, 0, len(members))
+	bigramAgg := make(map[string][2]float64)
+
+	for _, m := range members {
+		var mSess int
+		var mWPM, mAcc float64
+		for _, s := range r.sessions {
+			if s.UserID == m.UserID {
+				mSess++
+				mWPM += s.NetWPM
+				mAcc += s.AccuracyPct
+				totalSess++
+				sumWPM += s.NetWPM
+				sumAcc += s.AccuracyPct
+			}
+		}
+		mBadges := 0
+		for _, b := range r.badges {
+			if b.UserID == m.UserID {
+				mBadges++
+				certCount++
+			}
+		}
+		for _, wk := range r.weakKeys[m.UserID] {
+			cur := bigramAgg[wk.BigramKey]
+			cur[0] += wk.AvgIKIMs
+			cur[1] += 1
+			bigramAgg[wk.BigramKey] = cur
+		}
+		avgMWPM := 0.0
+		avgMAcc := 0.0
+		if mSess > 0 {
+			avgMWPM = math.Round((mWPM/float64(mSess))*100) / 100
+			avgMAcc = math.Round((mAcc/float64(mSess))*100) / 100
+		}
+		memberList = append(memberList, domain.OrgMemberMetric{
+			UserID:         m.UserID,
+			DisplayName:    m.DisplayName,
+			Role:           m.Role,
+			TotalSessions:  mSess,
+			AvgNetWPM:      avgMWPM,
+			AvgAccuracyPct: avgMAcc,
+			BadgesCount:    mBadges,
+			JoinedAt:       m.JoinedAt,
+		})
+	}
+
+	topBigrams := make([]domain.WeakKeyStat, 0, len(bigramAgg))
+	for k, v := range bigramAgg {
+		topBigrams = append(topBigrams, domain.WeakKeyStat{
+			BigramKey: k,
+			AvgIKIMs:  math.Round((v[0]/v[1])*10) / 10,
+		})
+	}
+
+	avgWPM := 0.0
+	avgAcc := 0.0
+	if totalSess > 0 {
+		avgWPM = math.Round((sumWPM/float64(totalSess))*100) / 100
+		avgAcc = math.Round((sumAcc/float64(totalSess))*100) / 100
+	}
+
+	return domain.OrgAnalyticsResponse{
+		OrgID:           org.OrgID,
+		DisplayName:     org.DisplayName,
+		PlanTier:        org.PlanTier,
+		CallerRole:      callerEntry.Role,
+		MemberCount:     len(memberList),
+		TotalSessions:   totalSess,
+		AvgNetWPM:       avgWPM,
+		AvgAccuracyPct:  avgAcc,
+		CertifiedBadges: certCount,
+		TopWeakBigrams:  topBigrams,
+		Members:         memberList,
+		UpdateTime:      time.Now().UTC(),
+	}, nil
 }
 
 // DefaultSeedCapsules provides MVP capsules for local runs and contract tests.

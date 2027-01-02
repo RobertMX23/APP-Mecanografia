@@ -89,6 +89,41 @@ export interface BadgeVerifyResponseDTO {
   readonly create_time: string;
 }
 
+export interface RemoteOrganizationDTO {
+  readonly org_id: string;
+  readonly slug: string;
+  readonly display_name: string;
+  readonly plan_tier: string;
+  readonly role: "owner" | "admin" | "instructor" | "member";
+  readonly create_time: string;
+}
+
+export interface RemoteOrgMemberMetricDTO {
+  readonly user_id: string;
+  readonly display_name: string;
+  readonly role: string;
+  readonly total_sessions: number;
+  readonly avg_net_wpm: number;
+  readonly avg_accuracy_pct: number;
+  readonly badges_count: number;
+  readonly joined_at: string;
+}
+
+export interface RemoteOrgAnalyticsDTO {
+  readonly org_id: string;
+  readonly display_name: string;
+  readonly plan_tier: string;
+  readonly caller_role: string;
+  readonly member_count: number;
+  readonly total_sessions: number;
+  readonly avg_net_wpm: number;
+  readonly avg_accuracy_pct: number;
+  readonly certified_badges: number;
+  readonly top_weak_bigrams: readonly RemoteWeakKeyDTO[];
+  readonly members: readonly RemoteOrgMemberMetricDTO[];
+  readonly update_time: string;
+}
+
 export interface RemoteWeakKeyDTO {
   readonly bigram_key: string;
   readonly avg_iki_ms: number;
@@ -368,6 +403,129 @@ export class HttpSyncAdapter {
       return { ok: true, status: res.status, verification };
     } catch {
       return { ok: false, status: 0, verification: null, error: "No se pudo contactar al verificador público." };
+    }
+  }
+
+  public async listMyOrganizations(): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly organizations: readonly RemoteOrganizationDTO[];
+  }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, organizations: [] };
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/v1/orgs`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return { ok: false, status: res.status, organizations: [] };
+      const json = (await res.json()) as { organizations?: RemoteOrganizationDTO[] };
+      return { ok: true, status: res.status, organizations: json.organizations ?? [] };
+    } catch {
+      return { ok: false, status: 0, organizations: [] };
+    }
+  }
+
+  public async createOrganization(params: {
+    readonly displayName: string;
+    readonly slug?: string;
+    readonly planTier?: "team" | "bootcamp" | "enterprise";
+  }): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly org: RemoteOrganizationDTO | null;
+    readonly error?: string;
+  }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, org: null, error: "Inicia sesión para crear una organización." };
+    try {
+      const res = await this.fetchImpl(`${this.baseUrl}/v1/orgs`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          display_name: params.displayName,
+          slug: params.slug ?? "",
+          plan_tier: params.planTier ?? "bootcamp"
+        })
+      });
+      if (!res.ok) return { ok: false, status: res.status, org: null, error: `Error HTTP ${res.status}` };
+      const org = (await res.json()) as RemoteOrganizationDTO;
+      return { ok: true, status: res.status, org };
+    } catch {
+      return { ok: false, status: 0, org: null, error: "Sin conexión con api-go." };
+    }
+  }
+
+  public async addOrganizationMember(
+    orgId: string,
+    params: { readonly userId: string; readonly displayName?: string; readonly email?: string; readonly role: string }
+  ): Promise<{ readonly ok: boolean; readonly status: number; readonly error?: string }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, error: "Inicia sesión." };
+    try {
+      const res = await this.fetchImpl(
+        `${this.baseUrl}/v1/orgs/${encodeURIComponent(orgId)}/members`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            user_id: params.userId,
+            display_name: params.displayName ?? "",
+            email: params.email ?? "",
+            role: params.role
+          })
+        }
+      );
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          error: res.status === 403 ? "RBAC: se requiere rol owner o admin." : `Error HTTP ${res.status}`
+        };
+      }
+      return { ok: true, status: res.status };
+    } catch {
+      return { ok: false, status: 0, error: "Sin conexión con api-go." };
+    }
+  }
+
+  public async fetchOrgAnalytics(orgId: string): Promise<{
+    readonly ok: boolean;
+    readonly status: number;
+    readonly analytics: RemoteOrgAnalyticsDTO | null;
+    readonly error?: string;
+  }> {
+    const token = await this.getAuthToken();
+    if (!token) return { ok: false, status: 401, analytics: null, error: "Inicia sesión." };
+    try {
+      const res = await this.fetchImpl(
+        `${this.baseUrl}/v1/orgs/${encodeURIComponent(orgId)}/analytics`,
+        {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      if (!res.ok) {
+        return {
+          ok: false,
+          status: res.status,
+          analytics: null,
+          error:
+            res.status === 403
+              ? "RBAC (403): se requiere rol owner, admin o instructor en este tenant."
+              : `Error HTTP ${res.status}`
+        };
+      }
+      const analytics = (await res.json()) as RemoteOrgAnalyticsDTO;
+      return { ok: true, status: res.status, analytics };
+    } catch {
+      return { ok: false, status: 0, analytics: null, error: "Sin conexión con api-go." };
     }
   }
 

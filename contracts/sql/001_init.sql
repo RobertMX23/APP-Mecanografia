@@ -96,3 +96,19 @@ CREATE TABLE weak_key_profiles (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (user_id, bigram_key)
 );
+
+CREATE TABLE organizations (
+    org_id UUID PRIMARY KEY,
+    slug VARCHAR(64) NOT NULL UNIQUE,
+    display_name VARCHAR(63) NOT NULL,
+    plan_tier VARCHAR(16) NOT NULL DEFAULT 'bootcamp' CHECK (plan_tier IN ('team', 'bootcamp', 'enterprise')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE organization_members (
+    org_id UUID NOT NULL REFERENCES organizations(org_id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    role VARCHAR(16) NOT NULL CHECK (role IN ('owner', 'admin', 'instructor', 'member')),
+    joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (org_id, user_id)
+);

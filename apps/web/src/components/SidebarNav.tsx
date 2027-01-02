@@ -13,7 +13,8 @@ export type AppView =
   | "biblioteca"
   | "estadisticas"
   | "medallas"
-  | "arcade";
+  | "arcade"
+  | "equipos";
 
 export interface SidebarNavProps {
   readonly activeView: () => AppView;
@@ -35,7 +36,8 @@ const NAV_ITEMS: ReadonlyArray<{
   { id: "biblioteca", label: "Biblioteca", icon: "▤" },
   { id: "estadisticas", label: "Estadísticas", icon: "▥" },
   { id: "medallas", label: "Medallas", icon: "✦" },
-  { id: "arcade", label: "Competencia", icon: "⚡" }
+  { id: "arcade", label: "Competencia", icon: "⚡" },
+  { id: "equipos", label: "Equipos B2B", icon: "◎" }
 ];
 
 export function SidebarNav(props: SidebarNavProps) {

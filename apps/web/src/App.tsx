@@ -62,6 +62,7 @@ import { BadgesView, type CertificationFeedback } from "./views/BadgesView.js";
 import { HomeView } from "./views/HomeView.js";
 import { LandingView } from "./views/LandingView.js";
 import { LibraryView } from "./views/LibraryView.js";
+import { OrgAnalyticsView } from "./views/OrgAnalyticsView.js";
 import { StatsView } from "./views/StatsView.js";
 
 const TRACK_CHIPS: ReadonlyArray<{ readonly id: TrackType; readonly label: string }> = [
@@ -680,6 +681,14 @@ export function App() {
             />
           </Match>
 
+          <Match when={activeView() === "equipos"}>
+            <OrgAnalyticsView
+              isAuthenticated={() => authUser() !== null}
+              httpSync={httpSync}
+              onOpenAuth={(reason) => openAuthModal(reason)}
+            />
+          </Match>
+
           <Match when={activeView() === "arcade"}>
             <ArcadeView
               userProgress={() => {
@@ -714,6 +723,14 @@ export function App() {
                 }
               }}
               onGoPractice={() => setActiveView("practica")}
+            />
+          </Match>
+
+          <Match when={activeView() === "equipos"}>
+            <OrgAnalyticsView
+              isAuthenticated={() => authUser() !== null}
+              httpSync={httpSync}
+              onOpenAuth={(reason) => openAuthModal(reason)}
             />
           </Match>
 

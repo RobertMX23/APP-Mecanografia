@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: APP-Mecanografia Core API
-  version: 1.1.0
+  version: 1.2.0
   description: Contratos REST v1 para services/api-go (Contract-First — ADR-0003 / ADR-0006)
 servers:
   - url: https://api.app-mecanografia.dev
@@ -128,3 +128,47 @@ paths:
       responses:
         "200":
           description: Credencial Open Badges 3.0 verificada criptográficamente
+
+  /v1/orgs:
+    get:
+      summary: Lista las organizaciones/tenants B2B a las que pertenece el usuario autenticado con su rol RBAC
+      responses:
+        "200":
+          description: Lista de organizaciones y rol del usuario
+    post:
+      summary: Crea una organización/bootcamp B2B y asigna al creador como owner (AIP-148 display_name <= 63)
+      responses:
+        "201":
+          description: Organización creada con rol owner
+
+  /v1/orgs/{orgId}/members:
+    post:
+      summary: Agrega o actualiza un miembro y su rol RBAC en la organización (solo owner/admin; 403 Forbidden a otros)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Miembro agregado/actualizado en el tenant
+        "403":
+          description: Forbidden — requiere rol owner o admin en la organización
+
+  /v1/orgs/{orgId}/analytics:
+    get:
+      summary: Panel analítico agregado B2B/Bootcamp del tenant (requiere rol owner, admin o instructor; 403 Forbidden a member o externos)
+      parameters:
+        - name: orgId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: KPIs agregados del tenant, top bigramas débiles y avance por miembro
+        "403":
+          description: Forbidden — aislamiento multi-tenant o rol RBAC insuficiente

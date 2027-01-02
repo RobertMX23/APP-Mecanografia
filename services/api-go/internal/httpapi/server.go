@@ -57,6 +57,10 @@ func NewServer(
 	s.mux.Handle("POST /v1/certifications/challenges", s.requireAuth(http.HandlerFunc(s.handleCreateChallenge)))
 	s.mux.Handle("POST /v1/certifications/challenges/{challengeId}/consume", s.requireAuth(http.HandlerFunc(s.handleConsumeChallenge)))
 	s.mux.Handle("POST /v1/certifications/verify", s.requireAuth(http.HandlerFunc(s.handleVerifyCertification)))
+	s.mux.Handle("GET /v1/orgs", s.requireAuth(http.HandlerFunc(s.handleListOrgs)))
+	s.mux.Handle("POST /v1/orgs", s.requireAuth(http.HandlerFunc(s.handleCreateOrg)))
+	s.mux.Handle("POST /v1/orgs/{orgId}/members", s.requireAuth(http.HandlerFunc(s.handleAddOrgMember)))
+	s.mux.Handle("GET /v1/orgs/{orgId}/analytics", s.requireAuth(http.HandlerFunc(s.handleOrgAnalytics)))
 
 	return s
 }
@@ -454,6 +458,93 @@ func (s *Server) handleVerifyBadgePublic(w http.ResponseWriter, r *http.Request)
 		PublicVerifyURL:    badge.PublicVerifyURL,
 		CreateTime:         badge.CreateTime,
 	})
+}
+
+func (s *Server) handleListOrgs(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	orgs, err := s.repo.ListUserOrganizations(r.Context(), user)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to list organizations")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"organizations": orgs,
+		"count":         len(orgs),
+	})
+}
+
+func (s *Server) handleCreateOrg(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	var req domain.CreateOrgRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON payload")
+		return
+	}
+	org, err := s.repo.CreateOrganization(r.Context(), user, req)
+	if err != nil {
+		writeError(w, http.StatusConflict, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, org)
+}
+
+func (s *Server) handleAddOrgMember(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	orgID := strings.TrimSpace(r.PathValue("orgId"))
+	var req domain.AddOrgMemberRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid JSON payload")
+		return
+	}
+	member, err := s.repo.AddOrganizationMember(r.Context(), user, orgID, req)
+	if err != nil {
+		if errors.Is(err, domain.ErrForbidden) {
+			writeError(w, http.StatusForbidden, "RBAC forbidden: requires owner or admin role")
+			return
+		}
+		if errors.Is(err, domain.ErrOrgNotFound) {
+			writeError(w, http.StatusNotFound, "organization not found")
+			return
+		}
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusCreated, member)
+}
+
+func (s *Server) handleOrgAnalytics(w http.ResponseWriter, r *http.Request) {
+	user, ok := userFromContext(r.Context())
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	orgID := strings.TrimSpace(r.PathValue("orgId"))
+	analytics, err := s.repo.GetOrganizationAnalytics(r.Context(), user, orgID)
+	if err != nil {
+		if errors.Is(err, domain.ErrForbidden) {
+			writeError(w, http.StatusForbidden, "RBAC forbidden: requires owner, admin, or instructor role in this tenant")
+			return
+		}
+		if errors.Is(err, domain.ErrOrgNotFound) {
+			writeError(w, http.StatusNotFound, "organization not found")
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "failed to load organization analytics")
+		return
+	}
+	writeJSON(w, http.StatusOK, analytics)
 }
 
 func (s *Server) requireAuth(next http.Handler) http.Handler {

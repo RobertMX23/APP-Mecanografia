@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.12.0`  
+**Versión:** `v1.13.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -351,6 +351,19 @@ flowchart LR
 
 ---
 
+### `KB-020` — Multi-Tenancy Relacional (`org_id`), RBAC Estricto (`403 Forbidden`) y Analítica B2B Contract-First
+* **Disciplina:** Database Architecture + Backend Security (`api-go`) + B2B Product Engineering
+* **Tema teórico:** *Shared-Database Multi-Tenancy (Logical Tenant Isolation via `org_id`), Role-Based Access Control (NIST RBAC) & Least-Privilege Authorization*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google Cloud Architecture Center — *Multi-Tenancy Best Practices & Tenant Isolation* (https://cloud.google.com/architecture) y OWASP — *Broken Access Control / Multi-Tenant Isolation Cheat Sheet* (https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+  2. **Libro de Referencia:** *SaaS Architecture Patterns* — Tod Golding (O'Reilly, Cap. 4 *Tenant Isolation*) y *Designing Data-Intensive Applications* (Martin Kleppmann).
+  3. **Curso / Laboratorio Práctico:** OWASP / PortSwigger — *Access Control & IDOR Prevention Labs* (https://portswigger.net/web-security/access-control).
+* **Aplicación en `APP-Mecanografia`:**
+  * [001_init.sql](../../contracts/sql/001_init.sql) define `organizations` y `organization_members` (`owner | admin | instructor | member`) regenerando automáticamente [modelo-datos-erd.md](../arquitectura/diagramas/modelo-datos-erd.md) (`10` tablas); [postgres.go](../../services/api-go/internal/repo/postgres.go) y [server.go](../../services/api-go/internal/httpapi/server.go) verifican pertenencia y rol en cada consulta devolviendo `403 Forbidden` a `member` o usuarios externos al tenant.
+  * **Evidencia V&V:** `14/14` Go tests (`TestMultiTenantRBACAndOrgAnalytics`), `14/14` rutas Go=OpenAPI=Inventario, `49/49` Vitest · Commit `2357bc8`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -368,3 +381,4 @@ flowchart LR
 | `v1.10.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-017`** (Port del Núcleo Hexagonal a Rust → WebAssembly `wasm-bindgen` compilado en Docker `rust:1.83-slim` detrás de `SessionControllerPort` — `T-46`, `febad21`). |
 | `v1.11.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-018`** (Pruebas *Lockstep* de Paridad 100% Bit-a-Bit `TS ↔ Rust/WASM` y Micro-Benchmark `NFR-01` — `T-47`, `33b5774`). |
 | `v1.12.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-019`** (Desktop Companion Tauri v2 compartiendo crate Rust hexagonal `rlib` con `DesktopEngineBridge` — `T-48`, `68bdea7`, cierre Fase 3 `v2.0.0`). |
+| `v1.13.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-020`** (Multi-Tenancy relacional por `org_id`, RBAC estricto `403 Forbidden` y Panel B2B Contract-First — `T-49`, `2357bc8`). |

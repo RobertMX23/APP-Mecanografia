@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.18.0`  
+**Versión:** `v1.19.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -43,6 +43,7 @@
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ✅ Completado (`7/7` tareas — Sprints 5 y 6 ✅, **`v1.1.0`**) |
 | **Fase 3 (V2)** *(Arcade WordTris/CodeTris, Rust/WASM, Desktop Tauri)* | **0** *(expansión)* | 0.0% | ✅ Completado (`4/4` tareas — Sprint 7 ✅, **`v2.0.0`**) |
+| **Fase 4 (Escala)** *(B2B Multi-tenancy/RBAC, Track Bilingüe)* | **0** *(expansión)* | 0.0% | 🔄 En progreso (`1/2` tareas — `T-49` ✅, siguiente: `T-50`) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -104,7 +105,7 @@
 | :--- | :---: | :---: | :--- | :--- |
 | **Fase 2 (V1.1)** | 🟡 | **Sprints 5 – 6** (`5.5–8 sem`) · [sprint-05.md](./sprint-05.md) · [sprint-06.md](./sprint-06.md) | `services/analytics-py` (curador diario de noticias + BigQuery bigramas), `TelemetryPublisherPort` → Pub/Sub, *Ghost* asíncrono y **Certificación LinkedIn (`Open Badges 3.0` + Ed25519 + `409 Conflict`)**. | `ADR-0003`, `ADR-0004`, `ADR-0005`, `seguridad-antifraude-iki.md`, `user-happy-path.md` |
 | **Fase 3 (V2)** | 🟠 | **Sprints 7 – 8** (`7–10 sem`) · [sprint-07.md](./sprint-07.md) | Modo Arcade adaptativo (*WordTris / CodeTris* Canvas 2D), Desktop Tauri + compilación del core a **Rust/WASM**. | `ADR-0001`, `ADR-0002`, `core-hexagonal-c4.md`, `analisis-exploratorio.md` |
-| **Fase 4 (Escala)** | 🔵 | **Sprints 9+** (`7–9 sem`) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
+| **Fase 4 (Escala)** | 🔵 | **Sprints 8+** (`2–3 sem`) · [sprint-08.md](./sprint-08.md) | Paneles B2B/EdTech (multi-tenancy, RBAC) y expansión de idiomas. | `contexto-sistema-c4-l1.md`, `analisis-exploratorio.md` |
 
 ## 8. Catálogo Maestro Correlacionado de 50 Tareas (`T-01` a `T-50`)
 
@@ -192,7 +193,7 @@
 
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
-| `T-49` | `[feat:core]` `[feat:ui]` | Implementar Multi-tenancy, RBAC y paneles analíticos B2B/Bootcamps sobre BigQuery | `T-44` | `#0 C4 L1`, Océano #10 | ⚪ Pendiente |
+| `T-49` | `[feat:core]` `[feat:ui]` | Implementar Multi-tenancy, RBAC y paneles analíticos B2B/Bootcamps sobre BigQuery | `T-44` | `#0 C4 L1`, Océano #10 | ✅ Hecho |
 | `T-50` | `[feat:core]` `[feat:ui]` | Habilitar Track Bilingüe / Aprendizaje de Idiomas tecleando noticias y frases paralelas | `T-40` | Océano #11 | ⚪ Pendiente |
 
 ---
@@ -223,3 +224,4 @@
 | `v1.16.0` | 2026-12-31 | Baseline | **`T-46` completada (`46/50` tareas = `92%`, `febad21`):** crate Rust puro `packages/typing-engine-wasm` (`3/3` `cargo test`, `.wasm` `319 KB` compilado en Docker `rust:1.83-slim`, `WasmSessionControllerAdapter` sobre `SessionControllerPort`). Siguiente: `T-47` (suite de paridad 100% en 9 casos borde). |
 | `v1.17.0` | 2027-01-01 | Baseline | **`T-47` completada (`47/50` tareas = `94%`, `33b5774`):** paridad 100% bit-a-bit TS vs Rust/WASM en los 9 casos borde + `BUG-005`/`BUG-010` + benchmark 500 pulsaciones P99 `< 16 ms` (`49/49` Vitest). Siguiente: `T-48` (Desktop Companion Tauri + WASM). |
 | `v1.18.0` | 2027-01-01 | Baseline | **Sprint 7 y Fase 3 cerrados al 100% (`48/50` tareas = `96%`, `68bdea7`, tag `v2.0.0`):** `T-48` (`apps/desktop-tauri` Tauri v2 + `DesktopEngineBridge` sobre `typing-engine-wasm` `rlib` + `apps/web/dist`). Siguiente: Fase 4 (`T-49` B2B/RBAC + `T-50` Track Bilingüe). |
+| `v1.19.0` | 2027-01-01 | Baseline | **Inicio de Fase 4 y `T-49` completada (`49/50` tareas = `98%`, `2357bc8`):** abierto [sprint-08.md](./sprint-08.md) (`v1.0.0`), agregadas tablas multi-tenant (`organizations`, `organization_members`), 4 endpoints `/v1/orgs*` con RBAC (`403 Forbidden`) y vista `OrgAnalyticsView.tsx`. Siguiente y última tarea: `T-50` (Track Bilingüe). |

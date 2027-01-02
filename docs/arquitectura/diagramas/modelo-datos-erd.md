@@ -1,10 +1,10 @@
 # Entregable Técnico (#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.3`  
+**Versión:** `v1.0.4`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-30`  
+**Última actualización:** `2027-01-01`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Data & Interface Design)  
 **Consistencia Contract-First:** Todas las entidades, tipos enumerados y endpoints aquí definidos coinciden 1:1 con `flujo-input-board-caret.md`, `foundations-arquitectura-gcp.md`, `user-happy-path.md` y `core-hexagonal-c4.md`.
 
@@ -29,6 +29,8 @@ erDiagram
     USERS ||--o{ SKILL_BADGES : "user_id"
     TYPING_SESSIONS ||--o{ SKILL_BADGES : "session_id"
     USERS ||--o{ WEAK_KEY_PROFILES : "user_id"
+    ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERS : "org_id"
+    USERS ||--o{ ORGANIZATION_MEMBERS : "user_id"
     TYPING_SESSIONS ||--o{ KEYSTROKE_EVENT_BQ : "pubsub_to_bigquery"
 
     USERS {
@@ -117,6 +119,21 @@ erDiagram
         timestamp updated_at
     }
 
+    ORGANIZATIONS {
+        uuid org_id PK
+        string slug UK
+        string display_name
+        string plan_tier
+        timestamp created_at
+    }
+
+    ORGANIZATION_MEMBERS {
+        uuid org_id PK,FK
+        uuid user_id PK,FK
+        string role
+        timestamp joined_at
+    }
+
     KEYSTROKE_EVENT_BQ {
         uuid session_id FK "BigQuery particionado"
         int seq_idx
@@ -172,3 +189,4 @@ erDiagram
 | `v1.0.1` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
 | `v1.0.2` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
 | `v1.0.3` | 2026-12-30 | Baseline | Sincronizadas secciones 2 y 3 con `CERTIFICATION_CHALLENGE`, `GET /v1/users/me/dashboard`, `POST /v1/certifications/challenges`, idempotencia y `409 Conflict`. |
+| `v1.0.4` | 2027-01-01 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |

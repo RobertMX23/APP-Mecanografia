@@ -1,7 +1,7 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.14`  
+**Versión:** `v1.0.15`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -90,6 +90,10 @@
 | `POST` | `/v1/certifications/challenges/{challengeId}/consume` | JWT requerido | `challengeId` | `200 OK` (consumo atómico único) · `409 Conflict` si ya usado/expirado/otro usuario |
 | `POST` | `/v1/certifications/verify` | JWT + Challenge | `{ challenge_id, keystroke_batch[] }` | `201 Created` (`badge_id`, `public_verify_url`) · `409 Conflict` si consumido/expirado |
 | `GET` | `/v1/badges/{badgeId}/verify` | Pública | `badgeId` | Verificación Ed25519 + métricas públicas del `SkillBadge` |
+| `GET` | `/v1/orgs` | JWT requerido | — | Lista de organizaciones B2B del usuario autenticado con su rol RBAC (`owner\|admin\|instructor\|member`) |
+| `POST` | `/v1/orgs` | JWT requerido | `{ slug, display_name, plan_tier }` | `201 Created` (`org_id`, `role: "owner"`) |
+| `POST` | `/v1/orgs/{orgId}/members` | JWT + RBAC (`owner\|admin`) | `{ user_id, display_name, email, role }` | `201 Created` miembro agregado · `403 Forbidden` si rol insuficiente |
+| `GET` | `/v1/orgs/{orgId}/analytics` | JWT + RBAC (`owner\|admin\|instructor`) | `orgId` | KPIs agregados del tenant, `top_weak_bigrams[]` y `members[]` · `403 Forbidden` ante acceso cruzado o `member` |
 
 ---
 
@@ -135,3 +139,4 @@
 | `v1.0.12` | 2026-12-31 | Baseline | Sincronizado con `T-43` (`a58fb9c`): implementados `POST /v1/certifications/verify` (`201 Created` / `422 Unprocessable Entity` anti-bot IKI + firma Ed25519 Open Badges 3.0) y `GET /v1/badges/{badgeId}/verify` público (`0` PII, JSON canónico sobre PostgreSQL `JSONB`). |
 | `v1.0.13` | 2026-12-31 | Baseline | Sincronizado con `T-44` (`9aeb477`, cierre Fase 2 `v1.1.0`): campo aditivo `badges[]` en `GET /v1/users/me/dashboard` y auditor batch IKI (`--audit-iki` / `--audit-stdin`) en `services/analytics-py`. |
 | `v1.0.14` | 2026-12-31 | Baseline | Hardening Contract-First: sincronizados `POST /v1/certifications/challenges/{challengeId}/consume`, `PORT` y `CDN_BUCKET_NAME` con `services/api-go`, `services/analytics-py` y `contracts/openapi/v1.yaml` (`v1.1.0`). |
+| `v1.0.15` | 2027-01-01 | Baseline | Sincronizado con `T-49` (Fase 4 B2B Multi-tenancy + RBAC): tablas `organizations` y `organization_members` en `001_init.sql` y 4 endpoints `/v1/orgs*` en `openapi/v1.yaml` (`v1.2.0`). |

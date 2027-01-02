@@ -132,27 +132,57 @@ export function SessionSummary(props: SessionSummaryProps) {
               {(outcome) => (
                 <div class={`ghost-outcome-banner outcome-${outcome().kind}`}>
                   <span>
-                    {outcome().kind === "new_record_saved" && (
-                      <>
-                        <strong>🏆 ¡Nuevo récord Ghost guardado!</strong> Superaste a{" "}
-                        <code>{outcome().ghostLabel}</code> por{" "}
-                        <strong>+{outcome().deltaWpm.toFixed(1)} WPM</strong>.
-                      </>
-                    )}
-                    {outcome().kind === "guest_victory_hook" && (
-                      <>
-                        <strong>
-                          🏆 ¡Venciste al Ghost por +{outcome().deltaWpm.toFixed(1)} WPM!
-                        </strong>{" "}
-                        Crea tu cuenta gratis para guardar tu récord Ghost y competir contra ti mismo.
-                      </>
-                    )}
-                    {outcome().kind === "speed_without_accuracy" && (
-                      <>
-                        <strong>⚡ Superaste al Ghost (+{outcome().deltaWpm.toFixed(1)} WPM)</strong>
-                        , pero necesitas <strong>≥ 90% de precisión</strong> para guardar récord Ghost.
-                      </>
-                    )}
+                    {outcome().kind === "new_record_saved" &&
+                      (outcome().isFirstRecord ? (
+                        <>
+                          <strong>
+                            🏆 ¡Primer récord Ghost guardado ({outcome().deltaWpm.toFixed(1)} WPM)!
+                          </strong>{" "}
+                          En tu próximo intento aparecerá tu fantasma para competir contra tu marca.
+                        </>
+                      ) : (
+                        <>
+                          <strong>🏆 ¡Nuevo récord Ghost guardado!</strong> Superaste a{" "}
+                          <code>{outcome().ghostLabel}</code> por{" "}
+                          <strong>+{outcome().deltaWpm.toFixed(1)} WPM</strong>.
+                        </>
+                      ))}
+                    {outcome().kind === "guest_victory_hook" &&
+                      (outcome().isFirstRecord ? (
+                        <>
+                          <strong>
+                            🏆 ¡Primer récord Ghost guardado en local ({outcome().deltaWpm.toFixed(1)}{" "}
+                            WPM)!
+                          </strong>{" "}
+                          Crea tu cuenta gratis para sincronizar tu Ghost en la nube.
+                        </>
+                      ) : (
+                        <>
+                          <strong>
+                            🏆 ¡Venciste al Ghost por +{outcome().deltaWpm.toFixed(1)} WPM!
+                          </strong>{" "}
+                          Tu récord local se actualizó; crea tu cuenta gratis para sincronizarlo en
+                          la nube.
+                        </>
+                      ))}
+                    {outcome().kind === "speed_without_accuracy" &&
+                      (outcome().isFirstRecord ? (
+                        <>
+                          <strong>
+                            ⚡ Completaste el 1er intento ({outcome().deltaWpm.toFixed(1)} WPM)
+                          </strong>
+                          , pero necesitas <strong>≥ 90% de precisión</strong> para activar tu Ghost
+                          personal.
+                        </>
+                      ) : (
+                        <>
+                          <strong>
+                            ⚡ Superaste al Ghost (+{outcome().deltaWpm.toFixed(1)} WPM)
+                          </strong>
+                          , pero necesitas <strong>≥ 90% de precisión</strong> para guardar récord
+                          Ghost.
+                        </>
+                      ))}
                     {outcome().kind === "ghost_won" && (
                       <>
                         <strong>👻 {outcome().ghostLabel} te ganó</strong> por{" "}

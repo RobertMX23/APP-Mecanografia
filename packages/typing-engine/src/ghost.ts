@@ -121,9 +121,28 @@ export interface GhostOutcomeDTO {
   readonly ghostWpm: number;
   readonly ghostLabel: string;
   readonly shouldSaveRecord: boolean;
+  readonly isFirstRecord: boolean;
 }
 
 export const MIN_GHOST_RECORD_ACCURACY_PCT = 90;
+
+/**
+ * Pure domain rule (SoC): decides whether a completed session improves the user's
+ * personal best Ghost independently of which visual Ghost/Pacer was active on screen.
+ */
+export function shouldUpdatePersonalRecord(
+  userNetWpm: number,
+  userAccuracyPct: number,
+  currentRecordWpm: number | null | undefined
+): boolean {
+  if (userNetWpm <= 0 || userAccuracyPct < MIN_GHOST_RECORD_ACCURACY_PCT) {
+    return false;
+  }
+  if (currentRecordWpm === null || currentRecordWpm === undefined) {
+    return true;
+  }
+  return userNetWpm > currentRecordWpm;
+}
 
 /**
  * Pure domain evaluator for the Ghost Hook (UX-09 / ADR-0004):
@@ -150,7 +169,8 @@ export function evaluateGhostOutcome(
         deltaWpm: roundedWpm,
         ghostWpm: 0,
         ghostLabel: "1er intento",
-        shouldSaveRecord: false
+        shouldSaveRecord: false,
+        isFirstRecord: true
       };
     }
     return {
@@ -158,7 +178,8 @@ export function evaluateGhostOutcome(
       deltaWpm: roundedWpm,
       ghostWpm: 0,
       ghostLabel: "1er intento",
-      shouldSaveRecord: true
+      shouldSaveRecord: true,
+      isFirstRecord: true
     };
   }
   const delta = Math.round((userNetWpm - ghost.netWpm) * 10) / 10;
@@ -169,7 +190,8 @@ export function evaluateGhostOutcome(
         deltaWpm: delta,
         ghostWpm: ghost.netWpm,
         ghostLabel: ghost.label,
-        shouldSaveRecord: false
+        shouldSaveRecord: false,
+        isFirstRecord: false
       };
     }
     if (isAuthenticated) {
@@ -178,7 +200,8 @@ export function evaluateGhostOutcome(
         deltaWpm: delta,
         ghostWpm: ghost.netWpm,
         ghostLabel: ghost.label,
-        shouldSaveRecord: true
+        shouldSaveRecord: true,
+        isFirstRecord: false
       };
     }
     return {
@@ -186,7 +209,8 @@ export function evaluateGhostOutcome(
       deltaWpm: delta,
       ghostWpm: ghost.netWpm,
       ghostLabel: ghost.label,
-      shouldSaveRecord: false
+      shouldSaveRecord: true,
+      isFirstRecord: false
     };
   }
   return {
@@ -194,6 +218,7 @@ export function evaluateGhostOutcome(
     deltaWpm: delta,
     ghostWpm: ghost.netWpm,
     ghostLabel: ghost.label,
-    shouldSaveRecord: false
+    shouldSaveRecord: false,
+    isFirstRecord: false
   };
 }

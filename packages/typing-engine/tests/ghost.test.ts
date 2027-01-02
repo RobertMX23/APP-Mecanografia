@@ -4,6 +4,7 @@ import {
   buildPacerGhost,
   evaluateGhostOutcome,
   sampleGhostCaretIndex,
+  shouldUpdatePersonalRecord,
   type KeystrokeEvent
 } from "../src/index.js";
 
@@ -50,7 +51,8 @@ describe("GhostTrack core (T-41 — 0 DOM, O(log N) sampler)", () => {
 
     const guestWin = evaluateGhostOutcome(50.0, 95.0, pacer, false);
     expect(guestWin?.kind).toBe("guest_victory_hook");
-    expect(guestWin?.shouldSaveRecord).toBe(false);
+    expect(guestWin?.shouldSaveRecord).toBe(true);
+    expect(guestWin?.isFirstRecord).toBe(false);
 
     const lowAcc = evaluateGhostOutcome(52.0, 84.5, pacer, true);
     expect(lowAcc?.kind).toBe("speed_without_accuracy");
@@ -66,17 +68,44 @@ describe("GhostTrack core (T-41 — 0 DOM, O(log N) sampler)", () => {
     const firstAuth = evaluateGhostOutcome(28.3, 94.1, null, true);
     expect(firstAuth?.kind).toBe("new_record_saved");
     expect(firstAuth?.shouldSaveRecord).toBe(true);
+    expect(firstAuth?.isFirstRecord).toBe(true);
     expect(firstAuth?.ghostWpm).toBe(0);
     expect(firstAuth?.deltaWpm).toBe(28.3);
 
     const firstGuest = evaluateGhostOutcome(22.0, 92.0, null, false);
     expect(firstGuest?.kind).toBe("guest_victory_hook");
     expect(firstGuest?.shouldSaveRecord).toBe(true);
+    expect(firstGuest?.isFirstRecord).toBe(true);
 
     const firstLowAcc = evaluateGhostOutcome(30.0, 88.5, null, true);
     expect(firstLowAcc?.kind).toBe("speed_without_accuracy");
     expect(firstLowAcc?.shouldSaveRecord).toBe(false);
+    expect(firstLowAcc?.isFirstRecord).toBe(true);
 
     expect(evaluateGhostOutcome(0, 100, null, true)).toBeNull();
+  });
+
+  it("Transición de estado completa: ciclo Guest (Intento 1 -> Intento 2) y mejora personal contra Pacer 60", () => {
+    // 1. Guest Intento 1 (null -> 22 WPM @ 92%): guarda 1er récord local
+    const g1 = evaluateGhostOutcome(22.0, 92.0, null, false);
+    expect(g1?.isFirstRecord).toBe(true);
+    expect(g1?.shouldSaveRecord).toBe(true);
+    expect(shouldUpdatePersonalRecord(22.0, 92.0, null)).toBe(true);
+
+    // 2. Guest Intento 2 (compite contra su 22 WPM y sube a 28 WPM @ 95%): consistente shouldSaveRecord=true
+    const savedGuestGhost = buildPacerGhost("seed-fund-01", 20, 22);
+    const g2 = evaluateGhostOutcome(28.0, 95.0, savedGuestGhost, false);
+    expect(g2?.kind).toBe("guest_victory_hook");
+    expect(g2?.isFirstRecord).toBe(false);
+    expect(g2?.shouldSaveRecord).toBe(true);
+    expect(shouldUpdatePersonalRecord(28.0, 95.0, 22.0)).toBe(true);
+
+    // 3. Pacer 60 WPM teniendo récord personal 28 WPM: pierde vs Pacer 60, pero actualiza récord personal (40 > 28)
+    const pacer60 = buildPacerGhost("seed-fund-01", 20, 60);
+    const race = evaluateGhostOutcome(40.0, 95.0, pacer60, true);
+    expect(race?.kind).toBe("ghost_won");
+    expect(shouldUpdatePersonalRecord(40.0, 95.0, 28.0)).toBe(true);
+    expect(shouldUpdatePersonalRecord(40.0, 85.0, 28.0)).toBe(false); // < 90% no guarda
+    expect(shouldUpdatePersonalRecord(25.0, 99.0, 28.0)).toBe(false); // no supera 28 WPM
   });
 });

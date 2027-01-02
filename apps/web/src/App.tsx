@@ -19,6 +19,7 @@ import {
   buildGhostFromKeystrokes,
   buildPacerGhost,
   evaluateGhostOutcome,
+  shouldUpdatePersonalRecord,
   type ErrorPolicy,
   type GhostOutcomeDTO,
   type GhostTrackDTO,
@@ -282,7 +283,7 @@ export function App() {
   const storage = new IndexedDbStorageAdapter((saved) => {
     setLastSummary(saved);
     setRecentHistory((prev) => [saved, ...prev.slice(0, 29)]);
-    // T-41 + UX-09/UX-10: evaluar resultado contra Ghost activo (guarda récord + metadata para Ranking)
+    // T-41 + UX-09/UX-10 (SoC): evaluar carrera contra Ghost activo y persistencia del récord personal por separado
     const outcome =
       ghostMode() !== "off"
         ? evaluateGhostOutcome(
@@ -293,7 +294,13 @@ export function App() {
           )
         : null;
     setLastGhostOutcome(outcome);
-    if (outcome?.shouldSaveRecord) {
+    if (
+      shouldUpdatePersonalRecord(
+        saved.summary.netWpm,
+        saved.summary.accuracyPct,
+        personalRecordWpm()
+      )
+    ) {
       const events = engine.getState().keystrokes;
       if (events.length >= 2) {
         const personalGhost = buildGhostFromKeystrokes(

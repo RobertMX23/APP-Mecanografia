@@ -24,6 +24,7 @@ services/api-go/bin/
 # Rust / WASM build cache
 packages/typing-engine-wasm/target/
 packages/typing-engine-wasm/pkg-web/
+apps/desktop-tauri/src-tauri/target/
 
 # Terraform / GCP
 .terraform/

@@ -92,6 +92,12 @@ DRIFT_RULES: list[dict[str, Any]] = [
         "codePaths": ["infra/local"],
         "docPath": "docs/guias/engineering-playbook-runbook.md",
     },
+    {
+        "id": "desktop-tauri-sprint7",
+        "label": "Desktop Companion (Tauri v2) ↔ Sprint 7",
+        "codePaths": ["apps/desktop-tauri/src-tauri/tauri.conf.json", "apps/desktop-tauri/src-tauri/Cargo.toml"],
+        "docPath": "docs/pm/sprint-07.md",
+    },
 ]
 
 SHA_TOKEN_RE = re.compile(r"`([0-9a-f]{7,40})`")

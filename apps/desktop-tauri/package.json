@@ -1,0 +1,16 @@
+{
+  "name": "@app-mecanografia/desktop-tauri",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Desktop Companion (Tauri v2 + Rust/WASM Hexagonal Core) para APP-Mecanografia (T-48)",
+  "scripts": {
+    "build:frontend": "npm run build:web --prefix ../..",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build -- --features tauri-runtime"
+  },
+  "x-architecture": {
+    "layer": "desktop-companion",
+    "adrs": ["ADR-0001", "ADR-0002", "ADR-0006"],
+    "contracts": ["contracts/schemas/session-dto.schema.json"]
+  }
+}

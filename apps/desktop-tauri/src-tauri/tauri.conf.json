@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "APP-Mecanografia",
+  "version": "2.0.0",
+  "identifier": "dev.appmecanografia.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev:web --prefix ../..",
+    "devUrl": "http://localhost:3000",
+    "beforeBuildCommand": "npm run build:web --prefix ../..",
+    "frontendDist": "../../web/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "APP-Mecanografia — Desktop Companion (Local-First < 16 ms)",
+        "width": 1280,
+        "height": 840,
+        "minWidth": 960,
+        "minHeight": 680,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:3000 http://localhost:8081 http://localhost:9099 https://api.app-mecanografia.dev; img-src 'self' data:;"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "appimage", "deb"],
+    "category": "Education",
+    "shortDescription": "Entrenador de mecanografía Local-First con núcleo Rust/WASM y certificación Ed25519",
+    "longDescription": "APP-Mecanografia Desktop Companion: motor hexagonal puro en Rust (< 16 ms), soporte ANSI/ISO/JIS + Unicode NFC, Ghost Caret, Modo Arcade WordTris/CodeTris y Open Badges 3.0."
+  }
+}

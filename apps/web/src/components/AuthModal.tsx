@@ -21,8 +21,8 @@ export interface AuthModalProps {
 export function AuthModal(props: AuthModalProps) {
   const [mode, setMode] = createSignal<"login" | "register">("login");
   const [displayName, setDisplayName] = createSignal("");
-  const [email, setEmail] = createSignal("roberto.local@app-mecanografia.dev");
-  const [password, setPassword] = createSignal("Password123!");
+  const [email, setEmail] = createSignal("");
+  const [password, setPassword] = createSignal("");
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
 
@@ -54,7 +54,7 @@ export function AuthModal(props: AuthModalProps) {
               </h2>
               <p class="page-subtitle">
                 Conectado al Emulador Firebase Auth (<code>localhost:9099</code>) y{" "}
-                <code>api-go</code> (<code>localhost:8081</code>).
+                <code>api-go</code> (proxy same-origin <code>/v1/</code>).
               </p>
             </div>
             <button class="btn" type="button" onClick={props.onClose}>
@@ -122,6 +122,8 @@ export function AuthModal(props: AuthModalProps) {
               <input
                 class="text-input"
                 type="email"
+                placeholder="tu.nombre@dominio.com"
+                autocomplete="email"
                 value={email()}
                 onInput={(e) => setEmail(e.currentTarget.value)}
                 required
@@ -133,6 +135,8 @@ export function AuthModal(props: AuthModalProps) {
               <input
                 class="text-input"
                 type="password"
+                placeholder="Mínimo 6 caracteres"
+                autocomplete={mode() === "login" ? "current-password" : "new-password"}
                 minLength={6}
                 value={password()}
                 onInput={(e) => setPassword(e.currentTarget.value)}

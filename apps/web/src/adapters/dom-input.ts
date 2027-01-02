@@ -12,6 +12,19 @@ export interface DomInputCallbacks {
   readonly onPhysicalKeyUp?: (code: string) => void;
 }
 
+/**
+ * BUG-017: Never intercept keyboard or paste events when focus is inside an editable
+ * form control (<input>, <textarea>, <select>, or contentEditable) such as AuthModal,
+ * Library custom text, Badges verifier, or B2B forms.
+ */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== "object") return false;
+  const el = target as { tagName?: string; isContentEditable?: boolean };
+  const tag = (el.tagName ?? "").toUpperCase();
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return Boolean(el.isContentEditable);
+}
+
 export function attachDomInputAdapter(
   target: HTMLElement | Window,
   callbacks: DomInputCallbacks
@@ -19,6 +32,7 @@ export function attachDomInputAdapter(
   let isComposing = false;
 
   const handleKeyDown = (evt: Event) => {
+    if (isEditableTarget(evt.target)) return;
     const e = evt as KeyboardEvent;
     callbacks.onPhysicalKeyDown?.(e.code);
 
@@ -57,6 +71,7 @@ export function attachDomInputAdapter(
   };
 
   const handleKeyUp = (evt: Event) => {
+    if (isEditableTarget(evt.target)) return;
     const e = evt as KeyboardEvent;
     callbacks.onPhysicalKeyUp?.(e.code);
   };
@@ -66,6 +81,10 @@ export function attachDomInputAdapter(
   };
 
   const handleCompositionEnd = (evt: Event) => {
+    if (isEditableTarget(evt.target)) {
+      isComposing = false;
+      return;
+    }
     const e = evt as CompositionEvent;
     isComposing = false;
     if (e.data) {
@@ -81,6 +100,7 @@ export function attachDomInputAdapter(
   };
 
   const handlePaste = (evt: Event) => {
+    if (isEditableTarget(evt.target)) return;
     evt.preventDefault();
     callbacks.onKeyInput({
       physicalCode: "PasteEvent",

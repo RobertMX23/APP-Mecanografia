@@ -1,6 +1,6 @@
 {
-  "fingerprint": "40715fd4a11b0ff3",
-  "generatedAt": "2026-12-31T22:21:16.751720+00:00",
+  "fingerprint": "a0bfec3c0ee37454",
+  "generatedAt": "2027-01-02T05:03:04.985690+00:00",
   "totalDocs": 37,
   "totalDiagrams": 17,
   "docs": [
@@ -111,7 +111,7 @@
       "version": "v1.0.5",
       "status": "Accepted",
       "updatedAt": "2026-12-31",
-      "gitSha": "775eeff",
+      "gitSha": "7b87599",
       "diagramCount": 0
     },
     {
@@ -238,20 +238,20 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.10.0",
+      "version": "v1.11.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "3b89826",
+      "gitSha": "7b87599",
       "diagramCount": 1
     },
     {
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.16.0",
+      "version": "v1.17.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "3b89826",
+      "gitSha": "7b87599",
       "diagramCount": 0
     },
     {
@@ -358,10 +358,10 @@
       "path": "docs/pm/sprint-07.md",
       "folder": "pm",
       "label": "Plan de Sprint 7 (Fase 3 — V2) — Modo Arcade WordTris/CodeTris (Canvas 2D), Core Rust/WASM y Desktop Tauri",
-      "version": "v1.2.0",
+      "version": "v1.3.0",
       "status": "En progreso",
       "updatedAt": "2026-12-31",
-      "gitSha": "9dcec0d",
+      "gitSha": "7b87599",
       "diagramCount": 0
     },
     {
@@ -590,7 +590,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.10.0",
+      "version": "v1.11.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-31",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

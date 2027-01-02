@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.10.0`  
+**Versión:** `v1.11.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -325,6 +325,19 @@ flowchart LR
 
 ---
 
+### `KB-018` — Pruebas *Lockstep* de Paridad Bit-a-Bit (`TypeScript ↔ Rust/WASM`) y Micro-Benchmark `NFR-01`
+* **Disciplina:** QA / Verification & Validation + Systems Engineering (`ADR-0001`)
+* **Tema teórico:** *Differential / Lockstep Oracle Testing, Cross-Language ABI Parity & Sub-Millisecond Latency Verification*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Vitest — *Test Runner & Deep Equality Assertions* (https://vitest.dev/api/expect.html#toequal) y Node.js — *Module Interop `createRequire` & CommonJS sub-packages*.
+  2. **Libro de Referencia:** *Software Engineering at Google* — Titus Winters et al. (O'Reilly, Cap. 12 *Unit Testing & Differential Testing*) y *The Art of Software Testing*.
+  3. **Curso / Laboratorio Práctico:** Google Testing Blog — *Differential Testing & Shadowing* (https://testing.googleblog.com/).
+* **Aplicación en `APP-Mecanografia`:**
+  * [wasm-parity.test.ts](../../packages/typing-engine-wasm/tests/wasm-parity.test.ts) implementa un arnés *lockstep* que ejecuta cada pulsación, `Backspace`, estado `Uint8Array` (`charStates`, `everErrored`) y `SessionSummaryDTO` sobre `TypingSessionEngine` (TS) y `WasmSessionControllerAdapter` (Rust/WASM real en `pkg-node`) comparándolos con `expect(wasm).toEqual(ts)` en los 9 casos borde + `BUG-005`/`BUG-010`, más un benchmark de 500 pulsaciones a 120 WPM validando P99 `< 16 ms` (`NFR-01`).
+  * **Evidencia V&V:** `49/49` Vitest (`10/10` en `wasm-parity.test.ts` en `52 ms`) · Commit `33b5774`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -340,3 +353,4 @@ flowchart LR
 | `v1.8.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-015`** (*Architectural Fitness Functions* y detección semántica de drift `OpenAPI↔Go`, `EnvVars`, `0-DOM`, auto-descubrimiento de módulos y gate `--ci`). |
 | `v1.9.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-016`** (Game Loop puro desacoplado de Canvas 2D HiDPI 60 FPS, SRS e inyección `weak_key_profiles` — `T-45`, `0b90610`). |
 | `v1.10.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-017`** (Port del Núcleo Hexagonal a Rust → WebAssembly `wasm-bindgen` compilado en Docker `rust:1.83-slim` detrás de `SessionControllerPort` — `T-46`, `febad21`). |
+| `v1.11.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-018`** (Pruebas *Lockstep* de Paridad 100% Bit-a-Bit `TS ↔ Rust/WASM` y Micro-Benchmark `NFR-01` — `T-47`, `33b5774`). |

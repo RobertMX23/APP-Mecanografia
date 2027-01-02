@@ -179,7 +179,9 @@ export class HttpSyncAdapter {
   constructor(config: HttpSyncConfig) {
     this.baseUrl = config.baseUrl.replace(/\/+$/, "");
     this.getAuthToken = config.getAuthToken;
-    this.fetchImpl = config.fetchImpl ?? fetch;
+    // BUG-023: Wrap globalThis.fetch so Chrome never throws "Illegal invocation" on this.fetchImpl(...)
+    this.fetchImpl =
+      config.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.sleepImpl = config.sleepImpl ?? defaultSleep;
     this.randomImpl = config.randomImpl ?? Math.random;
     this.maxRetries = config.maxRetries ?? 3;

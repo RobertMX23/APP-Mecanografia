@@ -61,4 +61,22 @@ describe("GhostTrack core (T-41 — 0 DOM, O(log N) sampler)", () => {
     expect(lost?.deltaWpm).toBe(-5.8);
     expect(lost?.shouldSaveRecord).toBe(false);
   });
+
+  it("BUG-022: guarda el 1er récord personal cuando ghost === null con netWpm > 0 y precisión >= 90%", () => {
+    const firstAuth = evaluateGhostOutcome(28.3, 94.1, null, true);
+    expect(firstAuth?.kind).toBe("new_record_saved");
+    expect(firstAuth?.shouldSaveRecord).toBe(true);
+    expect(firstAuth?.ghostWpm).toBe(0);
+    expect(firstAuth?.deltaWpm).toBe(28.3);
+
+    const firstGuest = evaluateGhostOutcome(22.0, 92.0, null, false);
+    expect(firstGuest?.kind).toBe("guest_victory_hook");
+    expect(firstGuest?.shouldSaveRecord).toBe(true);
+
+    const firstLowAcc = evaluateGhostOutcome(30.0, 88.5, null, true);
+    expect(firstLowAcc?.kind).toBe("speed_without_accuracy");
+    expect(firstLowAcc?.shouldSaveRecord).toBe(false);
+
+    expect(evaluateGhostOutcome(0, 100, null, true)).toBeNull();
+  });
 });

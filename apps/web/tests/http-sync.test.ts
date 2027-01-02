@@ -93,4 +93,32 @@ describe("apps/web HttpSyncAdapter (T-30 — idempotency + exponential backoff +
     expect(resNoAuth.ok).toBe(false);
     expect(resNoAuth.status).toBe(401);
   });
+
+  it("BUG-023: invoca globalThis.fetch sin enlazar 'this' a la instancia (evita Illegal invocation en Chrome)", async () => {
+    const originalFetch = globalThis.fetch;
+    let invoked = false;
+    globalThis.fetch = async function (this: unknown) {
+      if (this !== globalThis && this !== undefined) {
+        throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
+      }
+      invoked = true;
+      return new Response(JSON.stringify({ accepted: true, deduplicated: false }), {
+        status: 202,
+        headers: { "Content-Type": "application/json" }
+      });
+    } as typeof fetch;
+
+    try {
+      const adapter = new HttpSyncAdapter({
+        baseUrl: "",
+        getAuthToken: () => "jwt-token-test"
+      });
+      const res = await adapter.syncSession(SAMPLE_SUMMARY, "prof-1", "flow");
+      expect(invoked).toBe(true);
+      expect(res.ok).toBe(true);
+      expect(res.status).toBe(202);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

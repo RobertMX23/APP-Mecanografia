@@ -138,8 +138,28 @@ export function evaluateGhostOutcome(
   ghost: GhostTrackDTO | null | undefined,
   isAuthenticated: boolean
 ): GhostOutcomeDTO | null {
+  // BUG-022: 1er intento sin ghost previo -> guarda 1er récord si netWpm > 0 y precisión >= 90% (registrado o Guest)
   if (!ghost || ghost.keyframes.length < 2) {
-    return null;
+    if (userNetWpm <= 0) {
+      return null;
+    }
+    const roundedWpm = Math.round(userNetWpm * 10) / 10;
+    if (userAccuracyPct < MIN_GHOST_RECORD_ACCURACY_PCT) {
+      return {
+        kind: "speed_without_accuracy",
+        deltaWpm: roundedWpm,
+        ghostWpm: 0,
+        ghostLabel: "1er intento",
+        shouldSaveRecord: false
+      };
+    }
+    return {
+      kind: isAuthenticated ? "new_record_saved" : "guest_victory_hook",
+      deltaWpm: roundedWpm,
+      ghostWpm: 0,
+      ghostLabel: "1er intento",
+      shouldSaveRecord: true
+    };
   }
   const delta = Math.round((userNetWpm - ghost.netWpm) * 10) / 10;
   if (delta > 0) {

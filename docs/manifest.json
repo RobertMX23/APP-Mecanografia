@@ -1,6 +1,6 @@
 {
-  "fingerprint": "e7da72e81e29f115",
-  "generatedAt": "2027-01-02T19:29:23.950980+00:00",
+  "fingerprint": "0e365c3a0b1041fc",
+  "generatedAt": "2027-01-02T20:11:37.577338+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -198,7 +198,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.20",
+      "version": "v1.0.21",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "990b0c6",
@@ -281,7 +281,7 @@
       "version": "v1.2.18",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "3a2697d",
+      "gitSha": "a42cb20",
       "diagramCount": 0
     },
     {
@@ -644,10 +644,10 @@
   "graph": {
     "summary": {
       "packagesIndexed": 6,
-      "codeFilesTagged": 68,
+      "codeFilesTagged": 69,
       "docsLinked": 19,
       "referencedTargets": 90,
-      "totalEdges": 517
+      "totalEdges": 520
     },
     "packages": {
       "packages/content-packs": {
@@ -1131,6 +1131,14 @@
           "NFR-08"
         ]
       },
+      "apps/web/src/utils/practice-navigation.ts": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ]
+      },
       "apps/web/src/views/ArcadeView.tsx": {
         "adrs": [
           "ADR-0002"
@@ -1605,6 +1613,7 @@
         "apps/web/src/components/TopBar.tsx",
         "apps/web/src/components/TypingBoard.tsx",
         "apps/web/src/components/VisualKeyboard.tsx",
+        "apps/web/src/utils/practice-navigation.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -1901,6 +1910,7 @@
         "apps/web/src/components/TopBar.tsx",
         "apps/web/src/components/TypingBoard.tsx",
         "apps/web/src/components/VisualKeyboard.tsx",
+        "apps/web/src/utils/practice-navigation.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -2061,6 +2071,7 @@
         "apps/web/e2e/accessibility.spec.ts",
         "apps/web/src/components/HandGuideOverlay.tsx",
         "apps/web/src/components/TopBar.tsx",
+        "apps/web/src/utils/practice-navigation.ts",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md",
         "docs/pm/sprint-02.5-ux-ui.md",

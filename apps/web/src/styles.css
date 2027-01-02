@@ -1268,6 +1268,19 @@ button.btn.amber {
   overflow: visible;
 }
 
+.practice-suggestion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 13px;
+}
+
 .hand-palm {
   fill: var(--surface);
   fill-opacity: 0.42;

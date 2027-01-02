@@ -55,6 +55,10 @@ import { AuthModal } from "./components/AuthModal.js";
 import { LiveHud } from "./components/LiveHud.js";
 import { SessionSummary } from "./components/SessionSummary.js";
 import { SidebarNav, type AppView } from "./components/SidebarNav.js";
+import {
+  resolveNextRecommendedCapsule,
+  resolvePracticeNavigationAction
+} from "./utils/practice-navigation.js";
 import { TopBar, type UiTheme } from "./components/TopBar.js";
 import { TypingBoard, type GhostMode } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
@@ -123,6 +127,7 @@ export function App() {
   const [lastGhostOutcome, setLastGhostOutcome] = createSignal<GhostOutcomeDTO | null>(null);
   const [activeChallenge, setActiveChallenge] = createSignal<CertificationChallengeDTO | null>(null);
   const [certBusy, setCertBusy] = createSignal<boolean>(false);
+  const [practiceSuggestion, setPracticeSuggestion] = createSignal<string | null>(null);
   const [certFeedback, setCertFeedback] = createSignal<CertificationFeedback | null>(null);
 
   type StoredGhostRecord = GhostTrackDTO & {
@@ -445,7 +450,38 @@ export function App() {
     setStatus(st.status);
     setMetrics(INITIAL_METRICS);
     setLastSummary(null);
+    setPracticeSuggestion(null);
     void storage.saveKeyboardProfile(profile);
+  };
+
+  const navigateToView = (view: AppView) => {
+    setOpenCustomInLibrary(false);
+    const navAction = resolvePracticeNavigationAction({
+      targetView: view,
+      practiceStatus: status(),
+      hasLastSummary: lastSummary() !== null,
+      hasActiveChallenge: activeChallenge() !== null
+    });
+    if (navAction === "load_next_recommended") {
+      const completed = new Set<string>([
+        ...recentHistory().map((s) => s.summary.capsuleId),
+        ...(remoteDashboard()?.completed_capsule_ids ?? [])
+      ]);
+      const next = resolveNextRecommendedCapsule(
+        CATALOG_CAPSULES,
+        completed,
+        (track) => isTrackAllowedForRole(userRole(), track),
+        activeCapsule()
+      );
+      launchCapsule(next.capsule);
+      setPracticeSuggestion(
+        next.reason === "next_in_program"
+          ? `Siguiente sugerido del programa: ${next.capsule.title}`
+          : "Ya completaste los ejercicios disponibles de tu plan. Repite esta cápsula o explora la Biblioteca."
+      );
+      return;
+    }
+    setActiveView(view);
   };
 
   const startCertificationChallenge = async (track: TrackType) => {
@@ -612,10 +648,7 @@ export function App() {
         >
           <SidebarNav
             activeView={activeView}
-            onNavigate={(view) => {
-              setOpenCustomInLibrary(false);
-              setActiveView(view);
-            }}
+            onNavigate={navigateToView}
             sessionCount={() => recentHistory().length}
             authUser={authUser}
             syncNotice={syncNotice}
@@ -688,7 +721,7 @@ export function App() {
               onStartChallenge={(track) => void startCertificationChallenge(track)}
               onVerifyBadgePublic={(id) => httpSync.verifyBadgePublic(id)}
               onOpenAuth={(reason) => openAuthModal(reason)}
-              onGoPractice={() => setActiveView("practica")}
+              onGoPractice={() => navigateToView("practica")}
             />
           </Match>
 
@@ -733,7 +766,7 @@ export function App() {
                   );
                 }
               }}
-              onGoPractice={() => setActiveView("practica")}
+              onGoPractice={() => navigateToView("practica")}
             />
           </Match>
 
@@ -746,6 +779,23 @@ export function App() {
           </Match>
 
           <Match when={activeView() === "practica"}>
+            <Show when={practiceSuggestion() && status() !== "TYPING" && !lastSummary()}>
+              {(msg) => (
+                <div class="practice-suggestion-bar" role="status">
+                  <span>✨ {msg()}</span>
+                  <button
+                    class="btn btn-xs"
+                    type="button"
+                    onClick={() => {
+                      setPracticeSuggestion(null);
+                      setActiveView("biblioteca");
+                    }}
+                  >
+                    Ver Biblioteca →
+                  </button>
+                </div>
+              )}
+            </Show>
             <Show when={activeChallenge()}>
               {(ch) => (
                 <div class="cert-active-bar" role="status">

@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.20`  
+**Versión:** `v1.0.21`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -62,6 +62,21 @@
 
 ---
 
+## 6. Arquitectura de Navegación y *State Restoration* (Material Design 3)
+
+Cada opción del menú lateral (`SidebarNav.tsx`) es un **Destino de Primer Nivel (*Top-Level Destination*)** con responsabilidad única:
+* **Inicio:** resumen ejecutivo y acceso rápido a continuar el programa.
+* **Práctica:** *workspace* de acción inmediata (`READY` para teclear; el historial retrospectivo vive en **Estadísticas**).
+* **Biblioteca:** exploración, filtrado y textos personalizados.
+* **Estadísticas / Medallas / Competencia / Equipos B2B:** vistas especializadas independientes.
+
+### Regla obligatoria de *State Restoration* al re-entrar a `Práctica` (`apps/web/src/utils/practice-navigation.ts`)
+1. **Sesión anterior `COMPLETED` (`lastSummary !== null`) sin examen activo:** el resumen es un recibo transitorio (*Post-Task Receipt*); al volver desde otro destino del menú se limpia `lastSummary` y se carga en `READY` el **siguiente ejercicio no completado** permitido por el rol del usuario (o la cápsula activa en `READY` si ya completó el 100%, nunca `undefined`), mostrando un aviso discreto con enlace rápido a **Biblioteca**.
+2. **Sesión en curso (`TYPING`):** se preserva el avance actual (*State Preservation*).
+3. **Examen oficial activo (`activeChallenge !== null`):** se mantiene el examen en curso sin reiniciarlo.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -87,3 +102,4 @@
 | `v1.0.18` | 2027-01-01 | Baseline | Sincronizado con `T-49` (`2357bc8`, Fase 4 B2B): nueva vista `OrgAnalyticsView.tsx` (`Equipos B2B` en sidebar) con selector de tenant, badge RBAC, KPIs del grupo y tabla `.b2b-table`. |
 | `v1.0.19` | 2027-01-02 | Baseline | Sincronizado con `T-50` (`1f5318c`, cierre `50/50`): panel `.bilingual-hint-box` con toggle de traducción paralela `ES ↔ EN` en `TypingBoard.tsx` (`0` ms añadidos al loop `< 16 ms`). |
 | `v1.0.20` | 2027-01-02 | Baseline | **FASE-A WCAG 2.1 AA automatizado (`@axe-core/playwright`):** corregido contraste de `.track-pill-*` y `.track-icon-*` (`color: var(--text)` + borde de acento, `> 10:1`) y agregada suite E2E `apps/web/e2e/accessibility.spec.ts` (`0` violaciones `critical`/`serious` en las 7 vistas). |
+| `v1.0.21` | 2027-01-02 | Baseline | Agregada **Sección 6 (Arquitectura de Navegación y *State Restoration* — Material Design 3)**: limpieza automática del recibo `SessionSummary` al re-entrar a `Práctica`, carga del siguiente ejercicio recomendado (`practice-navigation.ts`) y test E2E de transición de estado. |

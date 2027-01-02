@@ -38,6 +38,14 @@ test("T-34: sesión offline completa la muestra de Fundamentos, persiste en Inde
   await expect(page.getByRole("dialog", { name: "Autenticación de usuario" })).toBeVisible();
   await page.getByRole("button", { name: "Cerrar" }).click();
 
+  // 4b. State Restoration (Material Design 3): salir a Inicio y volver a Práctica limpia el resumen
+  //     y abre el tablero READY con el siguiente ejercicio sugerido del programa.
+  await page.getByRole("button", { name: "Inicio" }).click();
+  await expect(page.getByRole("heading", { name: "Centro de Entrenamiento" })).toBeVisible();
+  await page.getByRole("button", { name: "Práctica", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "¡Sesión completada!" })).not.toBeVisible();
+  await expect(page.getByLabel("Tablero de mecanografía")).toBeVisible();
+
   // 5. Restaurar red y recargar: el historial local conserva la sesión en Estadísticas
   await context.setOffline(false);
   await page.reload();

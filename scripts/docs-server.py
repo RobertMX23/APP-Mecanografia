@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
@@ -594,6 +594,221 @@ def sort_key_for_doc(rel_path: str) -> tuple[int, str]:
     return (priority.get(rel_path, 50), rel_path)
 
 
+SKIP_GRAPH_DIRS = {
+    "node_modules",
+    "target",
+    ".venv",
+    "dist",
+    "pkg",
+    "__pycache__",
+    ".git",
+    "test-results",
+    "playwright-report",
+}
+CODE_GRAPH_EXTS = {".ts", ".tsx", ".go", ".py", ".rs"}
+ADR_ID_RE = re.compile(r"\bADR-\d{4}\b")
+NFR_ID_RE = re.compile(r"\bNFR-\d{2}\b")
+CONTRACT_PATH_RE = re.compile(r"(?:contracts|docs)/[A-Za-z0-9_./-]+")
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def build_context_graph() -> dict[str, Any]:
+    """Construye el grafo determinista de contexto (Nivel 2: Targeted Retrieval).
+
+    Indexa:
+      1. Bloques "x-architecture" en packages/*/package.json y apps/*/package.json
+      2. Tags @adr, @contract y @nfr en código fuente (TS/Go/Py/Rust)
+      3. Enlaces Markdown internos en AGENTS.md y docs/**/*.md
+      4. Índice inverso referencedBy (destino -> fuentes que lo referencian)
+    """
+    packages: dict[str, dict[str, Any]] = {}
+    code_links: dict[str, dict[str, list[str]]] = {}
+    doc_links: dict[str, list[str]] = {}
+    referenced_by: dict[str, set[str]] = {}
+    total_edges = 0
+
+    def add_ref(target: str, source: str) -> None:
+        nonlocal total_edges
+        if target == source:
+            return
+        bucket = referenced_by.setdefault(target, set())
+        if source not in bucket:
+            bucket.add(source)
+            total_edges += 1
+
+    # Mapa auxiliar ADR-XXXX -> ruta real del ADR
+    adr_id_to_path: dict[str, str] = {}
+    adr_dir = DOCS_DIR / "arquitectura" / "adr"
+    if adr_dir.is_dir():
+        for adr_file in sorted(adr_dir.glob("ADR-*.md")):
+            m = ADR_ID_RE.search(adr_file.name)
+            if m:
+                adr_id_to_path[m.group(0)] = adr_file.relative_to(REPO_ROOT).as_posix()
+
+    # 1. Paquetes con bloque "x-architecture"
+    for root_name in ("packages", "apps"):
+        base = REPO_ROOT / root_name
+        if not base.is_dir():
+            continue
+        for pkg_json in sorted(base.glob("*/package.json")):
+            try:
+                data = json.loads(pkg_json.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            arch = data.get("x-architecture")
+            if not isinstance(arch, dict):
+                continue
+            pkg_rel = pkg_json.parent.relative_to(REPO_ROOT).as_posix()
+            adrs = sorted({str(a) for a in arch.get("adrs", []) if a})
+            contracts = sorted({str(c) for c in arch.get("contracts", []) if c})
+            packages[pkg_rel] = {
+                "layer": str(arch.get("layer", "unknown")),
+                "adrs": adrs,
+                "contracts": contracts,
+            }
+            for adr_id in adrs:
+                add_ref(adr_id, pkg_rel)
+                if adr_id in adr_id_to_path:
+                    add_ref(adr_id_to_path[adr_id], pkg_rel)
+            for contract_path in contracts:
+                add_ref(contract_path, pkg_rel)
+
+    # 2. Código fuente etiquetado con @adr / @contract / @nfr
+    for root_name in ("packages", "apps", "services"):
+        base = REPO_ROOT / root_name
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*")):
+            if any(part in SKIP_GRAPH_DIRS for part in path.parts):
+                continue
+            if not path.is_file() or path.suffix not in CODE_GRAPH_EXTS:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                continue
+            if "@adr" not in text and "@contract" not in text and "@nfr" not in text:
+                continue
+
+            adrs_set: set[str] = set()
+            contracts_set: set[str] = set()
+            nfrs_set: set[str] = set()
+            for line in text.splitlines():
+                if "@adr" in line:
+                    adrs_set.update(ADR_ID_RE.findall(line))
+                if "@contract" in line:
+                    contracts_set.update(
+                        p.rstrip(".,;:)") for p in CONTRACT_PATH_RE.findall(line)
+                    )
+                if "@nfr" in line:
+                    nfrs_set.update(NFR_ID_RE.findall(line))
+
+            if not (adrs_set or contracts_set or nfrs_set):
+                continue
+            rel = path.relative_to(REPO_ROOT).as_posix()
+            entry: dict[str, list[str]] = {}
+            if adrs_set:
+                entry["adrs"] = sorted(adrs_set)
+                for adr_id in entry["adrs"]:
+                    add_ref(adr_id, rel)
+                    if adr_id in adr_id_to_path:
+                        add_ref(adr_id_to_path[adr_id], rel)
+            if contracts_set:
+                entry["contracts"] = sorted(contracts_set)
+                for c in entry["contracts"]:
+                    add_ref(c, rel)
+            if nfrs_set:
+                entry["nfrs"] = sorted(nfrs_set)
+                for n in entry["nfrs"]:
+                    add_ref(n, rel)
+            code_links[rel] = entry
+
+    # 3. Enlaces Markdown internos en AGENTS.md y docs/**/*.md
+    md_sources: list[Path] = []
+    agents_md = REPO_ROOT / "AGENTS.md"
+    if agents_md.is_file():
+        md_sources.append(agents_md)
+    md_sources.extend(sorted(p for p in DOCS_DIR.rglob("*.md") if p.is_file()))
+
+    for md_path in md_sources:
+        rel_src = md_path.relative_to(REPO_ROOT).as_posix()
+        try:
+            text = md_path.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        targets: set[str] = set()
+        for raw_href in MD_LINK_RE.findall(text):
+            href = raw_href.strip().split("#", 1)[0].split("?", 1)[0]
+            if not href or href.startswith(("http://", "https://", "mailto:", "file://")):
+                continue
+            try:
+                resolved = (md_path.parent / href).resolve()
+                resolved.relative_to(REPO_ROOT)
+            except Exception:
+                continue
+            if resolved.exists():
+                rel_target = resolved.relative_to(REPO_ROOT).as_posix()
+                if rel_target != rel_src:
+                    targets.add(rel_target)
+                    add_ref(rel_target, rel_src)
+        if targets:
+            doc_links[rel_src] = sorted(targets)
+
+    referenced_by_sorted = {
+        k: sorted(v) for k, v in sorted(referenced_by.items())
+    }
+    return {
+        "summary": {
+            "packagesIndexed": len(packages),
+            "codeFilesTagged": len(code_links),
+            "docsLinked": len(doc_links),
+            "referencedTargets": len(referenced_by_sorted),
+            "totalEdges": total_edges,
+        },
+        "packages": packages,
+        "codeLinks": code_links,
+        "docLinks": doc_links,
+        "referencedBy": referenced_by_sorted,
+    }
+
+
+def query_context_graph(graph: dict[str, Any], query: str) -> dict[str, Any]:
+    """Filtra el grafo de contexto por subcadena (ruta, ADR-XXXX, NFR-XX o paquete)."""
+    needle = query.strip().lower()
+    matched_packages = {
+        k: v
+        for k, v in graph["packages"].items()
+        if needle in k.lower()
+        or any(needle in a.lower() for a in v.get("adrs", []))
+        or any(needle in c.lower() for c in v.get("contracts", []))
+    }
+    matched_code = {
+        k: v
+        for k, v in graph["codeLinks"].items()
+        if needle in k.lower()
+        or any(needle in a.lower() for a in v.get("adrs", []))
+        or any(needle in c.lower() for c in v.get("contracts", []))
+        or any(needle in n.lower() for n in v.get("nfrs", []))
+    }
+    matched_docs = {
+        k: v
+        for k, v in graph["docLinks"].items()
+        if needle in k.lower()
+    }
+    matched_refs = {
+        k: v
+        for k, v in graph["referencedBy"].items()
+        if needle in k.lower()
+    }
+    return {
+        "query": query,
+        "matchedPackages": matched_packages,
+        "matchedCode": matched_code,
+        "matchedDocs": matched_docs,
+        "referencedBy": matched_refs,
+    }
+
+
 def build_manifest() -> dict[str, Any]:
     fingerprint = compute_docs_fingerprint()
     md_files = sorted(
@@ -649,6 +864,7 @@ def build_manifest() -> dict[str, Any]:
                 }
             )
 
+    graph = build_context_graph()
     return {
         "fingerprint": fingerprint,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
@@ -656,6 +872,7 @@ def build_manifest() -> dict[str, Any]:
         "totalDiagrams": len(diagrams_list),
         "docs": docs_list,
         "diagrams": diagrams_list,
+        "graph": graph,
     }
 
 
@@ -686,6 +903,15 @@ class DocsRequestHandler(SimpleHTTPRequestHandler):
             return
         if parsed.path == "/api/docs-fingerprint":
             self._send_json({"fingerprint": compute_docs_fingerprint()})
+            return
+        if parsed.path == "/api/context-graph":
+            graph = build_context_graph()
+            qs = parse_qs(parsed.query)
+            q = (qs.get("q") or [""])[0].strip()
+            if q:
+                self._send_json(query_context_graph(graph, q))
+            else:
+                self._send_json(graph)
             return
         if parsed.path in ("/", ""):
             self.send_response(302)
@@ -719,7 +945,39 @@ def main() -> int:
         action="store_true",
         help="Modo CI estricto: devuelve exit code 1 si falla cualquier gate semántico o SHA de bug",
     )
+    parser.add_argument(
+        "--query-context",
+        type=str,
+        default=None,
+        help="Consulta dirigida al grafo de contexto (ej. ADR-0005, 001_init.sql, typing-engine)",
+    )
     args = parser.parse_args()
+
+    if args.query_context:
+        graph = build_context_graph()
+        res = query_context_graph(graph, args.query_context)
+        print(f"=== CONTEXT GRAPH QUERY: {res['query']} ===")
+        print(
+            f"Paquetes: {len(res['matchedPackages'])} | Código etiquetado: {len(res['matchedCode'])} | "
+            f"Docs origen: {len(res['matchedDocs'])} | Destinos referenciados: {len(res['referencedBy'])}"
+        )
+        if res["matchedPackages"]:
+            print("\n[Paquetes x-architecture]")
+            for pkg, info in res["matchedPackages"].items():
+                print(f"  - {pkg} ({info['layer']}): ADRs={info['adrs']} | Contracts={info['contracts']}")
+        if res["matchedCode"]:
+            print("\n[Código etiquetado @adr/@contract/@nfr]")
+            for fpath, info in res["matchedCode"].items():
+                print(f"  - {fpath}: {info}")
+        if res["matchedDocs"]:
+            print("\n[Documentos origen -> Enlaces salientes]")
+            for dpath, targets in res["matchedDocs"].items():
+                print(f"  - {dpath} -> {targets}")
+        if res["referencedBy"]:
+            print("\n[Referenciado por (Inbound)]")
+            for target, sources in res["referencedBy"].items():
+                print(f"  - {target} <- ({len(sources)}) {sources}")
+        return 0
 
     if args.check_drift:
         report = build_health_report()
@@ -744,9 +1002,11 @@ def main() -> int:
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
+        g_sum = manifest["graph"]["summary"]
         print(
             f"Generado {MANIFEST_OUTPUT.relative_to(REPO_ROOT).as_posix()} "
             f"({manifest['totalDocs']} docs, {manifest['totalDiagrams']} diagramas, "
+            f"graph={g_sum['packagesIndexed']} pkgs/{g_sum['codeFilesTagged']} code/{g_sum['totalEdges']} edges, "
             f"fingerprint={manifest['fingerprint']})"
         )
         return 0

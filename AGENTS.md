@@ -1,18 +1,21 @@
 # AGENTS.md — Guía de Contexto y Gobierno para Agentes (APP-Mecanografia)
 
-**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.2.1` · **Baseline Arquitectura:** `arch-v1.0.0`  
-**Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` + el sprint activo antes de modificar código.
+**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.3.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
+**Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` (incluye `"graph"` de relaciones) + el sprint activo antes de modificar código.
 
 ---
 
 ## 1. Mapa Rápido de Lectura (3 segundos de contexto)
-1. **Índice completo (docs y diagramas):** `docs/manifest.json`
+1. **Índice completo + Grafo de Contexto (docs, diagramas y relaciones):** `docs/manifest.json` (`--query-context <objetivo>`)
 2. **Plan Maestro (50 tareas `T-01`..`T-50`):** `docs/pm/plan-desarrollo-sprints.md`
-3. **Estado actual y Registro de Bugs:** `Fase 1 MVP cerrada (v1.0.0-mvp)` · Siguiente: `Fase 2 (T-38)` · `docs/pm/registro-bugs-fixes.md`
-4. **Fuente Contract-First (ley vertical):** `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml`, `contracts/schemas/session-dto.schema.json`
-5. **Inventario de variables y endpoints:** `docs/arquitectura/inventario-variables-contratos.md`
-6. **Decisiones (ADRs Google Cloud):** `docs/arquitectura/adr/ADR-0001` .. `ADR-0006`
-7. **SLOs y NFRs (Google SRE):** `docs/arquitectura/nfrs-slos.md`
+3. **Estado actual y Registro de Bugs:** `v2.1.0 cerrada (50/50 tareas = 100%)` · Siguiente: `Roadmap Post-v2.1.0 (Fases A–D)` · `docs/pm/registro-bugs-fixes.md` (`BUG-001`–`BUG-018`)
+4. **Matriz de Madurez (12 Disciplinas + Roadmap Fases A–D):** `docs/arquitectura/matriz-madurez-12-disciplinas.md`
+5. **Playbook, Runbook & Cookbook (`KB-001`–`KB-021`):** `docs/guias/engineering-playbook-runbook.md`
+6. **Diagnóstico de Context Engine (Nivel 2–4):** `docs/arquitectura/diagnostico-context-engine.md`
+7. **Fuente Contract-First (ley vertical):** `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml`, `contracts/schemas/session-dto.schema.json`
+8. **Inventario de variables y endpoints:** `docs/arquitectura/inventario-variables-contratos.md`
+9. **Decisiones (ADRs Google Cloud):** `docs/arquitectura/adr/ADR-0001` .. `ADR-0006`
+10. **SLOs y NFRs (Google SRE):** `docs/arquitectura/nfrs-slos.md`
 
 ---
 
@@ -73,9 +76,11 @@ Para ejecutar cualquier tarea `T-XX` con máxima precisión, usar esta ficha com
 > **Regla de entorno:** Todo corre dentro de la carpeta del proyecto usando `.venv\` (Python) y `node_modules\` (Node/npm), ambos ignorados en `.gitignore`.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/docs-server.py --port 8080     # Hub + Visor ELK + Inventario + Lector
-.\.venv\Scripts\python.exe scripts/sync-architecture.py --check   # Verifica sincronía SQL <-> ERD
-.\.venv\Scripts\python.exe scripts/validate-pm-docs.py            # Valida esquema 7 cols, SHAs Git y coherencia PM
+.\.venv\Scripts\python.exe scripts/docs-server.py --port 8080             # Hub + Visor ELK + Inventario + /api/context-graph
+.\.venv\Scripts\python.exe scripts/docs-server.py --check-drift --ci      # 16 reglas (11 Git + 5 Fitness Functions semánticas)
+.\.venv\Scripts\python.exe scripts/docs-server.py --query-context ADR-0001 # Consulta dirigida al grafo de contexto (Nivel 2)
+.\.venv\Scripts\python.exe scripts/sync-architecture.py --check           # Verifica sincronía SQL <-> ERD
+.\.venv\Scripts\python.exe scripts/validate-pm-docs.py                    # Valida esquema 7 cols, SHAs Git y coherencia PM
 npm run typecheck                                                 # Verifica tipos estrictos TS
 npm test                                                          # Ejecuta suite TDD de packages/*
 ```

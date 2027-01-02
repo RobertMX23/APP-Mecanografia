@@ -1,6 +1,6 @@
 {
-  "fingerprint": "bd6699db3d9dde95",
-  "generatedAt": "2027-01-02T17:19:42.585249+00:00",
+  "fingerprint": "863a5c0bd6aad197",
+  "generatedAt": "2027-01-02T17:28:22.172470+00:00",
   "totalDocs": 39,
   "totalDiagrams": 18,
   "docs": [
@@ -178,9 +178,9 @@
       "path": "docs/arquitectura/diagnostico-context-engine.md",
       "folder": "arquitectura",
       "label": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "status": "Baseline",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-02",
       "gitSha": "32179df",
       "diagramCount": 1
     },
@@ -231,7 +231,7 @@
       "version": "v1.1.0",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "b004127",
+      "gitSha": "b55a8ef",
       "diagramCount": 1
     },
     {
@@ -597,9 +597,9 @@
       "docLabel": "Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción",
       "docPath": "docs/arquitectura/diagnostico-context-engine.md",
       "folder": "arquitectura",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "docStatus": "Baseline",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-02",
       "title": "4. Ranking: Del Más Sencillo al Más Complejo de Implementar",
       "type": "flowchart",
       "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    R1[\"1. Token Optimization\\n(Muy Baja · 1-2 h)\"] --> R2[\"2. Targeted Retrieval\\n(Baja · 3-4 h)\"]\n    R2 --> R3[\"3. Conflict Resolution\\n(Media-Baja · 4-6 h)\"]\n    R3 --> R4[\"4. Data Governance\\n(Media · 1 día)\"]\n    R4 --> R5[\"5. Unified System Context\\n(Media-Alta · 2-3 días)\"]\n    R5 --> R6[\"6. Personalized Relevance\\n(Alta · 1-2 semanas)\"]"
@@ -630,5 +630,1558 @@
       "type": "flowchart",
       "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    E0[\"Etapa 0: Descubrimiento y ADRs (C4, NFRs, ATAM)\"] --> E1[\"Etapa 1: Contratos, Gobierno y CI (Contract-First)\"]\n    E1 --> E2[\"Etapa 2: Core Hexagonal Puro (0 DOM + TDD)\"]\n    E2 --> E3[\"Etapa 3: Producto Local-First y UX/UI (< 16 ms)\"]\n    E3 --> E4[\"Etapa 4: Backend API, OLTP ACID y Zero-Trust\"]\n    E4 --> E5[\"Etapa 5: Paridad Docker, Terraform IaC y E2E\"]\n    E5 --> E6[\"Etapa 6: Event-Driven, Data Pipelines y ML\"]\n    E6 --> E7[\"Etapa 7: Hardening, SRE y Operación Prod\"]"
     }
-  ]
+  ],
+  "graph": {
+    "summary": {
+      "packagesIndexed": 6,
+      "codeFilesTagged": 67,
+      "docsLinked": 18,
+      "referencedTargets": 87,
+      "totalEdges": 501
+    },
+    "packages": {
+      "packages/content-packs": {
+        "layer": "domain-content",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/analisis-exploratorio.md",
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ]
+      },
+      "packages/keyboard-layouts": {
+        "layer": "domain-core",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json",
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      },
+      "packages/typing-engine": {
+        "layer": "domain-core",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json",
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md",
+          "docs/arquitectura/diagramas/flujo-input-board-caret.md"
+        ]
+      },
+      "packages/typing-engine-wasm": {
+        "layer": "core-wasm",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json"
+        ]
+      },
+      "apps/desktop-tauri": {
+        "layer": "desktop-companion",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json"
+        ]
+      },
+      "apps/web": {
+        "layer": "presentation-client",
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md",
+          "docs/arquitectura/diagramas/flujo-input-board-caret.md",
+          "docs/arquitectura/diagramas/user-happy-path.md"
+        ]
+      }
+    },
+    "codeLinks": {
+      "packages/content-packs/src/catalog-loader.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/capsule.schema.json"
+        ],
+        "nfrs": [
+          "NFR-05"
+        ]
+      },
+      "packages/content-packs/src/index.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ]
+      },
+      "packages/content-packs/src/tracks/ai-era.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/content-packs/src/tracks/bilingue.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ]
+      },
+      "packages/content-packs/src/tracks/codigo.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/content-packs/src/tracks/progresivo.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/content-packs/src/types.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ],
+        "nfrs": [
+          "NFR-05"
+        ]
+      },
+      "packages/keyboard-layouts/src/fingers.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/keyboard-layouts/src/index.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      },
+      "packages/keyboard-layouts/src/logical.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/keyboard-layouts/src/physical.ts": {
+        "adrs": [
+          "ADR-0001"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      },
+      "packages/keyboard-layouts/src/types.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine/src/ghost.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/modelo-datos-erd.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine/src/index.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      },
+      "packages/typing-engine/src/integrity.ts": {
+        "adrs": [
+          "ADR-0005"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/seguridad-antifraude-iki.md"
+        ],
+        "nfrs": [
+          "NFR-07"
+        ]
+      },
+      "packages/typing-engine/src/metrics.ts": {
+        "adrs": [
+          "ADR-0001"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/dataflow-progreso-usuario.md"
+        ]
+      },
+      "packages/typing-engine/src/normalizer.ts": {
+        "adrs": [
+          "ADR-0001"
+        ]
+      },
+      "packages/typing-engine/src/ports.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ],
+        "nfrs": [
+          "NFR-01",
+          "NFR-05"
+        ]
+      },
+      "packages/typing-engine/src/session-engine.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine/src/types.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine-wasm/src/adapter.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine-wasm/src/engine.rs": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "packages/typing-engine-wasm/src/types.rs": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0005",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/session-dto.schema.json"
+        ]
+      },
+      "apps/web/e2e/latency.spec.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "apps/web/e2e/offline-sync.spec.ts": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "nfrs": [
+          "NFR-05"
+        ]
+      },
+      "apps/web/src/adapters/browser-clock.ts": {
+        "adrs": [
+          "ADR-0001"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "apps/web/src/adapters/dom-input.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/flujo-input-board-caret.md"
+        ]
+      },
+      "apps/web/src/adapters/firebase-auth.ts": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ]
+      },
+      "apps/web/src/adapters/http-sync.ts": {
+        "adrs": [
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ],
+        "nfrs": [
+          "NFR-05"
+        ]
+      },
+      "apps/web/src/adapters/indexeddb-storage.ts": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ],
+        "nfrs": [
+          "NFR-05"
+        ]
+      },
+      "apps/web/src/App.tsx": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "apps/web/src/arcade/arcade-engine.ts": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "apps/web/src/auth/entitlements.ts": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/user-happy-path.md"
+        ]
+      },
+      "apps/web/src/catalog.ts": {
+        "adrs": [
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/capsule.schema.json"
+        ]
+      },
+      "apps/web/src/components/AuthModal.tsx": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/user-happy-path.md"
+        ]
+      },
+      "apps/web/src/components/HandGuideOverlay.tsx": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "apps/web/src/components/LiveHud.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/dataflow-progreso-usuario.md"
+        ]
+      },
+      "apps/web/src/components/SessionSummary.tsx": {
+        "adrs": [
+          "ADR-0004",
+          "ADR-0005"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/user-happy-path.md"
+        ]
+      },
+      "apps/web/src/components/SidebarNav.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "apps/web/src/components/TopBar.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ]
+      },
+      "apps/web/src/components/TypingBoard.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/flujo-input-board-caret.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
+      "apps/web/src/components/VisualKeyboard.tsx": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      },
+      "apps/web/src/utils/linkedin.ts": {
+        "adrs": [
+          "ADR-0005"
+        ],
+        "nfrs": [
+          "NFR-08"
+        ]
+      },
+      "apps/web/src/views/ArcadeView.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/pm/sprint-07.md"
+        ]
+      },
+      "apps/web/src/views/BadgesView.tsx": {
+        "adrs": [
+          "ADR-0005"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ],
+        "nfrs": [
+          "NFR-07",
+          "NFR-08"
+        ]
+      },
+      "apps/web/src/views/HomeView.tsx": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "apps/web/src/views/LandingView.tsx": {
+        "adrs": [
+          "ADR-0002",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/user-happy-path.md"
+        ]
+      },
+      "apps/web/src/views/LibraryView.tsx": {
+        "adrs": [
+          "ADR-0006"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "apps/web/src/views/OrgAnalyticsView.tsx": {
+        "adrs": [
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ]
+      },
+      "apps/web/src/views/RoadmapView.tsx": {
+        "adrs": [
+          "ADR-0005"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "apps/web/src/views/StatsView.tsx": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/pm/sprint-03.5-catalogo-vistas.md"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/adapters_cdn.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/capsule.schema.json"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/adapters_olap.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ],
+        "nfrs": [
+          "NFR-08"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/adapters_postgres.py": {
+        "adrs": [
+          "ADR-0004"
+        ],
+        "contracts": [
+          "contracts/sql/001_init.sql"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/adapters_pubsub.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/bigram_analyzer.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "contracts/sql/001_init.sql"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/cli.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "nfrs": [
+          "NFR-08"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/domain.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "contracts/sql/001_init.sql"
+        ],
+        "nfrs": [
+          "NFR-08"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/news_curator.py": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/schemas/capsule.schema.json"
+        ]
+      },
+      "services/analytics-py/src/analytics_py/ports.py": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "contracts/sql/001_init.sql"
+        ]
+      },
+      "services/api-go/cmd/server/main.go": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0006"
+        ]
+      },
+      "services/api-go/internal/adapters/firebase_emulator_auth.go": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0006"
+        ]
+      },
+      "services/api-go/internal/adapters/pubsub_telemetry.go": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/inventario-variables-contratos.md"
+        ],
+        "nfrs": [
+          "NFR-08"
+        ]
+      },
+      "services/api-go/internal/cert/certifier.go": {
+        "adrs": [
+          "ADR-0005"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml",
+          "contracts/sql/001_init.sql"
+        ],
+        "nfrs": [
+          "NFR-07",
+          "NFR-08"
+        ]
+      },
+      "services/api-go/internal/domain/models.go": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ]
+      },
+      "services/api-go/internal/httpapi/server.go": {
+        "adrs": [
+          "ADR-0003",
+          "ADR-0004",
+          "ADR-0006"
+        ],
+        "contracts": [
+          "contracts/openapi/v1.yaml"
+        ]
+      },
+      "services/api-go/internal/ports/ports.go": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0003",
+          "ADR-0004"
+        ],
+        "contracts": [
+          "docs/arquitectura/diagramas/core-hexagonal-c4.md"
+        ]
+      }
+    },
+    "docLinks": {
+      "docs/analisis-exploratorio.md": [
+        "docs/arquitectura/diagramas/core-hexagonal-c4.md",
+        "docs/arquitectura/diagramas/flujo-input-board-caret.md",
+        "docs/arquitectura/inventario-variables-contratos.md",
+        "docs/pm/sprint-01.md"
+      ],
+      "docs/arquitectura/diagnostico-context-engine.md": [
+        "AGENTS.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/manifest.json",
+        "docs/pm/plan-desarrollo-sprints.md",
+        "docs/pm/registro-bugs-fixes.md",
+        "scripts/docs-server.py",
+        "scripts/sync-architecture.py"
+      ],
+      "docs/arquitectura/diagramas/modelo-datos-erd.md": [
+        "contracts/sql/001_init.sql"
+      ],
+      "docs/arquitectura/matriz-madurez-12-disciplinas.md": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy-gcp.yml",
+        "AGENTS.md",
+        "apps/desktop-tauri",
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/adapters/indexeddb-storage.ts",
+        "apps/web/src/arcade/arcade-engine.ts",
+        "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/styles.css",
+        "apps/web/src/views/ArcadeView.tsx",
+        "contracts/openapi/v1.yaml",
+        "contracts/sql/001_init.sql",
+        "docker-compose.yml",
+        "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
+        "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md",
+        "docs/arquitectura/adr/ADR-0006-monorepo-polistack-contract-first.md",
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/diagramas/dataflow-progreso-usuario.md",
+        "docs/arquitectura/diagramas/modelo-datos-erd.md",
+        "docs/arquitectura/diagramas/seguridad-antifraude-iki.md",
+        "docs/arquitectura/estandar-ui-ux.md",
+        "docs/arquitectura/nfrs-slos.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/plan-desarrollo-sprints.md",
+        "docs/pm/registro-bugs-fixes.md",
+        "infra/gcp/monitoring.tf",
+        "infra/gcp/pubsub.tf",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/tests/wasm-parity.test.ts",
+        "scripts/docs-server.py",
+        "scripts/test-db-auth-flow.py",
+        "scripts/validate-pm-docs.py",
+        "services/analytics-py/src/analytics_py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/iki_auditor.py",
+        "services/api-go/internal/cert/certifier.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/httpapi/server_test.go",
+        "services/api-go/internal/ports/ports.go",
+        "services/api-go/internal/repo/postgres.go"
+      ],
+      "docs/guias/engineering-playbook-runbook.md": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy-gcp.yml",
+        "AGENTS.md",
+        "apps/desktop-tauri",
+        "apps/web/e2e/offline-sync.spec.ts",
+        "apps/web/src/arcade/arcade-engine.ts",
+        "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/utils/linkedin.ts",
+        "apps/web/src/views/ArcadeView.tsx",
+        "apps/web/src/views/BadgesView.tsx",
+        "contracts/sql/001_init.sql",
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/diagramas/modelo-datos-erd.md",
+        "docs/arquitectura/estandar-ui-ux.md",
+        "packages/content-packs/catalog/noticias",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/tests/wasm-parity.test.ts",
+        "packages/typing-engine/src/ghost.ts",
+        "scripts/docs-server.py",
+        "scripts/sync-architecture.py",
+        "scripts/validate-pm-docs.py",
+        "services/analytics-py/README.md",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/iki_auditor.py",
+        "services/analytics-py/src/analytics_py/news_curator.py",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/cert/certifier.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/repo/postgres.go",
+        "services/api-go/internal/repo/sql_contract.go"
+      ],
+      "docs/pm/plan-desarrollo-sprints.md": [
+        "AGENTS.md",
+        "docs/pm/release-v1.0.0-mvp.md",
+        "docs/pm/sprint-01.md",
+        "docs/pm/sprint-02.5-ux-ui.md",
+        "docs/pm/sprint-02.md",
+        "docs/pm/sprint-03.5-catalogo-vistas.md",
+        "docs/pm/sprint-03.md",
+        "docs/pm/sprint-04.md",
+        "docs/pm/sprint-05.md",
+        "docs/pm/sprint-06.md",
+        "docs/pm/sprint-07.md",
+        "docs/pm/sprint-08.md"
+      ],
+      "docs/pm/registro-bugs-fixes.md": [
+        "AGENTS.md"
+      ],
+      "docs/pm/release-v1.0.0-mvp.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-01.md": [
+        "AGENTS.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-02.5-ux-ui.md": [
+        "AGENTS.md",
+        "docs/arquitectura/estandar-ui-ux.md",
+        "docs/pm/plan-desarrollo-sprints.md",
+        "docs/pm/registro-bugs-fixes.md"
+      ],
+      "docs/pm/sprint-02.md": [
+        "AGENTS.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-03.5-catalogo-vistas.md": [
+        "AGENTS.md",
+        "docs/arquitectura/estandar-ui-ux.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-03.md": [
+        "AGENTS.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-04.md": [
+        "AGENTS.md",
+        "docs/arquitectura/auditoria-atam-stress-test.md",
+        "docs/arquitectura/diagramas/cicd-despliegue-gcp.md",
+        "docs/arquitectura/nfrs-slos.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-05.md": [
+        "AGENTS.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-06.md": [
+        "AGENTS.md",
+        "contracts/openapi/v1.yaml",
+        "contracts/sql/001_init.sql",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-07.md": [
+        "AGENTS.md",
+        "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md",
+        "docs/arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md",
+        "docs/arquitectura/estandar-ui-ux.md",
+        "docs/pm/plan-desarrollo-sprints.md",
+        "packages/typing-engine-wasm/tests/wasm-parity.test.ts"
+      ],
+      "docs/pm/sprint-08.md": [
+        "AGENTS.md",
+        "contracts/openapi/v1.yaml",
+        "contracts/sql/001_init.sql",
+        "docs/arquitectura/diagramas/modelo-datos-erd.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ]
+    },
+    "referencedBy": {
+      ".github/workflows/ci.yml": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      ".github/workflows/deploy-gcp.yml": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "ADR-0001": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/browser-clock.ts",
+        "apps/web/src/adapters/dom-input.ts",
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/VisualKeyboard.tsx",
+        "packages/content-packs",
+        "packages/content-packs/src/catalog-loader.ts",
+        "packages/content-packs/src/index.ts",
+        "packages/content-packs/src/tracks/ai-era.ts",
+        "packages/content-packs/src/tracks/bilingue.ts",
+        "packages/content-packs/src/tracks/codigo.ts",
+        "packages/content-packs/src/tracks/progresivo.ts",
+        "packages/content-packs/src/types.ts",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/fingers.ts",
+        "packages/keyboard-layouts/src/index.ts",
+        "packages/keyboard-layouts/src/logical.ts",
+        "packages/keyboard-layouts/src/physical.ts",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/ghost.ts",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/metrics.ts",
+        "packages/typing-engine/src/normalizer.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "ADR-0002": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/dom-input.ts",
+        "apps/web/src/arcade/arcade-engine.ts",
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/LiveHud.tsx",
+        "apps/web/src/components/SidebarNav.tsx",
+        "apps/web/src/components/TopBar.tsx",
+        "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/components/VisualKeyboard.tsx",
+        "apps/web/src/views/ArcadeView.tsx",
+        "apps/web/src/views/HomeView.tsx",
+        "apps/web/src/views/LandingView.tsx",
+        "packages/typing-engine/src/ghost.ts"
+      ],
+      "ADR-0003": [
+        "apps/web/src/adapters/firebase-auth.ts",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/adapters_pubsub.py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/cli.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/analytics-py/src/analytics_py/news_curator.py",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/firebase_emulator_auth.go",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "ADR-0004": [
+        "apps/web",
+        "apps/web/e2e/offline-sync.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/firebase-auth.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/adapters/indexeddb-storage.ts",
+        "apps/web/src/auth/entitlements.ts",
+        "apps/web/src/components/AuthModal.tsx",
+        "apps/web/src/components/SessionSummary.tsx",
+        "apps/web/src/views/LandingView.tsx",
+        "apps/web/src/views/OrgAnalyticsView.tsx",
+        "apps/web/src/views/StatsView.tsx",
+        "packages/content-packs",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/adapters_postgres.py",
+        "services/analytics-py/src/analytics_py/adapters_pubsub.py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/cli.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "ADR-0005": [
+        "apps/web/src/components/SessionSummary.tsx",
+        "apps/web/src/utils/linkedin.ts",
+        "apps/web/src/views/BadgesView.tsx",
+        "apps/web/src/views/RoadmapView.tsx",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/integrity.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/api-go/internal/cert/certifier.go"
+      ],
+      "ADR-0006": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/firebase-auth.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/catalog.ts",
+        "apps/web/src/views/LibraryView.tsx",
+        "apps/web/src/views/OrgAnalyticsView.tsx",
+        "packages/content-packs",
+        "packages/content-packs/src/catalog-loader.ts",
+        "packages/content-packs/src/index.ts",
+        "packages/content-packs/src/tracks/bilingue.ts",
+        "packages/content-packs/src/types.ts",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/index.ts",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/news_curator.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/firebase_emulator_auth.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go"
+      ],
+      "AGENTS.md": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/plan-desarrollo-sprints.md",
+        "docs/pm/registro-bugs-fixes.md",
+        "docs/pm/sprint-01.md",
+        "docs/pm/sprint-02.5-ux-ui.md",
+        "docs/pm/sprint-02.md",
+        "docs/pm/sprint-03.5-catalogo-vistas.md",
+        "docs/pm/sprint-03.md",
+        "docs/pm/sprint-04.md",
+        "docs/pm/sprint-05.md",
+        "docs/pm/sprint-06.md",
+        "docs/pm/sprint-07.md",
+        "docs/pm/sprint-08.md"
+      ],
+      "NFR-01": [
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/adapters/browser-clock.ts",
+        "apps/web/src/arcade/arcade-engine.ts",
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/TypingBoard.tsx",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine/src/ghost.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts"
+      ],
+      "NFR-05": [
+        "apps/web/e2e/offline-sync.spec.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/adapters/indexeddb-storage.ts",
+        "packages/content-packs/src/catalog-loader.ts",
+        "packages/content-packs/src/types.ts",
+        "packages/typing-engine/src/ports.ts"
+      ],
+      "NFR-07": [
+        "apps/web/src/views/BadgesView.tsx",
+        "packages/typing-engine/src/integrity.ts",
+        "services/api-go/internal/cert/certifier.go"
+      ],
+      "NFR-08": [
+        "apps/web/src/utils/linkedin.ts",
+        "apps/web/src/views/BadgesView.tsx",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/cli.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/cert/certifier.go"
+      ],
+      "apps/desktop-tauri": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/e2e/latency.spec.ts": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "apps/web/e2e/offline-sync.spec.ts": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/adapters/indexeddb-storage.ts": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "apps/web/src/arcade/arcade-engine.ts": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/components/TypingBoard.tsx": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/styles.css": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "apps/web/src/utils/linkedin.ts": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/views/ArcadeView.tsx": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/views/BadgesView.tsx": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "contracts/openapi/v1.yaml": [
+        "apps/web/src/adapters/firebase-auth.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/views/BadgesView.tsx",
+        "apps/web/src/views/OrgAnalyticsView.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/pm/sprint-06.md",
+        "docs/pm/sprint-08.md",
+        "services/api-go/internal/cert/certifier.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go"
+      ],
+      "contracts/schemas/capsule.schema.json": [
+        "apps/web/src/catalog.ts",
+        "packages/content-packs/src/catalog-loader.ts",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/news_curator.py"
+      ],
+      "contracts/schemas/session-dto.schema.json": [
+        "apps/desktop-tauri",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/types.ts"
+      ],
+      "contracts/sql/001_init.sql": [
+        "docs/arquitectura/diagramas/modelo-datos-erd.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/sprint-06.md",
+        "docs/pm/sprint-08.md",
+        "services/analytics-py/src/analytics_py/adapters_postgres.py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/internal/cert/certifier.go"
+      ],
+      "docker-compose.yml": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "docs/analisis-exploratorio.md": [
+        "packages/content-packs"
+      ],
+      "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/browser-clock.ts",
+        "apps/web/src/adapters/dom-input.ts",
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/VisualKeyboard.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/pm/sprint-07.md",
+        "packages/content-packs",
+        "packages/content-packs/src/catalog-loader.ts",
+        "packages/content-packs/src/index.ts",
+        "packages/content-packs/src/tracks/ai-era.ts",
+        "packages/content-packs/src/tracks/bilingue.ts",
+        "packages/content-packs/src/tracks/codigo.ts",
+        "packages/content-packs/src/tracks/progresivo.ts",
+        "packages/content-packs/src/types.ts",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/fingers.ts",
+        "packages/keyboard-layouts/src/index.ts",
+        "packages/keyboard-layouts/src/logical.ts",
+        "packages/keyboard-layouts/src/physical.ts",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/ghost.ts",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/metrics.ts",
+        "packages/typing-engine/src/normalizer.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "docs/arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/e2e/latency.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/dom-input.ts",
+        "apps/web/src/arcade/arcade-engine.ts",
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/LiveHud.tsx",
+        "apps/web/src/components/SidebarNav.tsx",
+        "apps/web/src/components/TopBar.tsx",
+        "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/components/VisualKeyboard.tsx",
+        "apps/web/src/views/ArcadeView.tsx",
+        "apps/web/src/views/HomeView.tsx",
+        "apps/web/src/views/LandingView.tsx",
+        "docs/pm/sprint-07.md",
+        "packages/typing-engine/src/ghost.ts"
+      ],
+      "docs/arquitectura/adr/ADR-0003-backend-polistack-go-python-gcp.md": [
+        "apps/web/src/adapters/firebase-auth.ts",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/adapters_pubsub.py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/cli.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/analytics-py/src/analytics_py/news_curator.py",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/firebase_emulator_auth.go",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "docs/arquitectura/adr/ADR-0004-estrategia-datos-polistack-gcp.md": [
+        "apps/web",
+        "apps/web/e2e/offline-sync.spec.ts",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/firebase-auth.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/adapters/indexeddb-storage.ts",
+        "apps/web/src/auth/entitlements.ts",
+        "apps/web/src/components/AuthModal.tsx",
+        "apps/web/src/components/SessionSummary.tsx",
+        "apps/web/src/views/LandingView.tsx",
+        "apps/web/src/views/OrgAnalyticsView.tsx",
+        "apps/web/src/views/StatsView.tsx",
+        "packages/content-packs",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/adapters_postgres.py",
+        "services/analytics-py/src/analytics_py/adapters_pubsub.py",
+        "services/analytics-py/src/analytics_py/bigram_analyzer.py",
+        "services/analytics-py/src/analytics_py/cli.py",
+        "services/analytics-py/src/analytics_py/domain.py",
+        "services/analytics-py/src/analytics_py/ports.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/pubsub_telemetry.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "docs/arquitectura/adr/ADR-0005-certificacion-open-badges-antifraude-iki.md": [
+        "apps/web/src/components/SessionSummary.tsx",
+        "apps/web/src/utils/linkedin.ts",
+        "apps/web/src/views/BadgesView.tsx",
+        "apps/web/src/views/RoadmapView.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/integrity.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/api-go/internal/cert/certifier.go"
+      ],
+      "docs/arquitectura/adr/ADR-0006-monorepo-polistack-contract-first.md": [
+        "apps/desktop-tauri",
+        "apps/web",
+        "apps/web/src/App.tsx",
+        "apps/web/src/adapters/firebase-auth.ts",
+        "apps/web/src/adapters/http-sync.ts",
+        "apps/web/src/catalog.ts",
+        "apps/web/src/views/LibraryView.tsx",
+        "apps/web/src/views/OrgAnalyticsView.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "packages/content-packs",
+        "packages/content-packs/src/catalog-loader.ts",
+        "packages/content-packs/src/index.ts",
+        "packages/content-packs/src/tracks/bilingue.ts",
+        "packages/content-packs/src/types.ts",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/index.ts",
+        "packages/keyboard-layouts/src/types.ts",
+        "packages/typing-engine",
+        "packages/typing-engine-wasm",
+        "packages/typing-engine-wasm/src/adapter.ts",
+        "packages/typing-engine-wasm/src/engine.rs",
+        "packages/typing-engine-wasm/src/types.rs",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "packages/typing-engine/src/types.ts",
+        "services/analytics-py/src/analytics_py/adapters_cdn.py",
+        "services/analytics-py/src/analytics_py/news_curator.py",
+        "services/api-go/cmd/server/main.go",
+        "services/api-go/internal/adapters/firebase_emulator_auth.go",
+        "services/api-go/internal/domain/models.go",
+        "services/api-go/internal/httpapi/server.go"
+      ],
+      "docs/arquitectura/auditoria-atam-stress-test.md": [
+        "docs/pm/sprint-04.md"
+      ],
+      "docs/arquitectura/diagnostico-context-engine.md": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "docs/arquitectura/diagramas/cicd-despliegue-gcp.md": [
+        "docs/pm/sprint-04.md"
+      ],
+      "docs/arquitectura/diagramas/core-hexagonal-c4.md": [
+        "apps/web",
+        "apps/web/src/adapters/browser-clock.ts",
+        "apps/web/src/adapters/indexeddb-storage.ts",
+        "apps/web/src/components/VisualKeyboard.tsx",
+        "docs/analisis-exploratorio.md",
+        "packages/keyboard-layouts",
+        "packages/keyboard-layouts/src/index.ts",
+        "packages/keyboard-layouts/src/physical.ts",
+        "packages/typing-engine",
+        "packages/typing-engine/src/index.ts",
+        "packages/typing-engine/src/ports.ts",
+        "packages/typing-engine/src/session-engine.ts",
+        "services/api-go/internal/ports/ports.go"
+      ],
+      "docs/arquitectura/diagramas/dataflow-progreso-usuario.md": [
+        "apps/web/src/components/LiveHud.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "packages/typing-engine/src/metrics.ts"
+      ],
+      "docs/arquitectura/diagramas/flujo-input-board-caret.md": [
+        "apps/web",
+        "apps/web/src/adapters/dom-input.ts",
+        "apps/web/src/components/TypingBoard.tsx",
+        "docs/analisis-exploratorio.md",
+        "packages/typing-engine"
+      ],
+      "docs/arquitectura/diagramas/modelo-datos-erd.md": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/sprint-08.md",
+        "packages/typing-engine/src/ghost.ts"
+      ],
+      "docs/arquitectura/diagramas/seguridad-antifraude-iki.md": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "packages/typing-engine/src/integrity.ts"
+      ],
+      "docs/arquitectura/diagramas/user-happy-path.md": [
+        "apps/web",
+        "apps/web/src/auth/entitlements.ts",
+        "apps/web/src/components/AuthModal.tsx",
+        "apps/web/src/components/SessionSummary.tsx",
+        "apps/web/src/views/LandingView.tsx"
+      ],
+      "docs/arquitectura/estandar-ui-ux.md": [
+        "apps/web/src/components/HandGuideOverlay.tsx",
+        "apps/web/src/components/TopBar.tsx",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/sprint-02.5-ux-ui.md",
+        "docs/pm/sprint-03.5-catalogo-vistas.md",
+        "docs/pm/sprint-07.md"
+      ],
+      "docs/arquitectura/inventario-variables-contratos.md": [
+        "docs/analisis-exploratorio.md",
+        "packages/content-packs",
+        "packages/content-packs/src/index.ts",
+        "packages/content-packs/src/types.ts",
+        "services/analytics-py/src/analytics_py/adapters_olap.py",
+        "services/analytics-py/src/analytics_py/adapters_pubsub.py",
+        "services/api-go/internal/adapters/pubsub_telemetry.go"
+      ],
+      "docs/arquitectura/matriz-madurez-12-disciplinas.md": [
+        "docs/arquitectura/diagnostico-context-engine.md"
+      ],
+      "docs/arquitectura/nfrs-slos.md": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/pm/sprint-04.md"
+      ],
+      "docs/guias/engineering-playbook-runbook.md": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "docs/manifest.json": [
+        "docs/arquitectura/diagnostico-context-engine.md"
+      ],
+      "docs/pm/plan-desarrollo-sprints.md": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/pm/release-v1.0.0-mvp.md",
+        "docs/pm/sprint-01.md",
+        "docs/pm/sprint-02.5-ux-ui.md",
+        "docs/pm/sprint-02.md",
+        "docs/pm/sprint-03.5-catalogo-vistas.md",
+        "docs/pm/sprint-03.md",
+        "docs/pm/sprint-04.md",
+        "docs/pm/sprint-05.md",
+        "docs/pm/sprint-06.md",
+        "docs/pm/sprint-07.md",
+        "docs/pm/sprint-08.md"
+      ],
+      "docs/pm/registro-bugs-fixes.md": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/pm/sprint-02.5-ux-ui.md"
+      ],
+      "docs/pm/release-v1.0.0-mvp.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-01.md": [
+        "docs/analisis-exploratorio.md",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-02.5-ux-ui.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-02.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-03.5-catalogo-vistas.md": [
+        "apps/web/src/App.tsx",
+        "apps/web/src/components/SidebarNav.tsx",
+        "apps/web/src/views/HomeView.tsx",
+        "apps/web/src/views/LibraryView.tsx",
+        "apps/web/src/views/RoadmapView.tsx",
+        "apps/web/src/views/StatsView.tsx",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-03.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-04.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-05.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-06.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-07.md": [
+        "apps/web/src/views/ArcadeView.tsx",
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "docs/pm/sprint-08.md": [
+        "docs/pm/plan-desarrollo-sprints.md"
+      ],
+      "infra/gcp/monitoring.tf": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "infra/gcp/pubsub.tf": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "packages/content-packs/catalog/noticias": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "packages/typing-engine-wasm": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "packages/typing-engine-wasm/src/adapter.ts": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "packages/typing-engine-wasm/tests/wasm-parity.test.ts": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md",
+        "docs/pm/sprint-07.md"
+      ],
+      "packages/typing-engine/src/ghost.ts": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "scripts/docs-server.py": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "scripts/sync-architecture.py": [
+        "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "scripts/test-db-auth-flow.py": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "scripts/validate-pm-docs.py": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/analytics-py/README.md": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/analytics-py/src/analytics_py": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "services/analytics-py/src/analytics_py/adapters_cdn.py": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/analytics-py/src/analytics_py/bigram_analyzer.py": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "services/analytics-py/src/analytics_py/iki_auditor.py": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/analytics-py/src/analytics_py/news_curator.py": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/api-go/internal/adapters/pubsub_telemetry.go": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/api-go/internal/cert/certifier.go": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/api-go/internal/httpapi/server.go": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/api-go/internal/httpapi/server_test.go": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "services/api-go/internal/ports/ports.go": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
+      "services/api-go/internal/repo/postgres.go": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "services/api-go/internal/repo/sql_contract.go": [
+        "docs/guias/engineering-playbook-runbook.md"
+      ]
+    }
+  }
 }

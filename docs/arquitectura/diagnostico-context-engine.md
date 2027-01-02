@@ -1,11 +1,11 @@
 # Diagnóstico de Context Engine (6 Requisitos) y Roadmap de Adopción
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.1.0`  
+**Versión:** `v1.2.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md)
+**Última actualización:** `2027-01-02`  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.3.0`) · **Matriz de Madurez:** [matriz-madurez-12-disciplinas.md](./matriz-madurez-12-disciplinas.md)
 
 ---
 
@@ -17,10 +17,11 @@ Evaluar el estado actual del sistema de planeación y contexto (*Docs-as-Code + 
 ## 2. Estado Actual de Herramientas de Planeación
 1. **Capa de Repositorio (*Docs-as-Code* versionado en Git):**
    * Plan Maestro Scrum/Kanban de 4 niveles: [plan-desarrollo-sprints.md](../pm/plan-desarrollo-sprints.md) (`T-01`..`T-50`, WIP ≤ 2).
-   * Sprints incrementales: `docs/pm/sprint-01`..`sprint-04`, `sprint-02.5-ux-ui.md`, `sprint-03.5-catalogo-vistas.md`.
-   * Bitácora de defectos IEEE 1044: [registro-bugs-fixes.md](../pm/registro-bugs-fixes.md) (`BUG-001`..`BUG-012` con commit SHA y test de regresión).
+   * Sprints incrementales: `docs/pm/sprint-01`..`sprint-08`, `sprint-02.5-ux-ui.md`, `sprint-03.5-catalogo-vistas.md` (`50/50` tareas cerradas en `v2.1.0`).
+   * Bitácora de defectos IEEE 1044: [registro-bugs-fixes.md](../pm/registro-bugs-fixes.md) (`BUG-001`..`BUG-018` con commit SHA y test de regresión).
+   * Conocimiento y auditoría: [engineering-playbook-runbook.md](../guias/engineering-playbook-runbook.md) (`KB-001`–`KB-021`) y [matriz-madurez-12-disciplinas.md](./matriz-madurez-12-disciplinas.md).
    * Gobierno técnico: [AGENTS.md](../../AGENTS.md), `contracts/` (*Contract-First*), `docs/arquitectura/adr/ADR-0001`..`ADR-0006`.
-   * Hub visual y Monitor de Drift Git: [docs-server.py](../../scripts/docs-server.py) (`http://localhost:8080/docs/`) + [manifest.json](../manifest.json) + [sync-architecture.py](../../scripts/sync-architecture.py).
+   * Hub visual, Grafo de Contexto y Monitor de Drift Git: [docs-server.py](../../scripts/docs-server.py) (`http://localhost:8080/docs/`, `/api/context-graph`, `--query-context`, `--check-drift --ci`) + [manifest.json](../manifest.json) + [sync-architecture.py](../../scripts/sync-architecture.py).
 2. **Capa de Agente (Antigravity):**
    * Comandos nativos: `/plan`, `/grill-me`, `/boost`, `/compact`, `/learn`.
    * Integraciones externas opcionales (no activadas hoy): GitHub Issues, Linear, Notion.
@@ -32,10 +33,10 @@ Evaluar el estado actual del sistema de planeación y contexto (*Docs-as-Code + 
 | # | Requisito | Estado Actual | Qué tenemos hoy | Brecha actual |
 | :-: | :--- | :---: | :--- | :--- |
 | 1 | **Unified system context**<br>*(Unificar señales de todas las fuentes antes de entregarlas al agente)* | 🟡 **Parcial** | `AGENTS.md` + `docs/manifest.json` + `GET /api/docs-health` (código + docs + Git local). | No agrega señales externas (PRs/Issues de GitHub, CI runs, logs de producción GCP, tableros externos). |
-| 2 | **Targeted retrieval**<br>*(Recuperar solo lo necesario desde un grafo)* | 🟡 **Parcial** | Mapa de 3 segundos en `AGENTS.md` y punteros `@adr` / `@contract` / `"x-architecture"`. | La selección de archivos es manual/guiada por reglas; falta un grafo consultable (`code ↔ ADR ↔ contract ↔ test`). |
-| 3 | **Token optimization**<br>*(Contexto rankeado y comprimido, sin desperdicio)* | 🟢 **Alto** | Fichas compactas (*Agent-Ready Task Spec*), lecturas por rango de líneas, `manifest.json` ligero. | Falta un generador automático de *context pack* por tarea `T-XX` con presupuesto fijo de tokens. |
-| 4 | **Conflict Resolution**<br>*(Recencia + autoridad resuelven contradicciones automáticamente)* | 🟢 **Alto** | Jerarquía de autoridad explícita (`contracts/` > ADRs `Accepted` > `Superseded` > código) + recencia por Git SHA (`--check-drift` y `sync-architecture.py`). | Detecta y reporta drift automáticamente, pero la resolución/actualización documental sigue siendo asistida. |
-| 5 | **Data governance**<br>*(Permisos y políticas aplicados automáticamente)* | 🟡 **Parcial** | Reglas en `AGENTS.md`, checks CI (`0` DOM en `packages/*`, `0` PII/tokens `NFR-08`, sync SQL↔ERD) y RBAC en app (`entitlements.ts`). | No existe control de acceso por rol sobre fuentes de contexto (ACLs multi-equipo / multi-sistema). |
+| 2 | **Targeted retrieval**<br>*(Recuperar solo lo necesario desde un grafo)* | 🟢 **Implementado** | Grafo determinista `"graph"` en `docs/manifest.json` (`x-architecture` + `@adr/@contract/@nfr` + enlaces `.md` + índice inverso `referencedBy`), endpoint `GET /api/context-graph?q=...` y CLI `--query-context`. | Extender con vista visual interactiva del grafo en el Docs Hub si el equipo crece. |
+| 3 | **Token optimization**<br>*(Contexto rankeado y comprimido, sin desperdicio)* | 🟢 **Alto** | Fichas compactas (*Agent-Ready Task Spec*), lecturas por rango de líneas, `manifest.json` ligero y `--query-context` puntual. | Falta un empaquetador `--pack-context T-XX` con presupuesto fijo de tokens. |
+| 4 | **Conflict Resolution**<br>*(Recencia + autoridad resuelven contradicciones automáticamente)* | 🟢 **Implementado** | Jerarquía explícita (`contracts/` > ADRs `Accepted` > código) + **16 reglas activas** en `ci.yml` (`--check-drift --ci`: 11 Git + 5 Fitness Functions semánticas `OpenAPI↔Go`, `EnvVars`, `0-DOM`, cobertura `10/10` módulos, `validate-pm-docs.py`). | Pesos de autoridad declarativos (`docs/context-policy.json`) para resolución automática en multi-repo. |
+| 5 | **Data governance**<br>*(Permisos y políticas aplicados automáticamente)* | 🟢 **Alto (Base CI)** | Reglas en `AGENTS.md`, checks CI automáticos (`0` DOM en `packages/*`, `0` PII/tokens `NFR-08`, sync SQL↔ERD, RBAC `403` multi-tenant). | Sumar `gitleaks` + `trivy` en CI (Fase A) y ACLs por rol sobre fuentes externas de contexto. |
 | 6 | **Personalized relevance**<br>*(Acotado a repos, equipo e historial de trabajo)* | 🟡 **Parcial** | Contexto acotado a `APP-Mecanografia`, historial de sprints/bugs y entorno local (Windows + `.venv` + Docker). | No hay memoria estructurada persistente por desarrollador/equipo entre múltiples repositorios y sesiones largas. |
 
 ---
@@ -99,9 +100,9 @@ flowchart LR
 
 ---
 
-## 5. Mapa de 11 Disciplinas y Tendencias Frontier en `APP-Mecanografia`
+## 5. Mapa de 12 Disciplinas y Tendencias Frontier en `APP-Mecanografia`
 
-Al escalar `APP-Mecanografia` más allá de un prototipo, el proyecto ya opera sobre **11 disciplinas técnicas diferenciadas** con bugs, estándares y validaciones propias. Esto obliga a diseñar el contexto y la planeación **por dominio/disciplina**, no como un bloque plano.
+Al completar las 4 fases (`v2.1.0`, `50/50` tareas), el proyecto opera sobre **12 disciplinas técnicas diferenciadas** (auditadas con escalas oficiales de industria en [matriz-madurez-12-disciplinas.md](./matriz-madurez-12-disciplinas.md)). Esto obliga a diseñar el contexto y la planeación **por dominio/disciplina**, no como un bloque plano.
 
 ### 5.1 Tendencias *Frontier* Aplicadas (con matices modernos)
 1. **Contract-First / API-First (`OpenAPI`, `JSON Schema`, `Google AIP-148`):** Base verificable tanto para humanos como para agentes de IA y pipelines CI.
@@ -113,24 +114,25 @@ Al escalar `APP-Mecanografia` más allá de un prototipo, el proyecto ya opera s
 4. **Zero-Trust + Provenance Criptográfica:** JWT en cada petición, RBAC/Entitlements, `0` PII/tokens en logs (`NFR-08`), validación estadística IKI y firma `Ed25519` (Open Badges 3.0).
 5. **Spec-Driven / Context Engineering:** Contratos, ADRs, tests automatizados y Monitor de Drift Git actúan como sistema inmune entre disciplinas.
 
-### 5.2 Matriz de 11 Disciplinas Activas
+### 5.2 Matriz de 12 Disciplinas Activas
 
 | # | Disciplina | Dónde vive en el proyecto | Patrón / Tendencia *Frontier* aplicada | Estado actual |
 | :-: | :--- | :--- | :--- | :---: |
-| **1** | **Architecture & Governance (ADRs / Docs-as-Code)** | `AGENTS.md`, `docs/arquitectura/adr/`, `contracts/`, `scripts/docs-server.py` | **Contract-First + Living Docs + Git Drift Monitor** | 🟢 Activo (`arch-v1.0.0`) |
-| **2** | **UX / UI Engineering & Design Systems** | `docs/arquitectura/estandar-ui-ux.md`, `apps/web/src/styles.css`, `HandGuideOverlay.tsx`, `VisualKeyboard.tsx` | **Material 3 / WCAG 2.1 AA**, geometría `15.0u` ANSI/ISO/JIS, SVG animado sin dependencias | 🟢 Activo (`v1.0.7`) |
-| **3** | **Frontend Engineering (Local-First)** | `apps/web/`, `packages/typing-engine/`, `packages/keyboard-layouts/` | **Local-First (`< 16 ms` P99)**, reactividad granular (SolidJS), **Hexagonal Core (0 DOM)**, `IndexedDB` + offline sync | 🟢 Activo (MVP) |
-| **4** | **Backend & API Engineering** | `services/api-go/`, `contracts/openapi/v1.yaml` | **Google AIP-148**, Go distroless (`14 MB`), idempotencia (`ON CONFLICT DO NOTHING`), logging JSON estructurado | 🟢 Activo (MVP) |
-| **5** | **Database Engineering (OLTP)** | `contracts/sql/001_init.sql`, `services/api-go/internal/repo/postgres.go` | **PostgreSQL 16 ACID**, integridad referencial, transacciones `merge-guest`, sync automático SQL ↔ ERD | 🟢 Activo (MVP) |
-| **6** | **Data Architecture & Data Pipelines (OLAP / EDA)** | `docs/arquitectura/diagramas/dataflow-progreso-usuario.md`, `services/analytics-py/` *(Fase 2)* | **Event-Driven (Pub/Sub → BigQuery)**, separación estricta **OLTP (Cloud SQL) vs. OLAP (BigQuery)** | 🟡 Diseñado → Fase 2 (`T-38`–`T-40`) |
-| **7** | **Machine Learning & Adaptive Pedagogy** | `ADR-0002`, `services/analytics-py/` *(Fase 2/3)*, motor IKI en `typing-engine` | **Detección de anomalías IKI** (anti-bot estadístico) + **práctica adaptativa** (teclas débiles / bigramas lentos) | 🟡 Base IKI lista → Fase 2/3 (`T-39`, `T-41`) |
-| **8** | **Cybersecurity & Anti-Cheat** | `ADR-0004`, `ADR-0005`, `entitlements.ts`, `auth.go`, `NFR-08` | **Zero-Trust JWT**, RBAC/Entitlements, **0 PII/tokens en logs**, aislamiento multi-tenant, **firma Ed25519** + reto atómico `409` | 🟢 Base activa · Ed25519 en Fase 2 (`T-43`) |
-| **9** | **Cloud Engineering & DevOps (FinOps / IaC)** | `infra/gcp/*.tf`, `docker-compose.yml`, `.github/workflows/` | **IaC (Terraform)**, **Serverless Scale-to-Zero** (`Cloud Run min-instances=0`), Cloud CDN, **FinOps** (alertas de billing) | 🟢 Activo (IaC + Docker local) |
-| **10** | **QA, SRE & Observability** | `vitest`, Playwright `e2e/`, `scripts/test-db-auth-flow.py`, `docs/arquitectura/nfrs-slos.md`, `monitoring.tf` | **Google SRE (SLOs/Error Budgets)**, pirámide completa (Unit + Integration DB/Auth + E2E latency + Smoke test) | 🟢 Activo (MVP) |
-| **11** | **Product & Program Management** | `docs/pm/plan-desarrollo-sprints.md`, `docs/pm/registro-bugs-fixes.md` | **Scrum Vertical Slicing + Kanban (WIP ≤ 2) + IEEE 1044** | 🟢 Activo (`37/50` tareas) |
+| **1** | **Architecture & Governance (ADRs / Docs-as-Code)** | `AGENTS.md`, `docs/arquitectura/adr/`, `contracts/`, `scripts/docs-server.py` | **Contract-First + Living Docs + 16 Fitness Functions + Grafo `"graph"`** | 🟢 Activo (`v2.1.0`) |
+| **2** | **UX / UI Engineering & Design Systems** | `docs/arquitectura/estandar-ui-ux.md`, `apps/web/src/styles.css`, `HandGuideOverlay.tsx`, `VisualKeyboard.tsx` | **Material 3 / WCAG 2.1 AA**, geometría `15.0u` ANSI/ISO/JIS, SVG animado sin dependencias | 🟢 Activo (`v1.0.19`) |
+| **3** | **Frontend Engineering (Local-First)** | `apps/web/`, `packages/typing-engine/`, `packages/keyboard-layouts/` | **Local-First (`< 16 ms` P99)**, reactividad granular (SolidJS), **Hexagonal Core (0 DOM)**, `IndexedDB` + Ghost + Canvas 2D | 🟢 Activo (`v2.1.0`) |
+| **4** | **Backend & API Engineering** | `services/api-go/`, `contracts/openapi/v1.yaml` | **Google AIP-148**, Go distroless (`14 MB`), `14/14` rutas paridad OpenAPI, idempotencia y RBAC multi-tenant | 🟢 Activo (`v2.1.0`) |
+| **5** | **Database Engineering (OLTP)** | `contracts/sql/001_init.sql`, `services/api-go/internal/repo/postgres.go` | **PostgreSQL 16 ACID** (`10` tablas), transacciones `merge-guest`, consumo atómico `409`, sync automático SQL ↔ ERD | 🟢 Activo (`v2.1.0`) |
+| **6** | **Data Architecture & Data Pipelines (OLAP / EDA)** | `docs/arquitectura/diagramas/dataflow-progreso-usuario.md`, `services/analytics-py/` | **Event-Driven (Pub/Sub → BigQuery)**, separación estricta **OLTP (Cloud SQL) vs. OLAP (BigQuery)** | 🟢 Activo (`T-38`–`T-40`) |
+| **7** | **Machine Learning & Adaptive Pedagogy** | `ADR-0002`, `services/analytics-py/`, `arcade-engine.ts` | **Auditoría IKI (`iki_auditor.py`)** + **EMA bigramas** + **SRS / `Tier 1–5`** (MLOps `0.5 → 2` en Fase D) | 🟢 Base activa (`MLOps 0.5/2`) |
+| **8** | **Cybersecurity & Anti-Cheat** | `ADR-0004`, `ADR-0005`, `certifier.go`, `auth.go`, `NFR-08` | **Zero-Trust JWT**, RBAC `403`, **0 PII/tokens en logs**, **firma Ed25519** (Open Badges 3.0) + reto atómico `409` | 🟢 Activo (`OWASP L2`) |
+| **9** | **Cloud Engineering & DevOps (FinOps / IaC)** | `infra/gcp/*.tf`, `docker-compose.yml`, `.github/workflows/` | **IaC (Terraform)**, **Serverless Scale-to-Zero** (`Cloud Run min-instances=0`), Cloud CDN, **FinOps**, paridad local 1:1 | 🟢 Activo (`Software Factory 4/5`) |
+| **10** | **QA, SRE & Observability** | `vitest` (`51/51`), Go (`14/14`), pytest (`10/10`), Rust (`4/4`), Playwright `e2e/`, `nfrs-slos.md`, `monitoring.tf` | **Google SRE (SLOs/Error Budgets)**, pirámide completa + pruebas *lockstep* diferenciales TS ↔ WASM | 🟢 Activo (`v2.1.0`) |
+| **11** | **Product & Program Management** | `docs/pm/plan-desarrollo-sprints.md`, `docs/pm/registro-bugs-fixes.md`, `scripts/validate-pm-docs.py` | **Scrum Vertical Slicing + Kanban (WIP ≤ 2) + IEEE 1044 + Matriz Agéntica** | 🟢 Activo (`50/50 = 100%`) |
+| **12** | **Systems Engineering (Rust / WASM & Desktop)** | `packages/typing-engine-wasm/`, `apps/desktop-tauri/` | **Single-Core Multi-Target (`cdylib` + `rlib`)**, compilación hermética Docker, paridad bit-a-bit `10/10` | 🟢 Activo (`v2.0.0+`) |
 
 ### 5.3 Implicación Arquitectónica para el Context Engine
-Con 11 disciplinas activas, el objetivo del Context Engine pasa a ser **aislar contexto y contratos por disciplina** (por ejemplo: que un cambio en `UX/UI` no rompa `Database / Auth`, y que un cambio en `001_init.sql` dispare validación automática en `Backend`, `Data Pipeline`, `QA` y `Docs`).
+Con 12 disciplinas activas, el objetivo del Context Engine es **aislar contexto y contratos por disciplina** (por ejemplo: consultar `--query-context 001_init.sql` devuelve al instante todas las dependencias de `Database`, `Backend`, `Data Pipeline`, `QA` y `Docs` sin escanear el repositorio entero).
 
 ---
 
@@ -148,3 +150,4 @@ Si deseas evolucionar nuestro sistema actual sin sobrediseñar:
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2026-12-31 | Baseline | Creación del diagnóstico de los 6 requisitos de Context Engine y ranking de implementación del más sencillo al más complejo para `APP-Mecanografia`. |
 | `v1.1.0` | 2026-12-31 | Baseline | Incorporación de la Matriz de 11 Disciplinas activas, validación de tendencias *frontier* (Arquitectura Híbrida de 3 velocidades, Modular Monolith, Zero-Trust) e implicación de aislamiento de contexto por disciplina. |
+| `v1.2.0` | 2027-01-02 | Baseline | Sincronización al cierre `v2.1.0` (`50/50`, `BUG-001`–`BUG-018`), ampliación a **12 Disciplinas** (sumando Systems Engineering Rust/WASM & Tauri + enlace a `matriz-madurez-12-disciplinas.md`) y activación del **Nivel 2 (*Targeted Retrieval*)** mediante `"graph"` en `docs/manifest.json`, `GET /api/context-graph` y CLI `--query-context`. |

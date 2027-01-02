@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.16.1`  
+**Versión:** `v1.16.2`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -35,6 +35,13 @@ docker compose up -d --build api-go web
 
 # 2b. Sincronizar esquema SQL idempotente sobre pgdata existente sin borrar datos (BUG-019)
 Get-Content contracts/sql/001_init.sql -Raw | docker exec -i app-mecanografia-postgres psql -U app_user -d app_mecanografia -v ON_ERROR_STOP=1
+```
+
+> [!NOTE]
+> **Lesson Learned (`LL-001` — *Split-Brain Identity* `firebase_data` ↔ `pgdata`):** Los volúmenes `firebase_data` (IdP) y `pgdata` (OLTP `public.users`) forman un **par acoplado**. Si se reinicia o re-siembra el emulador de Auth generando un nuevo `localId` mientras sobrevive una fila vieja en `public.users` con el mismo correo, `POST /v1/sessions` devolverá `400` por colisión `UNIQUE(email)`. Regla operativa: si se recrea un usuario en local, limpiar su fila huérfana en `users` (o reiniciar ambos volúmenes con `docker compose down -v`); en producción (`FASE-C`), liberar/anonimizar `email` al ejecutar borrado de cuenta (GDPR).
+
+### 1.3 Comandos de Verificación Local
+```powershell
 
 # 3. Levantar el Hub de Documentación + Visor ELK + Monitor de Drift (puerto 8080)
 .\.venv\Scripts\python.exe scripts/docs-server.py --port 8080
@@ -430,3 +437,4 @@ flowchart LR
 | `v1.15.1` | 2027-01-02 | Baseline | Agregado comando oficial de sincronización idempotente de esquema SQL en el Runbook local (`Bloque A`, Sec. 1.2) tras cierre de `BUG-019` (`8e71b90`). |
 | `v1.16.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-022`** (FASE-A DevSecOps Supply Chain `gitleaks`/`trivy`/`govulncheck` Go `1.27` + Accesibilidad WCAG 2.1 AA automatizada con `@axe-core/playwright`). |
 | `v1.16.1` | 2027-01-02 | Baseline | Homologadas referencias del Runbook local a **Go `1.27`** (`golang:1.27-alpine`) alineadas con `go.mod`, `Dockerfile`, `docker-compose.yml`, `ci.yml` y `AGENTS.md`. |
+| `v1.16.2` | 2027-01-02 | Baseline | Documentada **Lesson Learned `LL-001`** (*Split-Brain Identity* entre `firebase_data` y `pgdata` / `UNIQUE(email)`) en el Runbook operativo local (Bloque A). |

@@ -1,6 +1,6 @@
 {
-  "fingerprint": "0e365c3a0b1041fc",
-  "generatedAt": "2027-01-02T20:11:37.577338+00:00",
+  "fingerprint": "759a16314ac3d1a2",
+  "generatedAt": "2027-01-02T20:35:56.177602+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -201,7 +201,7 @@
       "version": "v1.0.21",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "990b0c6",
+      "gitSha": "3d25f75",
       "diagramCount": 0
     },
     {
@@ -258,7 +258,7 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.16.1",
+      "version": "v1.16.2",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "229d90b",
@@ -633,7 +633,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.16.1",
+      "version": "v1.16.2",
       "docStatus": "Baseline",
       "updatedAt": "2027-01-02",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

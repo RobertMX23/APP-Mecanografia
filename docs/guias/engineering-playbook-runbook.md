@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.16.2`  
+**Versión:** `v1.16.3`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -35,6 +35,9 @@ docker compose up -d --build api-go web
 
 # 2b. Sincronizar esquema SQL idempotente sobre pgdata existente sin borrar datos (BUG-019)
 Get-Content contracts/sql/001_init.sql -Raw | docker exec -i app-mecanografia-postgres psql -U app_user -d app_mecanografia -v ON_ERROR_STOP=1
+
+# 2c. Reset limpio de tablas de progreso en PostgreSQL local (conserva content_capsules y Firebase Auth)
+.\.venv\Scripts\python.exe scripts/reset-local-db.py
 ```
 
 > [!NOTE]
@@ -438,3 +441,4 @@ flowchart LR
 | `v1.16.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-022`** (FASE-A DevSecOps Supply Chain `gitleaks`/`trivy`/`govulncheck` Go `1.27` + Accesibilidad WCAG 2.1 AA automatizada con `@axe-core/playwright`). |
 | `v1.16.1` | 2027-01-02 | Baseline | Homologadas referencias del Runbook local a **Go `1.27`** (`golang:1.27-alpine`) alineadas con `go.mod`, `Dockerfile`, `docker-compose.yml`, `ci.yml` y `AGENTS.md`. |
 | `v1.16.2` | 2027-01-02 | Baseline | Documentada **Lesson Learned `LL-001`** (*Split-Brain Identity* entre `firebase_data` y `pgdata` / `UNIQUE(email)`) en el Runbook operativo local (Bloque A). |
+| `v1.16.3` | 2027-01-02 | Baseline | Agregado script `scripts/reset-local-db.py` en el Runbook local y botón 1-clic **"Limpiar caché local"** en `SidebarNav` para reiniciar pruebas locales en segundos. |

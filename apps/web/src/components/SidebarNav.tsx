@@ -24,6 +24,7 @@ export interface SidebarNavProps {
   readonly syncNotice: () => string | null;
   readonly onOpenAuth: () => void;
   readonly onSignOut: () => void;
+  readonly onResetLocalCache?: () => void;
 }
 
 const NAV_ITEMS: ReadonlyArray<{
@@ -98,6 +99,16 @@ export function SidebarNav(props: SidebarNavProps) {
               </button>
             </>
           )}
+        </Show>
+        <Show when={props.onResetLocalCache}>
+          <button
+            class="btn btn-xs"
+            type="button"
+            onClick={() => props.onResetLocalCache?.()}
+            title="Borra IndexedDB y récords Ghost en localStorage manteniendo tu sesión iniciada"
+          >
+            Limpiar caché local
+          </button>
         </Show>
       </div>
     </aside>

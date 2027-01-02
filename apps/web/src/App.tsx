@@ -496,6 +496,27 @@ export function App() {
     setEnteredApp(false);
   };
 
+  const handleResetLocalCache = () => {
+    void storage.clearLocalSessions().finally(() => {
+      try {
+        Object.keys(window.localStorage)
+          .filter(
+            (k) =>
+              k.startsWith("app_mecanografia_ghosts_v1") ||
+              k === "app_mecanografia_countdown_v1"
+          )
+          .forEach((k) => window.localStorage.removeItem(k));
+      } catch {
+        // ignore storage errors
+      }
+      setRecentHistory([]);
+      setLastSummary(null);
+      setLastGhostOutcome(null);
+      setGhostVersion((v) => v + 1);
+      window.location.reload();
+    });
+  };
+
   const applyTheme = (next: UiTheme) => {
     setTheme(next);
     document.documentElement.setAttribute("data-theme", next);
@@ -745,6 +766,7 @@ export function App() {
             syncNotice={syncNotice}
             onOpenAuth={() => openAuthModal()}
             onSignOut={handleSignOut}
+            onResetLocalCache={handleResetLocalCache}
           />
 
       <main class="app-shell">

@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.22`  
+**Versión:** `v1.0.23`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -78,6 +78,24 @@ Cada opción del menú lateral (`SidebarNav.tsx`) es un **Destino de Primer Nive
 
 ---
 
+## 7. Tabla Maestra de Estilos, Layout y Tokens de las 8 Vistas (*Design System Contract*)
+
+Todas las vistas heredan la paleta global de [styles.css](../../apps/web/src/styles.css) (60-30-10, 3 temas: Oscuro/Claro/Terminal, WCAG 2.1 AA verificado en CI por `@axe-core/playwright`) y el mapa único `TRACK_VISUAL_META` ([track-theme.ts](../../apps/web/src/utils/track-theme.ts)):
+* **Mapa semántico de 7 tracks:** `fundamentos=blue` · `positivo=green` · `poesia=purple` · `correo=amber` · `codigo=cyan` · `ai_agents=red` · `bilingue=teal`.
+
+| # | Vista | Plantilla / Shell | Componentes y Tokens Obligatorios | Regla de Consistencia |
+| :-: | :--- | :--- | :--- | :--- |
+| **0** | **Landing Pública** (`LandingView`) | Full-bleed centrado (sin sidebar) | Hero tipográfico + CTA primario `--accent` + 4 cards de propuesta con pills semánticos | 0 muros de registro; 1 clic a *Guest*. |
+| **1** | **Inicio** (`HomeView`) | App Shell (`SidebarNav` + `TopBar`) | 4 `mode-card` (borde superior `3px`) + grilla de **7 `track-card`** (`TRACK_VISUAL_META`, borde izquierdo `3px`) | Debe reflejar el 100% de tracks del catálogo (`7/7`, `21` ejercicios). |
+| **2** | **Práctica** (`TypingBoard` + `VisualKeyboard`) | App Shell + Focus Mode (`opacity ≥ 0.78`) | `LiveHud` + `TypingBoard` (Pre-Start Overlay `3-2-1` + Ghost carril superior) + `VisualKeyboard` `15.0u` + `HandGuideOverlay` | `< 16 ms` P99; *State Restoration* al re-entrar. |
+| **3** | **Biblioteca** (`LibraryView`) | App Shell (`page-panel`) | Chips de filtro derivados de `TRACK_VISUAL_META` (`7` tracks + `Todos`) + búsqueda + grilla `catalog-card` con borde izquierdo `3px` + `track-pill` + `Nivel X` (`nowrap`) | Mismo código de color por track que **Inicio**; 0 saltos de línea en badges. |
+| **4** | **Estadísticas** (`StatsView`) | App Shell (`page-panel`) | KPIs (`summary-hero-box`) + lista de sesiones recientes + `weak_key_profiles` (EMA) + CTA a Práctica | Fuente única de resultados históricos retrospectivos. |
+| **5** | **Medallas** (`BadgesView`) | App Shell (`page-panel`) | Examen Oficial (banner TTL `cert-active-bar`) + tarjetas Open Badges 3.0 + botón LinkedIn + verificador público Ed25519 (`0` PII) | Contraste WCAG AA y trazabilidad criptográfica visible. |
+| **6** | **Competencia / Arcade** (`ArcadeView`) | App Shell (`page-panel`) | Canvas 2D HiDPI 60 FPS + HUD (WPM/Tiempo/Score/Combo/Vidas) + selector `Tier 1–5 / Auto` + modalidad Supervivencia/Contrarreloj | Reutiliza `weak_key_profiles` y tokens de color del tema activo. |
+| **7** | **Equipos B2B** (`OrgAnalyticsView`) | App Shell (`page-panel`) | Selector de tenant (`org_id`) + badge RBAC (`owner`/`admin`/`instructor`/`member`) + KPIs grupales + tabla `.b2b-table` | Aislamiento estricto por rol (`403 Forbidden`). |
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -105,3 +123,4 @@ Cada opción del menú lateral (`SidebarNav.tsx`) es un **Destino de Primer Nive
 | `v1.0.20` | 2027-01-02 | Baseline | **FASE-A WCAG 2.1 AA automatizado (`@axe-core/playwright`):** corregido contraste de `.track-pill-*` y `.track-icon-*` (`color: var(--text)` + borde de acento, `> 10:1`) y agregada suite E2E `apps/web/e2e/accessibility.spec.ts` (`0` violaciones `critical`/`serious` en las 7 vistas). |
 | `v1.0.21` | 2027-01-02 | Baseline | Agregada **Sección 6 (Arquitectura de Navegación y *State Restoration* — Material Design 3)**: limpieza automática del recibo `SessionSummary` al re-entrar a `Práctica`, carga del siguiente ejercicio recomendado (`practice-navigation.ts`) y test E2E de transición de estado. |
 | `v1.0.22` | 2027-01-02 | Baseline | Agregado **Pre-Start Overlay *Keyboard-First* (`Enter` → `3 · 2 · 1 · GO`)** con contexto de lección sugerida, enlace a Biblioteca y toggle persistente `3-2-1 / Inicio directo` (`ready-gate.ts` + E2E Playwright WCAG 2.1 AA). |
+| `v1.0.23` | 2027-01-02 | Baseline | Homologado el *Design System* entre **Inicio** y **Biblioteca** mediante `TRACK_VISUAL_META` (`7` tracks incluyendo `Bilingüe=teal`, `21/21` ejercicios), corregido `nowrap` en `Nivel X` y agregada **Sección 7 (Tabla Maestra de Estilos de las 8 Vistas)**. |

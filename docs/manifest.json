@@ -1,6 +1,6 @@
 {
-  "fingerprint": "1141b5218a4afc03",
-  "generatedAt": "2027-01-02T21:09:19.183600+00:00",
+  "fingerprint": "56fcb9da8d50d64d",
+  "generatedAt": "2027-01-02T21:23:47.643184+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -198,7 +198,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.22",
+      "version": "v1.0.23",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "84cc1bf",
@@ -261,7 +261,7 @@
       "version": "v1.16.3",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "1936220",
+      "gitSha": "c3d7833",
       "diagramCount": 1
     },
     {
@@ -644,10 +644,10 @@
   "graph": {
     "summary": {
       "packagesIndexed": 6,
-      "codeFilesTagged": 70,
-      "docsLinked": 19,
-      "referencedTargets": 90,
-      "totalEdges": 524
+      "codeFilesTagged": 71,
+      "docsLinked": 20,
+      "referencedTargets": 91,
+      "totalEdges": 529
     },
     "packages": {
       "packages/content-packs": {
@@ -1150,6 +1150,14 @@
           "NFR-01"
         ]
       },
+      "apps/web/src/utils/track-theme.ts": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ]
+      },
       "apps/web/src/views/ArcadeView.tsx": {
         "adrs": [
           "ADR-0002"
@@ -1396,6 +1404,10 @@
       "docs/arquitectura/diagramas/modelo-datos-erd.md": [
         "contracts/sql/001_init.sql"
       ],
+      "docs/arquitectura/estandar-ui-ux.md": [
+        "apps/web/src/styles.css",
+        "apps/web/src/utils/track-theme.ts"
+      ],
       "docs/arquitectura/matriz-madurez-12-disciplinas.md": [
         ".github/workflows/ci.yml",
         ".github/workflows/deploy-gcp.yml",
@@ -1626,6 +1638,7 @@
         "apps/web/src/components/VisualKeyboard.tsx",
         "apps/web/src/utils/practice-navigation.ts",
         "apps/web/src/utils/ready-gate.ts",
+        "apps/web/src/utils/track-theme.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -1809,11 +1822,15 @@
         "docs/guias/engineering-playbook-runbook.md"
       ],
       "apps/web/src/styles.css": [
+        "docs/arquitectura/estandar-ui-ux.md",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md"
       ],
       "apps/web/src/utils/linkedin.ts": [
         "docs/guias/engineering-playbook-runbook.md"
+      ],
+      "apps/web/src/utils/track-theme.ts": [
+        "docs/arquitectura/estandar-ui-ux.md"
       ],
       "apps/web/src/views/ArcadeView.tsx": [
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
@@ -1925,6 +1942,7 @@
         "apps/web/src/components/VisualKeyboard.tsx",
         "apps/web/src/utils/practice-navigation.ts",
         "apps/web/src/utils/ready-gate.ts",
+        "apps/web/src/utils/track-theme.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -2087,6 +2105,7 @@
         "apps/web/src/components/TopBar.tsx",
         "apps/web/src/utils/practice-navigation.ts",
         "apps/web/src/utils/ready-gate.ts",
+        "apps/web/src/utils/track-theme.ts",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md",
         "docs/pm/sprint-02.5-ux-ui.md",

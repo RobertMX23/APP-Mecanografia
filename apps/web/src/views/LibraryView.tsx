@@ -10,6 +10,10 @@ import {
   type TrackType
 } from "@app-mecanografia/content-packs";
 import { isTrackAllowedForRole, type UserRole } from "../auth/entitlements.js";
+import {
+  TRACK_VISUAL_META,
+  getTrackVisualMeta
+} from "../utils/track-theme.js";
 
 export interface LibraryViewProps {
   readonly capsules: readonly SeedContentCapsule[];
@@ -21,12 +25,7 @@ export interface LibraryViewProps {
 
 const TRACK_FILTERS: ReadonlyArray<{ readonly id: "all" | TrackType; readonly label: string }> = [
   { id: "all", label: "Todos" },
-  { id: "fundamentos", label: "Fundamentos" },
-  { id: "positivo", label: "Positivo" },
-  { id: "poesia", label: "Poesía" },
-  { id: "correo", label: "Correos" },
-  { id: "codigo", label: "Código" },
-  { id: "ai_agents", label: "AI Agents" }
+  ...TRACK_VISUAL_META.map((t) => ({ id: t.id, label: t.shortLabel }))
 ];
 
 export function LibraryView(props: LibraryViewProps) {
@@ -148,8 +147,9 @@ export function LibraryView(props: LibraryViewProps) {
         <For each={filtered()}>
           {(cap) => {
             const locked = () => !isTrackAllowedForRole(props.userRole(), cap.trackType);
+            const meta = getTrackVisualMeta(cap.trackType);
             return (
-              <article class={`catalog-card${locked() ? " card-locked" : ""}`}>
+              <article class={`catalog-card track-${meta.accent}${locked() ? " card-locked" : ""}`}>
                 <div class="track-card-top">
                   <strong>{cap.title}</strong>
                   <span class="summary-badge">
@@ -157,8 +157,13 @@ export function LibraryView(props: LibraryViewProps) {
                   </span>
                 </div>
                 <div class="catalog-meta">
-                  <code>{cap.trackType}</code> · <code>{cap.charsetMode.toUpperCase()}</code> ·{" "}
-                  <code>{cap.language.toUpperCase()}</code> · {cap.rawTextNfc.length} caracteres
+                  <span class={`track-pill track-pill-${meta.accent}`}>
+                    {meta.icon} {meta.shortLabel}
+                  </span>
+                  <span>
+                    <code>{cap.charsetMode.toUpperCase()}</code> ·{" "}
+                    <code>{cap.language.toUpperCase()}</code> · {cap.rawTextNfc.length} caracteres
+                  </span>
                 </div>
                 <p class="catalog-preview">{cap.rawTextNfc}</p>
                 <button

@@ -7,6 +7,7 @@ import { For, createMemo } from "solid-js";
 import type { SeedContentCapsule, TrackType } from "@app-mecanografia/content-packs";
 import { isTrackAllowedForRole, type UserRole } from "../auth/entitlements.js";
 import type { StoredGuestSession } from "../adapters/indexeddb-storage.js";
+import { TRACK_VISUAL_META } from "../utils/track-theme.js";
 
 export interface HomeViewProps {
   readonly capsules: readonly SeedContentCapsule[];
@@ -20,63 +21,7 @@ export interface HomeViewProps {
   readonly onOpenStats: () => void;
 }
 
-const TRACK_META: ReadonlyArray<{
-  readonly id: TrackType;
-  readonly icon: string;
-  readonly accent: "blue" | "green" | "purple" | "amber" | "cyan" | "red";
-  readonly title: string;
-  readonly desc: string;
-  readonly badge: string;
-}> = [
-  {
-    id: "fundamentos",
-    icon: "⌨",
-    accent: "blue",
-    title: "Fundamentos",
-    desc: "Fila guía (ASDF · JKLÑ) y alcance progresivo de dedos.",
-    badge: "Inicial"
-  },
-  {
-    id: "positivo",
-    icon: "✦",
-    accent: "green",
-    title: "Aprendizaje Positivo",
-    desc: "Frases de ritmo, enfoque y precisión sostenida.",
-    badge: "Fluidez"
-  },
-  {
-    id: "poesia",
-    icon: "¶",
-    accent: "purple",
-    title: "Poesía y Saltos",
-    desc: "Tildes en español (Unicode NFC) y control de Enter.",
-    badge: "Unicode"
-  },
-  {
-    id: "correo",
-    icon: "✉",
-    accent: "amber",
-    title: "Correos Ejecutivos",
-    desc: "Redacción profesional, puntuación y formato limpio.",
-    badge: "Oficina"
-  },
-  {
-    id: "codigo",
-    icon: "</>",
-    accent: "cyan",
-    title: "Código (C / C++ / Lisp)",
-    desc: "Punteros, templates, paréntesis y delimitadores ASCII.",
-    badge: "Developer"
-  },
-  {
-    id: "ai_agents",
-    icon: "{ }",
-    accent: "red",
-    title: "AI Agents (JSON / CLI)",
-    desc: "Payloads JSON, comandos Git/GCP y prompts estructurados.",
-    badge: "AI-Era"
-  }
-];
+const TRACK_META = TRACK_VISUAL_META;
 
 export function HomeView(props: HomeViewProps) {
   const completedIds = createMemo(() => {

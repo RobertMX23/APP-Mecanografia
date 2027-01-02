@@ -1,6 +1,6 @@
 {
-  "fingerprint": "84570734fa4f8c43",
-  "generatedAt": "2027-01-02T17:02:56.797851+00:00",
+  "fingerprint": "bd6699db3d9dde95",
+  "generatedAt": "2027-01-02T17:19:42.585249+00:00",
   "totalDocs": 39,
   "totalDiagrams": 18,
   "docs": [
@@ -228,10 +228,10 @@
       "path": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
       "folder": "arquitectura",
       "label": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "",
+      "gitSha": "b004127",
       "diagramCount": 1
     },
     {
@@ -610,7 +610,7 @@
       "docLabel": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
       "docPath": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
       "folder": "arquitectura",
-      "version": "v1.0.0",
+      "version": "v1.1.0",
       "docStatus": "Baseline",
       "updatedAt": "2027-01-02",
       "title": "4. Ruta Visual de Madurez (De v2.1.0 hacia Software & ML Factory Nivel 2)",

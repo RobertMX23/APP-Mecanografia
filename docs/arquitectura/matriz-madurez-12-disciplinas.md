@@ -1,7 +1,7 @@
 # Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.1.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -73,8 +73,22 @@ flowchart LR
 
 ---
 
+## 6. Matriz de Ejecución Agéntica del Roadmap (Fases A–D)
+
+Siguiendo el estándar de **Playbook Antigravity (6 columnas)** definido en [AGENTS.md](../../AGENTS.md) para los Sprints 5–8, cada fase del roadmap post-`v2.1.0` queda lista para ejecutarse con el comando óptimo y su verificación determinista:
+
+| ID | Disciplina | Comando Antigravity | Requiere Skill / Plugin | Ganancia / Desempeño esperado | Verificación clave (V&V) |
+| :-: | :--- | :---: | :--- | :--- | :--- |
+| **`FASE-A`** | Cybersecurity + QA/UX + Systems (WASM) | **`/plan`** + **`/boost`** | `Ninguno` *(GitHub Actions + Playwright `axe-core` + `wasm-opt`)* | Incorpora 4 gates deterministas en una sola pasada sin romper el CI existente: cero secretos (`gitleaks`), cero CVEs críticos (`trivy`), WCAG AA automatizado (`axe-core`) y `.wasm` ~50% más ligero (`wasm-opt -Oz`). | `ci.yml` en verde con los 4 nuevos checks + tamaño `.wasm < 200 KB` + `--check-drift --ci` (`HEALTHY`). |
+| **`FASE-B`** | Architecture Governance + DevOps (Software Factory) | **`/grill-me`** + **`/plan`** | Skill **`plugin`** *(empaquetado de plugin Antigravity)* | Cierra primero qué piezas son genéricas vs. específicas del dominio antes de extraer el *Golden Path* (`AGENTS.md` + 16 Fitness Functions + `contracts/` + Cookbook) como plantilla/plugin reutilizable en nuevos repos. | Nuevo repo de prueba inicializado desde la plantilla pasa `validate-pm-docs.py` y `--check-drift --ci` al primer intento (`0` errores). |
+| **`FASE-C`** | Cloud Engineering + Database + SRE/Observability | **`/plan`** + **`/goal`** | Plugin **`github`** *(opcional para revisar workflows/PRs en Actions)* | Ejecuta un despliegue real y verificable en GCP (Terraform + Canary `10%` + rollback `NFR-10`), RLS nativo en PostgreSQL, *OpenTelemetry* distribuido y pruebas de carga `k6` sin saltar validaciones. | `terraform plan/apply` limpio, `k6` cumpliendo `NFR-01`/`NFR-03` P99 en Cloud Run, trazas OTel visibles en Cloud Trace y prueba de aislamiento RLS (`0` fugas entre tenants). |
+| **`FASE-D`** | Machine Learning (MLOps `0.5 → 2`) + Data Architecture | **`/grill-me`** + **`/boost`** | `Ninguno` *(Python / BigQuery / Vertex AI SDK)* | Alinea primero *features*, métricas de precisión/falsos positivos y umbrales de *data drift* antes de entrenar *Isolation Forest*, registrar el modelo en Vertex AI y activar *Continuous Training* (*Champion vs. Challenger*). | Pipeline entrenable reproducible en `analytics-py`, evaluación offline (`F1`/`ROC-AUC` documentada), modelo versionado en Vertex AI Registry y test de *drift* que dispara re-entrenamiento automático. |
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2027-01-02 | Baseline | Creación de la Matriz de Madurez y Evidencia de las 12 Disciplinas (`v2.1.0` / `50/50`), triangulando estándares oficiales (Google DORA/SRE/MLOps, Sculley, SWEBOK, DAMA-DMBOK, PMBOK, DDD, EDA, C4, MADR, WCAG, Atomic Design, HPBN, Micro-Frontends, OWASP) con evidencia real del repo, trade-offs conscientes y diagrama ELK de evolución hacia Software/ML Factory Nivel 2. |
+| `v1.1.0` | 2027-01-02 | Baseline | Incorporación de la **Sección 6 (Matriz de Ejecución Agéntica del Roadmap — Fases A–D)** usando el esquema canónico de 6 columnas de `AGENTS.md` (`ID`, `Disciplina`, `Comando Antigravity`, `Requiere Skill / Plugin`, `Ganancia / Desempeño esperado`, `Verificación clave (V&V)`). |

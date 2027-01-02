@@ -18,6 +18,14 @@ test("T-33: flujo de teclado cumple presupuesto local-first y navega por las vis
   await expect(page.getByLabel("Tablero de mecanografía")).toBeVisible();
   await expect(page.getByLabel("Navegación principal")).toBeVisible();
 
+  // 1b. Confirmar Pre-Start Overlay (Keyboard-First Enter -> cuenta regresiva 3-2-1 -> GO)
+  await expect(page.getByRole("region", { name: "Confirmación previa de práctica" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Confirmación previa de práctica" })).not.toBeVisible({
+    timeout: 4000
+  });
+  await expect(page.locator(".countdown-number")).not.toBeVisible({ timeout: 4000 });
+
   // 2. Medir latencia keydown -> siguiente frame (NFR-01) al teclear "jjj fff"
   const samples: number[] = await page.evaluate(async () => {
     const times: number[] = [];

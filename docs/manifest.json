@@ -1,6 +1,6 @@
 {
-  "fingerprint": "759a16314ac3d1a2",
-  "generatedAt": "2027-01-02T20:35:56.177602+00:00",
+  "fingerprint": "b9faf25a3b9ad12e",
+  "generatedAt": "2027-01-02T21:00:52.207887+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -198,7 +198,7 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.21",
+      "version": "v1.0.22",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "3d25f75",
@@ -261,7 +261,7 @@
       "version": "v1.16.2",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "229d90b",
+      "gitSha": "1936220",
       "diagramCount": 1
     },
     {
@@ -644,10 +644,10 @@
   "graph": {
     "summary": {
       "packagesIndexed": 6,
-      "codeFilesTagged": 69,
+      "codeFilesTagged": 70,
       "docsLinked": 19,
       "referencedTargets": 90,
-      "totalEdges": 520
+      "totalEdges": 524
     },
     "packages": {
       "packages/content-packs": {
@@ -1139,6 +1139,17 @@
           "docs/arquitectura/estandar-ui-ux.md"
         ]
       },
+      "apps/web/src/utils/ready-gate.ts": {
+        "adrs": [
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ],
+        "nfrs": [
+          "NFR-01"
+        ]
+      },
       "apps/web/src/views/ArcadeView.tsx": {
         "adrs": [
           "ADR-0002"
@@ -1614,6 +1625,7 @@
         "apps/web/src/components/TypingBoard.tsx",
         "apps/web/src/components/VisualKeyboard.tsx",
         "apps/web/src/utils/practice-navigation.ts",
+        "apps/web/src/utils/ready-gate.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -1737,6 +1749,7 @@
         "apps/web/src/arcade/arcade-engine.ts",
         "apps/web/src/components/HandGuideOverlay.tsx",
         "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/utils/ready-gate.ts",
         "packages/keyboard-layouts/src/types.ts",
         "packages/typing-engine-wasm/src/adapter.ts",
         "packages/typing-engine-wasm/src/engine.rs",
@@ -1911,6 +1924,7 @@
         "apps/web/src/components/TypingBoard.tsx",
         "apps/web/src/components/VisualKeyboard.tsx",
         "apps/web/src/utils/practice-navigation.ts",
+        "apps/web/src/utils/ready-gate.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/HomeView.tsx",
         "apps/web/src/views/LandingView.tsx",
@@ -2072,6 +2086,7 @@
         "apps/web/src/components/HandGuideOverlay.tsx",
         "apps/web/src/components/TopBar.tsx",
         "apps/web/src/utils/practice-navigation.ts",
+        "apps/web/src/utils/ready-gate.ts",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md",
         "docs/pm/sprint-02.5-ux-ui.md",

@@ -12,6 +12,7 @@ import {
   type GhostTrackDTO,
   type SessionStatus
 } from "@app-mecanografia/typing-engine";
+import type { ReadyGateState } from "../utils/ready-gate.js";
 
 const DELIMITERS = new Set(["{", "}", "[", "]", "(", ")", "<", ">", ";", ":", '"', "'"]);
 
@@ -28,6 +29,12 @@ export interface TypingBoardProps {
   readonly ghostMode?: () => GhostMode;
   readonly personalRecordWpm?: () => number | null;
   readonly onGhostModeChange?: (mode: GhostMode) => void;
+  readonly readyGate?: () => ReadyGateState;
+  readonly countdownEnabled?: () => boolean;
+  readonly lessonProgressLabel?: () => string;
+  readonly onStartCountdown?: () => void;
+  readonly onToggleCountdown?: () => void;
+  readonly onOpenLibrary?: () => void;
 }
 
 export function TypingBoard(props: TypingBoardProps) {
@@ -143,32 +150,86 @@ export function TypingBoard(props: TypingBoardProps) {
               <option value="pacer60">⚡ Pacer 60 WPM</option>
             </select>
           </Show>
+          <Show when={props.onToggleCountdown}>
+            <button
+              type="button"
+              class={`btn btn-xs${props.countdownEnabled?.() ? " active-toggle" : ""}`}
+              onClick={() => props.onToggleCountdown?.()}
+              title="Alternar entre confirmación con cuenta regresiva 3-2-1 e inicio directo"
+            >
+              {props.countdownEnabled?.() ? "⏱ 3-2-1: Sí" : "⚡ Inicio directo"}
+            </button>
+          </Show>
           <span>
             Estado: <code>{props.status()}</code>
           </span>
         </div>
       </div>
 
-      <div class="board-text" ref={textContainerRef}>
-        <Show when={(props.ghostMode?.() ?? "off") !== "off" && props.ghostTrack?.()}>
-          <div class="ghost-marker" ref={ghostMarkerRef} aria-hidden="true">
-            <span class="ghost-badge">👻</span>
-            <span class="ghost-pin" />
+      <div class="board-text-stage">
+        <div class="board-text" ref={textContainerRef}>
+          <Show when={(props.ghostMode?.() ?? "off") !== "off" && props.ghostTrack?.()}>
+            <div class="ghost-marker" ref={ghostMarkerRef} aria-hidden="true">
+              <span class="ghost-badge">👻</span>
+              <span class="ghost-pin" />
+            </div>
+          </Show>
+          <div class="caret-bar" ref={caretRef} />
+          <For each={props.graphemes()}>
+            {(ch, idx) => (
+              <span
+                ref={(el) => {
+                  charRefs[idx()] = el;
+                }}
+                class={getCharClass(idx(), ch)}
+              >
+                {ch === "\n" ? "↵\n" : ch}
+              </span>
+            )}
+          </For>
+        </div>
+
+        <Show when={props.readyGate?.().phase === "ARMED"}>
+          <div class="ready-gate-overlay" role="region" aria-label="Confirmación previa de práctica">
+            <div class="ready-gate-card">
+              <span class="ready-gate-badge">
+                ✨ {props.lessonProgressLabel?.() ?? `Lección sugerida · ${props.capsule().trackType}`}
+              </span>
+              <h3 class="ready-gate-title">{props.capsule().title}</h3>
+              <p class="ready-gate-hint">
+                Coloca tus dedos en la fila guía (<code>ASDF · JKLÑ</code>) y pulsa{" "}
+                <strong>Enter</strong> para iniciar la cuenta regresiva <strong>3 · 2 · 1</strong>.
+              </p>
+              <div class="ready-gate-actions">
+                <button
+                  type="button"
+                  class="btn primary"
+                  onClick={() => props.onStartCountdown?.()}
+                >
+                  ▶ Comenzar (Enter)
+                </button>
+                <Show when={props.onOpenLibrary}>
+                  <button
+                    type="button"
+                    class="btn"
+                    onClick={() => props.onOpenLibrary?.()}
+                  >
+                    Cambiar en Biblioteca
+                  </button>
+                </Show>
+              </div>
+            </div>
           </div>
         </Show>
-        <div class="caret-bar" ref={caretRef} />
-        <For each={props.graphemes()}>
-          {(ch, idx) => (
-            <span
-              ref={(el) => {
-                charRefs[idx()] = el;
-              }}
-              class={getCharClass(idx(), ch)}
-            >
-              {ch === "\n" ? "↵\n" : ch}
-            </span>
-          )}
-        </For>
+
+        <Show when={props.readyGate?.().phase === "COUNTDOWN"}>
+          <div class="ready-gate-overlay countdown-mode" role="status" aria-live="assertive">
+            <div class="countdown-box">
+              <div class="countdown-number">{props.readyGate?.().step}</div>
+              <p class="countdown-caption">¡Prepárate! · Esc para cancelar</p>
+            </div>
+          </div>
+        </Show>
       </div>
 
       <Show when={props.capsule().parallelTranslation}>

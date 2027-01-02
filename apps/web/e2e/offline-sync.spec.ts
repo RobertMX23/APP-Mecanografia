@@ -12,9 +12,11 @@ test("T-34: sesión offline completa la muestra de Fundamentos, persiste en Inde
 }) => {
   await page.goto("/");
 
-  // 1. Entrar desde Landing en Modo Guest -> Practicar ahora (Fundamentos)
+  // 1. Entrar desde Landing en Modo Guest -> Practicar ahora (Fundamentos) y activar Inicio directo
   await page.getByRole("button", { name: "Probar gratis sin registro →" }).click();
   await page.getByRole("button", { name: "Practicar ahora →" }).click();
+  await page.getByRole("button", { name: /3-2-1/ }).click();
+  await expect(page.getByRole("button", { name: /Inicio directo/ })).toBeVisible();
 
   // 2. Cortar conexión de red (simular offline total)
   await context.setOffline(true);

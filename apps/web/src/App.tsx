@@ -59,6 +59,15 @@ import {
   resolveNextRecommendedCapsule,
   resolvePracticeNavigationAction
 } from "./utils/practice-navigation.js";
+import {
+  COUNTDOWN_STEP_MS,
+  advanceReadyGateCountdown,
+  cancelReadyGateCountdown,
+  createInitialReadyGate,
+  resolveReadyGateKey,
+  startReadyGateCountdown,
+  type ReadyGateState
+} from "./utils/ready-gate.js";
 import { TopBar, type UiTheme } from "./components/TopBar.js";
 import { TypingBoard, type GhostMode } from "./components/TypingBoard.js";
 import { VisualKeyboard } from "./components/VisualKeyboard.js";
@@ -128,6 +137,70 @@ export function App() {
   const [activeChallenge, setActiveChallenge] = createSignal<CertificationChallengeDTO | null>(null);
   const [certBusy, setCertBusy] = createSignal<boolean>(false);
   const [practiceSuggestion, setPracticeSuggestion] = createSignal<string | null>(null);
+  const loadCountdownPref = (): boolean => {
+    try {
+      const raw = window.localStorage.getItem("app_mecanografia_countdown_v1");
+      return raw === null ? true : raw === "true";
+    } catch {
+      return true;
+    }
+  };
+  const [countdownEnabled, setCountdownEnabled] = createSignal<boolean>(loadCountdownPref());
+  const [readyGate, setReadyGate] = createSignal<ReadyGateState>(
+    createInitialReadyGate(countdownEnabled())
+  );
+  let countdownTimerId: number | null = null;
+
+  const clearCountdownTimer = () => {
+    if (countdownTimerId !== null) {
+      window.clearTimeout(countdownTimerId);
+      countdownTimerId = null;
+    }
+  };
+
+  const resetReadyGate = () => {
+    clearCountdownTimer();
+    setReadyGate(cancelReadyGateCountdown(countdownEnabled()));
+  };
+
+  const triggerReadyGateCountdown = () => {
+    clearCountdownTimer();
+    const started = startReadyGateCountdown(readyGate());
+    setReadyGate(started);
+    if (started.phase !== "COUNTDOWN") return;
+
+    const scheduleStep = () => {
+      countdownTimerId = window.setTimeout(() => {
+        countdownTimerId = null;
+        const next = advanceReadyGateCountdown(readyGate());
+        setReadyGate(next);
+        if (next.phase === "COUNTDOWN") {
+          scheduleStep();
+        }
+      }, COUNTDOWN_STEP_MS);
+    };
+    scheduleStep();
+  };
+
+  const toggleCountdownPreference = () => {
+    const nextVal = !countdownEnabled();
+    setCountdownEnabled(nextVal);
+    try {
+      window.localStorage.setItem("app_mecanografia_countdown_v1", String(nextVal));
+    } catch {
+      // ignore storage errors
+    }
+    clearCountdownTimer();
+    setReadyGate(createInitialReadyGate(nextVal));
+  };
+
+  const lessonProgressLabel = createMemo(() => {
+    const cap = activeCapsule();
+    const list = CATALOG_CAPSULES.filter((c) => c.trackType === cap.trackType);
+    const idx = list.findIndex((c) => c.capsuleId === cap.capsuleId);
+    const pos = idx >= 0 ? ` (${idx + 1}/${list.length})` : "";
+    return `Lección sugerida · ${cap.trackType}${pos}`;
+  });
   const [certFeedback, setCertFeedback] = createSignal<CertificationFeedback | null>(null);
 
   type StoredGhostRecord = GhostTrackDTO & {
@@ -451,6 +524,7 @@ export function App() {
     setMetrics(INITIAL_METRICS);
     setLastSummary(null);
     setPracticeSuggestion(null);
+    resetReadyGate();
     void storage.saveKeyboardProfile(profile);
   };
 
@@ -581,6 +655,20 @@ export function App() {
         if (!enteredApp() || activeView() !== "practica" || authModalOpen()) return;
         const tag = (document.activeElement as HTMLElement | null)?.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (!lastSummary()) {
+          const gateDecision = resolveReadyGateKey(readyGate(), dto.key);
+          if (gateDecision === "start_countdown") {
+            triggerReadyGateCountdown();
+            return;
+          }
+          if (gateDecision === "cancel_countdown") {
+            resetReadyGate();
+            return;
+          }
+          if (gateDecision === "ignore") {
+            return;
+          }
+        }
         if (dto.key === "Escape") {
           retryCurrentCapsule();
           return;
@@ -609,7 +697,10 @@ export function App() {
       }
     });
 
-    onCleanup(detach);
+    onCleanup(() => {
+      clearCountdownTimer();
+      detach();
+    });
   });
 
   return (
@@ -913,6 +1004,15 @@ export function App() {
                 ghostMode={ghostMode}
                 personalRecordWpm={personalRecordWpm}
                 onGhostModeChange={(m) => setGhostMode(m)}
+                readyGate={readyGate}
+                countdownEnabled={countdownEnabled}
+                lessonProgressLabel={lessonProgressLabel}
+                onStartCountdown={triggerReadyGateCountdown}
+                onToggleCountdown={toggleCountdownPreference}
+                onOpenLibrary={() => {
+                  clearCountdownTimer();
+                  setActiveView("biblioteca");
+                }}
               />
             </Show>
 

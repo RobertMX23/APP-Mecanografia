@@ -50,7 +50,7 @@ test("FASE-A: auditoría WCAG 2.1 AA (axe-core) sin violaciones critical/serious
   await assertNoSeriousWcagViolations(page, "Práctica (Tablero + Teclado)");
 
   // 4. Biblioteca
-  await page.getByRole("button", { name: "Biblioteca" }).click();
+  await page.getByRole("button", { name: "Biblioteca", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Biblioteca de Ejercicios" })).toBeVisible();
   await assertNoSeriousWcagViolations(page, "Biblioteca");
 

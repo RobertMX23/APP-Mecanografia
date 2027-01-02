@@ -1281,6 +1281,93 @@ button.btn.amber {
   font-size: 13px;
 }
 
+.board-text-stage {
+  position: relative;
+}
+
+.ready-gate-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(13, 17, 23, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+:root[data-theme="light"] .ready-gate-overlay {
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.ready-gate-card {
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.ready-gate-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+
+.ready-gate-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ready-gate-hint {
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.ready-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.countdown-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.countdown-number {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(88, 166, 255, 0.45);
+}
+
+.countdown-caption {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+}
+
 .hand-palm {
   fill: var(--surface);
   fill-opacity: 0.42;

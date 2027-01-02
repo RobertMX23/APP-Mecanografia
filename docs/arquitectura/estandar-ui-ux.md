@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.21`  
+**Versión:** `v1.0.22`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -74,6 +74,7 @@ Cada opción del menú lateral (`SidebarNav.tsx`) es un **Destino de Primer Nive
 1. **Sesión anterior `COMPLETED` (`lastSummary !== null`) sin examen activo:** el resumen es un recibo transitorio (*Post-Task Receipt*); al volver desde otro destino del menú se limpia `lastSummary` y se carga en `READY` el **siguiente ejercicio no completado** permitido por el rol del usuario (o la cápsula activa en `READY` si ya completó el 100%, nunca `undefined`), mostrando un aviso discreto con enlace rápido a **Biblioteca**.
 2. **Sesión en curso (`TYPING`):** se preserva el avance actual (*State Preservation*).
 3. **Examen oficial activo (`activeChallenge !== null`):** se mantiene el examen en curso sin reiniciarlo.
+4. **Pre-Start Overlay *Keyboard-First* + Cuenta Regresiva `3 · 2 · 1` (`apps/web/src/utils/ready-gate.ts`):** por defecto al cargar una cápsula el tablero arranca en `ARMED` mostrando la lección sugerida, guía de manos en `ASDF · JKLÑ` y acceso a **Biblioteca**, bloqueando toques accidentales hasta confirmar con **`Enter`** (o clic en `Comenzar`) → cuenta regresiva rápida `3 · 2 · 1` (`550 ms`/paso, cancelable con `Esc`). Incluye toggle persistente en `localStorage` (`⏱ 3-2-1: Sí` / `⚡ Inicio directo`) para usuarios avanzados.
 
 ---
 
@@ -103,3 +104,4 @@ Cada opción del menú lateral (`SidebarNav.tsx`) es un **Destino de Primer Nive
 | `v1.0.19` | 2027-01-02 | Baseline | Sincronizado con `T-50` (`1f5318c`, cierre `50/50`): panel `.bilingual-hint-box` con toggle de traducción paralela `ES ↔ EN` en `TypingBoard.tsx` (`0` ms añadidos al loop `< 16 ms`). |
 | `v1.0.20` | 2027-01-02 | Baseline | **FASE-A WCAG 2.1 AA automatizado (`@axe-core/playwright`):** corregido contraste de `.track-pill-*` y `.track-icon-*` (`color: var(--text)` + borde de acento, `> 10:1`) y agregada suite E2E `apps/web/e2e/accessibility.spec.ts` (`0` violaciones `critical`/`serious` en las 7 vistas). |
 | `v1.0.21` | 2027-01-02 | Baseline | Agregada **Sección 6 (Arquitectura de Navegación y *State Restoration* — Material Design 3)**: limpieza automática del recibo `SessionSummary` al re-entrar a `Práctica`, carga del siguiente ejercicio recomendado (`practice-navigation.ts`) y test E2E de transición de estado. |
+| `v1.0.22` | 2027-01-02 | Baseline | Agregado **Pre-Start Overlay *Keyboard-First* (`Enter` → `3 · 2 · 1 · GO`)** con contexto de lección sugerida, enlace a Biblioteca y toggle persistente `3-2-1 / Inicio directo` (`ready-gate.ts` + E2E Playwright WCAG 2.1 AA). |

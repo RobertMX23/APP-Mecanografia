@@ -94,7 +94,14 @@ def signup_test_user(email: str, display_name: str) -> tuple[str, str]:
 
 
 def cleanup_test_rows() -> None:
-    # Orden estricto de FKs en 001_init.sql: skill_badges -> typing_sessions -> users
+    # Orden estricto de FKs en 001_init.sql: organization_members -> organizations -> skill_badges -> typing_sessions -> users
+    psql_scalar(
+        "DELETE FROM organization_members WHERE user_id IN "
+        "(SELECT user_id FROM users WHERE email LIKE 'test-flow-%@test.local');"
+    )
+    psql_scalar(
+        "DELETE FROM organizations WHERE slug LIKE 'org-flow-%';"
+    )
     psql_scalar(
         "DELETE FROM skill_badges WHERE user_id IN "
         "(SELECT user_id FROM users WHERE email LIKE 'test-flow-%@test.local');"
@@ -394,9 +401,48 @@ def main() -> int:
             token=token_a,
         )
         assert st_bot == 422, f"Expected 422 for macro bot, got {st_bot}"
-        print("[PASS 9/9] Certificación Ed25519 + Open Badges 3.0 + Anti-Bot IKI (T-43) verificada en PostgreSQL JSONB (0 PII)")
+        print("[PASS 9/10] Certificación Ed25519 + Open Badges 3.0 + Anti-Bot IKI (T-43) verificada en PostgreSQL JSONB (0 PII)")
 
-        print("ALL 9 DB + AUTH + PUBSUB + ANALYTICS-PY + CHALLENGES + ED25519 BADGES TESTS PASSED!")
+        # 10. Paridad de Esquema (10/10 tablas) + Multi-Tenant RBAC (T-49 / BUG-019) en PostgreSQL real
+        expected_tables = {
+            "certification_challenges",
+            "content_capsules",
+            "ghost_tracks",
+            "keyboard_profiles",
+            "organization_members",
+            "organizations",
+            "skill_badges",
+            "typing_sessions",
+            "users",
+            "weak_key_profiles",
+        }
+        actual_tables_raw = psql_scalar(
+            "SELECT string_agg(table_name, ',') FROM information_schema.tables WHERE table_schema = 'public';"
+        )
+        actual_tables = set(t.strip() for t in actual_tables_raw.split(",") if t.strip())
+        assert expected_tables.issubset(actual_tables), (
+            f"Schema drift en PostgreSQL: faltan {sorted(expected_tables - actual_tables)}"
+        )
+
+        org_slug = f"org-flow-{run_id}"
+        st_org, org_data = http_json(
+            "POST",
+            f"{API_URL}/v1/orgs",
+            {"slug": org_slug, "display_name": "Bootcamp Flow Test", "plan_tier": "bootcamp"},
+            token=token_a,
+        )
+        assert st_org == 201 and org_data.get("org_id"), f"Create org failed: {st_org} {org_data}"
+        org_id = org_data["org_id"]
+
+        st_an_a, an_a = http_json("GET", f"{API_URL}/v1/orgs/{org_id}/analytics", token=token_a)
+        assert st_an_a == 200 and an_a.get("org_id") == org_id, f"Owner org analytics failed: {st_an_a} {an_a}"
+
+        # Usuario B (externo) bloqueado con 403 Forbidden (aislamiento multi-tenant real en PostgreSQL)
+        st_an_b, _ = http_json("GET", f"{API_URL}/v1/orgs/{org_id}/analytics", token=token_b)
+        assert st_an_b == 403, f"Expected 403 for outsider on org analytics, got {st_an_b}"
+        print("[PASS 10/10] Paridad de esquema (10/10 tablas) + Multi-Tenant RBAC (403) verificados en PostgreSQL real (BUG-019)")
+
+        print("ALL 10 DB + AUTH + PUBSUB + ANALYTICS-PY + CHALLENGES + ED25519 BADGES + MULTI-TENANT TESTS PASSED!")
         return 0
     finally:
         cleanup_test_rows()

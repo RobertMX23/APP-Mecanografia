@@ -1,6 +1,6 @@
 {
-  "fingerprint": "541fd48f24231781",
-  "generatedAt": "2027-01-02T05:58:51.437006+00:00",
+  "fingerprint": "932f6f34c3432f69",
+  "generatedAt": "2027-01-02T06:13:52.234686+00:00",
   "totalDocs": 38,
   "totalDiagrams": 17,
   "docs": [
@@ -61,7 +61,7 @@
       "version": "v1.0.4",
       "status": "Baseline",
       "updatedAt": "2027-01-01",
-      "gitSha": "c013253",
+      "gitSha": "d4a68a2",
       "diagramCount": 1
     },
     {
@@ -198,10 +198,10 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.18",
+      "version": "v1.0.19",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "1e1f55e",
+      "gitSha": "d4a68a2",
       "diagramCount": 0
     },
     {
@@ -221,7 +221,7 @@
       "version": "v1.0.15",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "8c8c339",
+      "gitSha": "d4a68a2",
       "diagramCount": 0
     },
     {
@@ -238,20 +238,20 @@
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.13.0",
+      "version": "v1.14.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "3c843e5",
+      "gitSha": "d4a68a2",
       "diagramCount": 1
     },
     {
       "path": "docs/pm/plan-desarrollo-sprints.md",
       "folder": "pm",
       "label": "Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)",
-      "version": "v1.19.0",
+      "version": "v2.0.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "3c843e5",
+      "gitSha": "d4a68a2",
       "diagramCount": 0
     },
     {
@@ -308,7 +308,7 @@
       "path": "docs/pm/sprint-03.5-catalogo-vistas.md",
       "folder": "pm",
       "label": "Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)",
-      "version": "v1.3.0",
+      "version": "v1.3.1",
       "status": "Completado",
       "updatedAt": "2026-12-31",
       "gitSha": "06a884c",
@@ -368,10 +368,10 @@
       "path": "docs/pm/sprint-08.md",
       "folder": "pm",
       "label": "Plan de Sprint 8 (Fase 4 — Escala & Cierre Total `50/50`) — B2B Multi-Tenancy/RBAC y Track Bilingüe",
-      "version": "v1.0.0",
-      "status": "En progreso",
+      "version": "v2.0.0",
+      "status": "Completado",
       "updatedAt": "2027-01-01",
-      "gitSha": "",
+      "gitSha": "d4a68a2",
       "diagramCount": 0
     },
     {
@@ -600,7 +600,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.13.0",
+      "version": "v1.14.0",
       "docStatus": "Baseline",
       "updatedAt": "2026-12-31",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",

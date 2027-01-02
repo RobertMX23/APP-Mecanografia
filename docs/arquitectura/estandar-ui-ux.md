@@ -1,7 +1,7 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.18`  
+**Versión:** `v1.0.19`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -85,3 +85,4 @@
 | `v1.0.16` | 2026-12-31 | Baseline | Sincronizado con `FEAT-45.1` (`54b99b0`): selector adaptativo `Auto (mi nivel) / Tier 1..5` e indicador de Tier activo en `ArcadeView.tsx`. |
 | `v1.0.17` | 2026-12-31 | Baseline | Sincronizado con HUD Arcade: métricas en vivo de **WPM** y **Tiempo** + selector de modalidad **Supervivencia (incremental)** / **Contrarreloj (60 s)** en `ArcadeView.tsx`. |
 | `v1.0.18` | 2027-01-01 | Baseline | Sincronizado con `T-49` (`2357bc8`, Fase 4 B2B): nueva vista `OrgAnalyticsView.tsx` (`Equipos B2B` en sidebar) con selector de tenant, badge RBAC, KPIs del grupo y tabla `.b2b-table`. |
+| `v1.0.19` | 2027-01-02 | Baseline | Sincronizado con `T-50` (`1f5318c`, cierre `50/50`): panel `.bilingual-hint-box` con toggle de traducción paralela `ES ↔ EN` en `TypingBoard.tsx` (`0` ms añadidos al loop `< 16 ms`). |

@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.13.0`  
+**Versión:** `v1.14.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -364,6 +364,19 @@ flowchart LR
 
 ---
 
+### `KB-021` — Track Bilingüe Paralelo (`ES ↔ EN`), Catálogo Plug-and-Play NFC y Cierre Integral `50/50`
+* **Disciplina:** Content Architecture + Frontend Performance (`ADR-0002`, `NFR-01`)
+* **Tema teórico:** *Parallel Corpus Language Acquisition, Plug-and-Play JSON Content Discovery (`import.meta.glob`) & Zero-Hot-Path UI Decorations*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Vite — *Glob Import (`import.meta.glob`)* (https://vite.dev/guide/features.html#glob-import) y Unicode Consortium — *UAX #15 Normalization Forms (NFC)*.
+  2. **Libro de Referencia:** *Fluent Forever* — Gabriel Wyner (comprensión paralela y memoria activa) y *Designing Web Interfaces* (O'Reilly).
+  3. **Curso / Laboratorio Práctico:** Google Web.dev — *Keep the Main Thread Free for Input (`NFR-01 < 16 ms`)*.
+* **Aplicación en `APP-Mecanografia`:**
+  * [packages/content-packs/catalog/noticias](../../packages/content-packs/catalog/noticias) suma 3 cápsulas bilingües `.json` (`21` totales auto-descubiertas) con `parallelTranslation` normalizada a NFC; [TypingBoard.tsx](../../apps/web/src/components/TypingBoard.tsx) muestra la pista paralela toggleable fuera del loop reactivo de pulsaciones (`0` ms de impacto en `NFR-01`).
+  * **Evidencia V&V:** `49/49` Vitest + `14/14` Go + `10/10` pytest + `50/50` Plan Maestro (`validate-pm-docs.py`) + release tag **`v2.1.0`** · Commit `1f5318c`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -382,3 +395,4 @@ flowchart LR
 | `v1.11.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-018`** (Pruebas *Lockstep* de Paridad 100% Bit-a-Bit `TS ↔ Rust/WASM` y Micro-Benchmark `NFR-01` — `T-47`, `33b5774`). |
 | `v1.12.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-019`** (Desktop Companion Tauri v2 compartiendo crate Rust hexagonal `rlib` con `DesktopEngineBridge` — `T-48`, `68bdea7`, cierre Fase 3 `v2.0.0`). |
 | `v1.13.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-020`** (Multi-Tenancy relacional por `org_id`, RBAC estricto `403 Forbidden` y Panel B2B Contract-First — `T-49`, `2357bc8`). |
+| `v1.14.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-021`** (Track Bilingüe Paralelo ES↔EN y cierre total **`50/50 = 100%`** del Plan Maestro — `T-50`, `1f5318c`, release `v2.1.0`). |

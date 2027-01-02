@@ -1,7 +1,7 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.19.0`  
+**Versión:** `v2.0.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -43,7 +43,7 @@
 | **Sprint 4** *(Cierre MVP: E2E `< 16 ms`, SLOs, Deploy `dev/staging`)* | **2** | 4.8% | ✅ Completado (`5/5` tareas — `v1.0.0-mvp`) |
 | **Fase 2 (V1.1)** *(Analítica Python, Noticias, Ghost, Badges LinkedIn)* | **4** | 9.5% | ✅ Completado (`7/7` tareas — Sprints 5 y 6 ✅, **`v1.1.0`**) |
 | **Fase 3 (V2)** *(Arcade WordTris/CodeTris, Rust/WASM, Desktop Tauri)* | **0** *(expansión)* | 0.0% | ✅ Completado (`4/4` tareas — Sprint 7 ✅, **`v2.0.0`**) |
-| **Fase 4 (Escala)** *(B2B Multi-tenancy/RBAC, Track Bilingüe)* | **0** *(expansión)* | 0.0% | 🔄 En progreso (`1/2` tareas — `T-49` ✅, siguiente: `T-50`) |
+| **Fase 4 (Escala)** *(B2B Multi-tenancy/RBAC, Track Bilingüe)* | **0** *(expansión)* | 0.0% | ✅ Completado (`2/2` tareas — Sprint 8 ✅, **`v2.1.0` · 50/50 = 100%**) |
 | **Transversal** *(Portal Docs Live, Estándares, Glosario e Histórico)* | **9** | 21.4% | 🟢 Activo |
 | **TOTAL UNIVERSO BASELINE (`git ls-files`)** | **42 / 42** | **100.0%** | 🟢 **0 huérfanos** |
 
@@ -194,7 +194,7 @@
 | ID | Etiqueta | Tarea / Subtarea | Dep. | Referencia | Estado |
 | :-: | :--- | :--- | :---: | :--- | :---: |
 | `T-49` | `[feat:core]` `[feat:ui]` | Implementar Multi-tenancy, RBAC y paneles analíticos B2B/Bootcamps sobre BigQuery | `T-44` | `#0 C4 L1`, Océano #10 | ✅ Hecho |
-| `T-50` | `[feat:core]` `[feat:ui]` | Habilitar Track Bilingüe / Aprendizaje de Idiomas tecleando noticias y frases paralelas | `T-40` | Océano #11 | ⚪ Pendiente |
+| `T-50` | `[feat:core]` `[feat:ui]` | Habilitar Track Bilingüe / Aprendizaje de Idiomas tecleando noticias y frases paralelas | `T-40` | Océano #11 | ✅ Hecho |
 
 ---
 
@@ -225,3 +225,4 @@
 | `v1.17.0` | 2027-01-01 | Baseline | **`T-47` completada (`47/50` tareas = `94%`, `33b5774`):** paridad 100% bit-a-bit TS vs Rust/WASM en los 9 casos borde + `BUG-005`/`BUG-010` + benchmark 500 pulsaciones P99 `< 16 ms` (`49/49` Vitest). Siguiente: `T-48` (Desktop Companion Tauri + WASM). |
 | `v1.18.0` | 2027-01-01 | Baseline | **Sprint 7 y Fase 3 cerrados al 100% (`48/50` tareas = `96%`, `68bdea7`, tag `v2.0.0`):** `T-48` (`apps/desktop-tauri` Tauri v2 + `DesktopEngineBridge` sobre `typing-engine-wasm` `rlib` + `apps/web/dist`). Siguiente: Fase 4 (`T-49` B2B/RBAC + `T-50` Track Bilingüe). |
 | `v1.19.0` | 2027-01-01 | Baseline | **Inicio de Fase 4 y `T-49` completada (`49/50` tareas = `98%`, `2357bc8`):** abierto [sprint-08.md](./sprint-08.md) (`v1.0.0`), agregadas tablas multi-tenant (`organizations`, `organization_members`), 4 endpoints `/v1/orgs*` con RBAC (`403 Forbidden`) y vista `OrgAnalyticsView.tsx`. Siguiente y última tarea: `T-50` (Track Bilingüe). |
+| `v2.0.0` | 2027-01-02 | Baseline | **PLAN MAESTRO COMPLETADO AL 100% (`50/50` tareas ✅, `1f5318c`, tag `v2.1.0`):** `T-50` (Track Bilingüe ES↔EN con cápsulas paralelas `.json` y pista de traducción en `TypingBoard.tsx`). Todas las fases (1 MVP `v1.0.0-mvp`, 2 V1.1 `v1.1.0`, 3 V2 `v2.0.0` y 4 Escala `v2.1.0`) cerradas en verde. |

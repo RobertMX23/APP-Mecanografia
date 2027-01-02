@@ -1,7 +1,7 @@
 # Plan de Sprint 3.5 (Adicional) — Catálogo *Plug-and-Play* y Vistas de Producto (EdClub / 10FastFingers)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.3.0`  
+**Versión:** `v1.3.1`  
 **Estado:** `Completado`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -59,3 +59,4 @@ Este sprint adicional se ubica **después de Sprint 3 (`T-25`–`T-32`)** y **an
 | `v1.2.0` | 2026-12-30 | Completado | Sprint 3.5 cerrado al 100%: `capsule.schema.json`, 11 ejercicios `.json` plug-and-play, 6 vistas con `SidebarNav`, refactor SRP de `App.tsx`, `24/24` tests TDD y `vite build` en verde. |
 | `v1.2.1` | 2026-12-31 | Completado | Catálogo expandido a **18 ejercicios `.json` (3 progresivos × 6 tracks)** en orden pedagógico (`BUG-009` + `b68f8a3`), validado automáticamente en `catalog.test.ts` (`29/29` TDD). |
 | `v1.3.0` | 2026-12-31 | Completado | Homologación V&V (`validate-pm-docs.py`): plantilla canónica de 7 columnas en Sec. 2, Sección 3 con commits SHA reales (`e0ad2a1`, `b68f8a3`) y referencias a `AGENTS.md v1.2.0` y `estandar-ui-ux.md v1.0.8`. |
+| `v1.3.1` | 2027-01-02 | Completado | Sincronizado con `T-50` (`1f5318c`): catálogo Plug-and-Play ampliado de `18` → `21` archivos `.json` (+3 cápsulas bilingües `ES ↔ EN` en `catalog/noticias/`). |

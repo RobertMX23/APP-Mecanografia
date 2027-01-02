@@ -1,8 +1,8 @@
 {
-  "fingerprint": "2eded1778f6ea57e",
-  "generatedAt": "2027-01-02T07:04:25.773793+00:00",
-  "totalDocs": 38,
-  "totalDiagrams": 17,
+  "fingerprint": "84570734fa4f8c43",
+  "generatedAt": "2027-01-02T17:02:56.797851+00:00",
+  "totalDocs": 39,
+  "totalDiagrams": 18,
   "docs": [
     {
       "path": "docs/arquitectura/diagramas/contexto-sistema-c4-l1.md",
@@ -225,6 +225,16 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+      "folder": "arquitectura",
+      "label": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2027-01-02",
+      "gitSha": "",
+      "diagramCount": 1
+    },
+    {
       "path": "docs/arquitectura/nfrs-slos.md",
       "folder": "arquitectura",
       "label": "Requisitos No Funcionales (NFRs), SLIs y SLOs (Google Cloud Architecture Framework & SRE)",
@@ -261,7 +271,7 @@
       "version": "v1.2.15",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "d3cc2b0",
+      "gitSha": "779c01e",
       "diagramCount": 0
     },
     {
@@ -596,6 +606,19 @@
     },
     {
       "index": 16,
+      "category": "3. Flujos Operativos y Procesos",
+      "docLabel": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
+      "docPath": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+      "folder": "arquitectura",
+      "version": "v1.0.0",
+      "docStatus": "Baseline",
+      "updatedAt": "2027-01-02",
+      "title": "4. Ruta Visual de Madurez (De v2.1.0 hacia Software & ML Factory Nivel 2)",
+      "type": "flowchart",
+      "code": "%%{init: {'flowchart': {'defaultRenderer': 'elk', 'curve': 'orthogonal'}}}%%\nflowchart LR\n    V21[\"v2.1.0 Actual (50/50)\\nSoftware Factory 4/5\\nMLOps 0.5/2 · 16 Gates CI\"] --> F1[\"Fase A: DevSecOps & SLSA\\n(gitleaks, trivy, SBOM, axe-core)\"]\n    F1 --> F2[\"Fase B: Golden Path Template\\n(Plugin Antigravity + Repo Plantilla)\"]\n    F2 --> F3[\"Fase C: GCP Prod & DORA\\n(Canary 10%, OTel, k6, RLS)\"]\n    F3 --> F4[\"Fase D: MLOps Nivel 1 -> 2\\n(Vertex AI Registry, Isolation Forest, CT)\"]"
+    },
+    {
+      "index": 17,
       "category": "3. Flujos Operativos y Procesos",
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",

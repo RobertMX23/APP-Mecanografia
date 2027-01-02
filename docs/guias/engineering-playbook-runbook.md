@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.14.0`  
+**Versión:** `v1.14.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -396,3 +396,4 @@ flowchart LR
 | `v1.12.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-019`** (Desktop Companion Tauri v2 compartiendo crate Rust hexagonal `rlib` con `DesktopEngineBridge` — `T-48`, `68bdea7`, cierre Fase 3 `v2.0.0`). |
 | `v1.13.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-020`** (Multi-Tenancy relacional por `org_id`, RBAC estricto `403 Forbidden` y Panel B2B Contract-First — `T-49`, `2357bc8`). |
 | `v1.14.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-021`** (Track Bilingüe Paralelo ES↔EN y cierre total **`50/50 = 100%`** del Plan Maestro — `T-50`, `1f5318c`, release `v2.1.0`). |
+| `v1.14.1` | 2027-01-02 | Baseline | Corregida persistencia del volumen `firebase_data` (`--import=/firebase/data/export --export-on-exit=/firebase/data/export` + `stop_signal: SIGINT` en `docker-compose.yml` evitando `EBUSY` en mountpoint). |

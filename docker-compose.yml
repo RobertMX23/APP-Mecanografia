@@ -30,6 +30,8 @@ services:
       context: ./infra/local/firebase
       dockerfile: Dockerfile
     container_name: app-mecanografia-firebase-auth
+    stop_signal: SIGINT
+    stop_grace_period: 25s
     ports:
       - "9099:9099"
       - "4000:4000"

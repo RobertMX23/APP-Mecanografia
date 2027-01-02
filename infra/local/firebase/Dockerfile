@@ -9,4 +9,4 @@ COPY firebase.json ./firebase.json
 
 EXPOSE 9099 4000
 
-CMD ["firebase", "emulators:start", "--only", "auth", "--project", "demo-app-mecanografia", "--import=/firebase/data", "--export-on-exit=/firebase/data"]
+CMD ["firebase", "emulators:start", "--only", "auth", "--project", "demo-app-mecanografia", "--import=/firebase/data/export", "--export-on-exit=/firebase/data/export"]

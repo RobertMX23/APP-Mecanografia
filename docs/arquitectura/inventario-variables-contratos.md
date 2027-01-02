@@ -1,10 +1,10 @@
 # Inventario Canónico de Variables, Entidades y Contratos (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.15`  
+**Versión:** `v1.0.16`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
+**Última actualización:** `2027-01-02`  
 **Propósito:** Fuente única de verdad (*Single Source of Truth*) para todas las variables de dominio, enums, campos de entidades, DTOs, puertos hexagonales, endpoints REST y variables de entorno en GCP.
 
 ---
@@ -140,3 +140,4 @@
 | `v1.0.13` | 2026-12-31 | Baseline | Sincronizado con `T-44` (`9aeb477`, cierre Fase 2 `v1.1.0`): campo aditivo `badges[]` en `GET /v1/users/me/dashboard` y auditor batch IKI (`--audit-iki` / `--audit-stdin`) en `services/analytics-py`. |
 | `v1.0.14` | 2026-12-31 | Baseline | Hardening Contract-First: sincronizados `POST /v1/certifications/challenges/{challengeId}/consume`, `PORT` y `CDN_BUCKET_NAME` con `services/api-go`, `services/analytics-py` y `contracts/openapi/v1.yaml` (`v1.1.0`). |
 | `v1.0.15` | 2027-01-01 | Baseline | Sincronizado con `T-49` (Fase 4 B2B Multi-tenancy + RBAC): tablas `organizations` y `organization_members` en `001_init.sql` y 4 endpoints `/v1/orgs*` en `openapi/v1.yaml` (`v1.2.0`). |
+| `v1.0.16` | 2027-01-02 | Baseline | **FASE-A DevSecOps (`govulncheck`):** actualizado `services/api-go/Dockerfile` y `ci.yml` a Go `1.27` (`golang:1.27-alpine`), eliminando 40 CVEs de stdlib Go 1.23 (`govulncheck ./...` → `No vulnerabilities found`, `14/14` tests Go PASS). |

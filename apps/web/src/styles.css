@@ -12,9 +12,9 @@
   --green-soft: rgba(63, 185, 80, 0.18);
   --red: #f85149;
   --red-soft: rgba(248, 81, 73, 0.22);
-  --amber: #e3b341;
-  --amber-soft: rgba(227, 179, 65, 0.2);
-  --purple: #a371f7;
+  --amber: #f2c95d;
+  --amber-soft: rgba(242, 201, 93, 0.14);
+  --purple: #c59cff;
   --cyan: #39c5cf;
 }
 
@@ -878,12 +878,12 @@ button.btn.amber {
   align-items: center;
   justify-content: center;
 }
-.track-icon-blue { color: var(--accent); background: var(--accent-soft); }
-.track-icon-green { color: var(--green); background: var(--green-soft); }
-.track-icon-purple { color: var(--purple); background: rgba(163, 113, 247, 0.16); }
-.track-icon-amber { color: var(--amber); background: var(--amber-soft); }
-.track-icon-cyan { color: var(--cyan); background: rgba(57, 197, 207, 0.16); }
-.track-icon-red { color: var(--red); background: var(--red-soft); }
+.track-icon-blue { color: var(--text); background: var(--accent-soft); border: 1px solid var(--accent); }
+.track-icon-green { color: var(--text); background: var(--green-soft); border: 1px solid var(--green); }
+.track-icon-purple { color: var(--text); background: rgba(163, 113, 247, 0.16); border: 1px solid var(--purple); }
+.track-icon-amber { color: var(--text); background: var(--amber-soft); border: 1px solid var(--amber); }
+.track-icon-cyan { color: var(--text); background: rgba(57, 197, 207, 0.16); border: 1px solid var(--cyan); }
+.track-icon-red { color: var(--text); background: var(--red-soft); border: 1px solid var(--red); }
 
 .track-pill {
   font-size: 11px;
@@ -893,12 +893,12 @@ button.btn.amber {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.track-pill-blue { color: var(--accent); background: var(--accent-soft); }
-.track-pill-green { color: var(--green); background: var(--green-soft); }
-.track-pill-purple { color: var(--purple); background: rgba(163, 113, 247, 0.16); }
-.track-pill-amber { color: var(--amber); background: var(--amber-soft); }
-.track-pill-cyan { color: var(--cyan); background: rgba(57, 197, 207, 0.16); }
-.track-pill-red { color: var(--red); background: var(--red-soft); }
+.track-pill-blue { color: var(--text); background: var(--accent-soft); border: 1px solid var(--accent); }
+.track-pill-green { color: var(--text); background: var(--green-soft); border: 1px solid var(--green); }
+.track-pill-purple { color: var(--text); background: rgba(163, 113, 247, 0.16); border: 1px solid var(--purple); }
+.track-pill-amber { color: var(--text); background: var(--amber-soft); border: 1px solid var(--amber); }
+.track-pill-cyan { color: var(--text); background: rgba(57, 197, 207, 0.16); border: 1px solid var(--cyan); }
+.track-pill-red { color: var(--text); background: var(--red-soft); border: 1px solid var(--red); }
 
 .track-card-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
 .track-card-foot { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: auto; }

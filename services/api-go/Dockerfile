@@ -1,6 +1,6 @@
 # @adr ADR-0003, ADR-0006
 # Multi-stage distroless image for GCP Cloud Run (scale-to-zero, < 20 MB)
-FROM golang:1.23-alpine AS builder
+FROM golang:1.27-alpine AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

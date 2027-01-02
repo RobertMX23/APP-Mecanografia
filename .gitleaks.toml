@@ -1,0 +1,19 @@
+title = "APP-Mecanografia Gitleaks Configuration (OWASP ASVS L2 / NFR-08)"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow explicit local-emulator dummy values and synthetic test fixtures only"
+paths = [
+  '''infra/local/firebase-emulator/.*''',
+  '''scripts/test-db-auth-flow\.py''',
+  '''services/api-go/.*_test\.go''',
+  '''apps/web/tests/.*''',
+  '''apps/web/e2e/.*''',
+  '''docs/.*''',
+]
+regexes = [
+  '''fake-api-key''',
+  '''Password123!''',
+]

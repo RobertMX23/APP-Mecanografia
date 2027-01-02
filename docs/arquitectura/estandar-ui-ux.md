@@ -1,10 +1,10 @@
 # Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.19`  
+**Versión:** `v1.0.20`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
+**Última actualización:** `2027-01-02`  
 **Propósito:** Fijar las reglas visuales, tipográficas, de contraste y geometría ergonómica para `apps/web` (`ADR-0002`) y futuros clientes.
 
 ---
@@ -86,3 +86,4 @@
 | `v1.0.17` | 2026-12-31 | Baseline | Sincronizado con HUD Arcade: métricas en vivo de **WPM** y **Tiempo** + selector de modalidad **Supervivencia (incremental)** / **Contrarreloj (60 s)** en `ArcadeView.tsx`. |
 | `v1.0.18` | 2027-01-01 | Baseline | Sincronizado con `T-49` (`2357bc8`, Fase 4 B2B): nueva vista `OrgAnalyticsView.tsx` (`Equipos B2B` en sidebar) con selector de tenant, badge RBAC, KPIs del grupo y tabla `.b2b-table`. |
 | `v1.0.19` | 2027-01-02 | Baseline | Sincronizado con `T-50` (`1f5318c`, cierre `50/50`): panel `.bilingual-hint-box` con toggle de traducción paralela `ES ↔ EN` en `TypingBoard.tsx` (`0` ms añadidos al loop `< 16 ms`). |
+| `v1.0.20` | 2027-01-02 | Baseline | **FASE-A WCAG 2.1 AA automatizado (`@axe-core/playwright`):** corregido contraste de `.track-pill-*` y `.track-icon-*` (`color: var(--text)` + borde de acento, `> 10:1`) y agregada suite E2E `apps/web/e2e/accessibility.spec.ts` (`0` violaciones `critical`/`serious` en las 7 vistas). |

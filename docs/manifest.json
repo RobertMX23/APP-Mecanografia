@@ -1,6 +1,6 @@
 {
-  "fingerprint": "5e22c08351f29c3d",
-  "generatedAt": "2027-01-02T18:34:33.488104+00:00",
+  "fingerprint": "929ec0e24cb3049e",
+  "generatedAt": "2027-01-02T18:53:47.121395+00:00",
   "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
@@ -61,7 +61,7 @@
       "version": "v1.0.5",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "d4a68a2",
+      "gitSha": "cdce5ce",
       "diagramCount": 1
     },
     {
@@ -198,9 +198,9 @@
       "path": "docs/arquitectura/estandar-ui-ux.md",
       "folder": "arquitectura",
       "label": "Estándar de Diseño UI/UX (Google Material Design 3 · W3C WCAG 2.1 AA · Apple HIG)",
-      "version": "v1.0.19",
+      "version": "v1.0.20",
       "status": "Baseline",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-02",
       "gitSha": "257113f",
       "diagramCount": 0
     },
@@ -218,9 +218,9 @@
       "path": "docs/arquitectura/inventario-variables-contratos.md",
       "folder": "arquitectura",
       "label": "Inventario Canónico de Variables, Entidades y Contratos (Contract-First)",
-      "version": "v1.0.15",
+      "version": "v1.0.16",
       "status": "Baseline",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-02",
       "gitSha": "d4a68a2",
       "diagramCount": 0
     },
@@ -228,7 +228,7 @@
       "path": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
       "folder": "arquitectura",
       "label": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
       "gitSha": "b55a8ef",
@@ -251,17 +251,17 @@
       "version": "v1.0.1",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "949ec0e",
+      "gitSha": "cdce5ce",
       "diagramCount": 0
     },
     {
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
-      "version": "v1.15.1",
+      "version": "v1.16.0",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "e6f4cbe",
+      "gitSha": "cdce5ce",
       "diagramCount": 1
     },
     {
@@ -281,7 +281,7 @@
       "version": "v1.2.16",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "779c01e",
+      "gitSha": "cdce5ce",
       "diagramCount": 0
     },
     {
@@ -620,7 +620,7 @@
       "docLabel": "Matriz de Madurez, Evidencia y Estándares de Industria (12 Disciplinas)",
       "docPath": "docs/arquitectura/matriz-madurez-12-disciplinas.md",
       "folder": "arquitectura",
-      "version": "v1.1.0",
+      "version": "v1.2.0",
       "docStatus": "Baseline",
       "updatedAt": "2027-01-02",
       "title": "4. Ruta Visual de Madurez (De v2.1.0 hacia Software & ML Factory Nivel 2)",
@@ -633,7 +633,7 @@
       "docLabel": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "docPath": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
-      "version": "v1.15.1",
+      "version": "v1.16.0",
       "docStatus": "Baseline",
       "updatedAt": "2027-01-02",
       "title": "Bloque B — Playbook Cronológico End-to-End (De Cero a Producción: Etapas 0 → 7)",
@@ -644,10 +644,10 @@
   "graph": {
     "summary": {
       "packagesIndexed": 6,
-      "codeFilesTagged": 67,
+      "codeFilesTagged": 68,
       "docsLinked": 19,
-      "referencedTargets": 87,
-      "totalEdges": 507
+      "referencedTargets": 90,
+      "totalEdges": 517
     },
     "packages": {
       "packages/content-packs": {
@@ -931,6 +931,18 @@
         ],
         "contracts": [
           "contracts/schemas/session-dto.schema.json"
+        ]
+      },
+      "apps/web/e2e/accessibility.spec.ts": {
+        "adrs": [
+          "ADR-0001",
+          "ADR-0002"
+        ],
+        "contracts": [
+          "docs/arquitectura/estandar-ui-ux.md"
+        ],
+        "nfrs": [
+          "NFR-02"
         ]
       },
       "apps/web/e2e/latency.spec.ts": {
@@ -1368,8 +1380,10 @@
       "docs/arquitectura/matriz-madurez-12-disciplinas.md": [
         ".github/workflows/ci.yml",
         ".github/workflows/deploy-gcp.yml",
+        ".gitleaks.toml",
         "AGENTS.md",
         "apps/desktop-tauri",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/latency.spec.ts",
         "apps/web/src/adapters/indexeddb-storage.ts",
         "apps/web/src/arcade/arcade-engine.ts",
@@ -1419,9 +1433,11 @@
         ".github/workflows/deploy-gcp.yml",
         "AGENTS.md",
         "apps/desktop-tauri",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/offline-sync.spec.ts",
         "apps/web/src/arcade/arcade-engine.ts",
         "apps/web/src/components/TypingBoard.tsx",
+        "apps/web/src/styles.css",
         "apps/web/src/utils/linkedin.ts",
         "apps/web/src/views/ArcadeView.tsx",
         "apps/web/src/views/BadgesView.tsx",
@@ -1533,9 +1549,13 @@
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md"
       ],
+      ".gitleaks.toml": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+      ],
       "ADR-0001": [
         "apps/desktop-tauri",
         "apps/web",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/latency.spec.ts",
         "apps/web/src/App.tsx",
         "apps/web/src/adapters/browser-clock.ts",
@@ -1574,6 +1594,7 @@
       "ADR-0002": [
         "apps/desktop-tauri",
         "apps/web",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/latency.spec.ts",
         "apps/web/src/App.tsx",
         "apps/web/src/adapters/dom-input.ts",
@@ -1715,6 +1736,9 @@
         "packages/typing-engine/src/session-engine.ts",
         "packages/typing-engine/src/types.ts"
       ],
+      "NFR-02": [
+        "apps/web/e2e/accessibility.spec.ts"
+      ],
       "NFR-05": [
         "apps/web/e2e/offline-sync.spec.ts",
         "apps/web/src/adapters/http-sync.ts",
@@ -1741,6 +1765,10 @@
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
         "docs/guias/engineering-playbook-runbook.md"
       ],
+      "apps/web/e2e/accessibility.spec.ts": [
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
       "apps/web/e2e/latency.spec.ts": [
         "docs/arquitectura/matriz-madurez-12-disciplinas.md"
       ],
@@ -1759,7 +1787,8 @@
         "docs/guias/engineering-playbook-runbook.md"
       ],
       "apps/web/src/styles.css": [
-        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/guias/engineering-playbook-runbook.md"
       ],
       "apps/web/src/utils/linkedin.ts": [
         "docs/guias/engineering-playbook-runbook.md"
@@ -1820,6 +1849,7 @@
       "docs/arquitectura/adr/ADR-0001-typing-engine-local-first-hexagonal.md": [
         "apps/desktop-tauri",
         "apps/web",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/latency.spec.ts",
         "apps/web/src/App.tsx",
         "apps/web/src/adapters/browser-clock.ts",
@@ -1860,6 +1890,7 @@
       "docs/arquitectura/adr/ADR-0002-frontend-solidjs-granular-render.md": [
         "apps/desktop-tauri",
         "apps/web",
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/e2e/latency.spec.ts",
         "apps/web/src/App.tsx",
         "apps/web/src/adapters/dom-input.ts",
@@ -2027,6 +2058,7 @@
         "apps/web/src/views/LandingView.tsx"
       ],
       "docs/arquitectura/estandar-ui-ux.md": [
+        "apps/web/e2e/accessibility.spec.ts",
         "apps/web/src/components/HandGuideOverlay.tsx",
         "apps/web/src/components/TopBar.tsx",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",

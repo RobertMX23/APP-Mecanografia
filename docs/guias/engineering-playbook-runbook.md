@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.15.1`  
+**Versión:** `v1.16.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -93,7 +93,7 @@ flowchart LR
 
 ---
 
-## Bloque C — Cookbook de Ingeniería (`KB-001` – `KB-021`)
+## Bloque C — Cookbook de Ingeniería (`KB-001` – `KB-022`)
 
 > **Regla de escalamiento a *Books* independientes:** Cuando una etapa/disciplina supere **5 recetas `KB-XXX`** (o el Cookbook supere 15 recetas totales), se extrae a `docs/guias/books/<disciplina>.md` manteniendo este índice como tabla maestra.
 
@@ -393,6 +393,19 @@ flowchart LR
 
 ---
 
+### `KB-022` — DevSecOps Supply Chain (`gitleaks`, `trivy`, `govulncheck`) y Accesibilidad Automatizada WCAG 2.1 AA (`axe-core`)
+* **Disciplina:** Cybersecurity + DevOps + QA / UX Accessibility
+* **Tema teórico:** *Software Supply Chain Security (SLSA / OWASP ASVS L2), Call-Graph Vulnerability Analysis & Automated WCAG 2.1 AA Testing*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Google SLSA Framework (https://slsa.dev/), Go Vulnerability Management `govulncheck` (https://go.dev/doc/security/vuln/) y W3C WCAG 2.1 AA (https://www.w3.org/TR/WCAG21/).
+  2. **Libro de Referencia:** *Building Secure and Reliable Systems* — Heather Adkins et al. (Google / O'Reilly, Caps. 12–14 *Testing & Deploying Code*) y *Software Engineering at Google* (Cap. 12–14 *Testing*).
+  3. **Curso / Laboratorio Práctico:** Google Cloud Skills Boost — *Securing the Software Supply Chain* (https://www.cloudskillsboost.google/) y Deque University — *Automated Accessibility Testing with axe-core*.
+* **Aplicación en `APP-Mecanografia` (`FASE-A`):**
+  * **WCAG 2.1 AA automatizado:** agregado `@axe-core/playwright` en [accessibility.spec.ts](../../apps/web/e2e/accessibility.spec.ts); en su primera ejecución descubrió y permitió corregir 6 nodos reales de contraste insuficiente (`.track-pill-*` y `.track-icon-*` en [styles.css](../../apps/web/src/styles.css)) → **`3/3` suites Playwright PASS (`0` violaciones `critical`/`serious` en 7 vistas)**.
+  * **Supply Chain CI (`7` jobs + cron semanal):** agregados `.gitleaks.toml`, `trivy` (SCA/IaC), job `rust-wasm` (`4/4` `cargo test`) y `govulncheck ./...` en [ci.yml](../../.github/workflows/ci.yml); `govulncheck` detectó 40 CVEs de stdlib en Go 1.23, lo que llevó a actualizar `services/api-go/Dockerfile` y `ci.yml` a **Go `1.27`** (`No vulnerabilities found`).
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -415,3 +428,4 @@ flowchart LR
 | `v1.14.1` | 2027-01-02 | Baseline | Corregida persistencia del volumen `firebase_data` (`--import=/firebase/data/export --export-on-exit=/firebase/data/export` + `stop_signal: SIGINT` en `docker-compose.yml` evitando `EBUSY` en mountpoint). |
 | `v1.15.0` | 2027-01-02 | Baseline | Incorporada la **Sección 2.1 (Ciclo de Vida de Lanzamiento de Producto — *Release Lifecycle & Exit Gates*: Pre-Alpha → GA)** en el Bloque B y actualizado el título del Bloque C a `KB-001`–`KB-021`. |
 | `v1.15.1` | 2027-01-02 | Baseline | Agregado comando oficial de sincronización idempotente de esquema SQL en el Runbook local (`Bloque A`, Sec. 1.2) tras cierre de `BUG-019` (`8e71b90`). |
+| `v1.16.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-022`** (FASE-A DevSecOps Supply Chain `gitleaks`/`trivy`/`govulncheck` Go `1.27` + Accesibilidad WCAG 2.1 AA automatizada con `@axe-core/playwright`). |

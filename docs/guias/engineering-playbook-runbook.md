@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.11.0`  
+**Versión:** `v1.12.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2026-12-31`  
@@ -338,6 +338,19 @@ flowchart LR
 
 ---
 
+### `KB-019` — Desktop Companion Multiplataforma (`Tauri v2`) Compartiendo Crate Rust Hexagonal (`rlib`)
+* **Disciplina:** Desktop / Packaging + Hexagonal Systems Architecture (`ADR-0001`)
+* **Tema teórico:** *WebView Shell Packaging (Tauri v2), Feature-Gated Native IPC (`#[cfg(feature = "tauri-runtime")]`) & Single-Core Code Reuse (`rlib` + `cdylib`)*
+* **Triangulación de 3 fuentes oficiales:**
+  1. **Documentación Oficial (Web):** Tauri v2 Documentation — *Configuration (`tauri.conf.json`) & Calling Rust from the Frontend* (https://v2.tauri.app/develop/calling-rust/).
+  2. **Libro de Referencia:** *Clean Architecture* — Robert C. Martin (Cap. 22 *Frameworks & Drivers as Plugins*) y *Programming Rust* (O'Reilly, Cap. *Cargo Features & Workspaces*).
+  3. **Curso / Laboratorio Práctico:** Tauri v2 Official Quickstart & Cross-Platform Bundling Guide (NSIS/MSI/DMG/AppImage).
+* **Aplicación en `APP-Mecanografia`:**
+  * [apps/desktop-tauri](../../apps/desktop-tauri) envuelve `apps/web/dist` en Tauri v2 (`tauri.conf.json`) e importa directamente `packages/typing-engine-wasm` como `rlib` en `Cargo.toml`, exponiendo `DesktopEngineBridge` (`Mutex<RustTypingSessionEngine>`) con feature `tauri-runtime` opcional para poder probar toda la lógica IPC con `cargo test` en Docker headless sin dependencias GTK/WebKit.
+  * **Evidencia V&V:** `cargo test` (`1/1` PASS) + `cargo run` health JSON en Docker + `49/49` Vitest + release tag **`v2.0.0`** · Commit `68bdea7`.
+
+---
+
 ## Historial de Cambios
 
 | Versión | Fecha | Estado | Resumen de cambios |
@@ -354,3 +367,4 @@ flowchart LR
 | `v1.9.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-016`** (Game Loop puro desacoplado de Canvas 2D HiDPI 60 FPS, SRS e inyección `weak_key_profiles` — `T-45`, `0b90610`). |
 | `v1.10.0` | 2026-12-31 | Baseline | Agregada receta triangulada **`KB-017`** (Port del Núcleo Hexagonal a Rust → WebAssembly `wasm-bindgen` compilado en Docker `rust:1.83-slim` detrás de `SessionControllerPort` — `T-46`, `febad21`). |
 | `v1.11.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-018`** (Pruebas *Lockstep* de Paridad 100% Bit-a-Bit `TS ↔ Rust/WASM` y Micro-Benchmark `NFR-01` — `T-47`, `33b5774`). |
+| `v1.12.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-019`** (Desktop Companion Tauri v2 compartiendo crate Rust hexagonal `rlib` con `DesktopEngineBridge` — `T-48`, `68bdea7`, cierre Fase 3 `v2.0.0`). |

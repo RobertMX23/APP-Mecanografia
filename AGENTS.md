@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Contexto y Gobierno para Agentes (APP-Mecanografia)
 
-**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.3.0` · **Baseline Arquitectura:** `arch-v1.0.0`  
+**Proyecto:** `APP-Mecanografia` · **Versión:** `v1.3.1` · **Baseline Arquitectura:** `arch-v1.0.0`  
 **Propósito:** Punto de entrada rápido para LLMs y desarrolladores. Lee este archivo + `docs/manifest.json` (incluye `"graph"` de relaciones) + el sprint activo antes de modificar código.
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Mapa Rápido de Lectura (3 segundos de contexto)
 1. **Índice completo + Grafo de Contexto (docs, diagramas y relaciones):** `docs/manifest.json` (`--query-context <objetivo>`)
 2. **Plan Maestro (50 tareas `T-01`..`T-50`):** `docs/pm/plan-desarrollo-sprints.md`
-3. **Estado actual y Registro de Bugs:** `v2.1.0 cerrada (50/50 tareas = 100%)` · Siguiente: `Roadmap Post-v2.1.0 (Fases A–D)` · `docs/pm/registro-bugs-fixes.md` (`BUG-001`–`BUG-018`)
+3. **Estado actual y Registro de Bugs:** `v2.1.0 cerrada (50/50 tareas = 100%)` · **Etapa de Producto:** `Alpha Completa` (siguiente gate: `Beta Cerrada` = `Fases A + C`) · `docs/pm/registro-bugs-fixes.md` (`BUG-001`–`BUG-018`)
 4. **Matriz de Madurez (12 Disciplinas + Roadmap Fases A–D):** `docs/arquitectura/matriz-madurez-12-disciplinas.md`
 5. **Playbook, Runbook & Cookbook (`KB-001`–`KB-021`):** `docs/guias/engineering-playbook-runbook.md`
 6. **Diagnóstico de Context Engine (Nivel 2–4):** `docs/arquitectura/diagnostico-context-engine.md`

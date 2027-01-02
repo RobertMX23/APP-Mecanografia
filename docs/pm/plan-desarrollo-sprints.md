@@ -1,11 +1,12 @@
 # Plan Maestro de Desarrollo por Sprints (Formato Estandarizado Scrum + Kanban + Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v2.0.0`  
+**Versión:** `v2.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
-**Guía de Agentes:** [AGENTS.md](../../AGENTS.md)  
+**Última actualización:** `2027-01-02`  
+**Etapa de Producto:** `Alpha Completa (Feature-Complete)` · **Siguiente gate:** `Beta Cerrada` (`Fases A + C` en [matriz-madurez-12-disciplinas.md](../arquitectura/matriz-madurez-12-disciplinas.md))  
+**Guía de Agentes:** [AGENTS.md](../../AGENTS.md) (`v1.3.1`)  
 **Propósito:** Estandarizar la estructura de **Sprints, Épicas, Historias (*Vertical Slices*), Subtareas, Microtareas (DoD)** y el agrupamiento por etiquetas técnicas tomando como base el **universo completo de 42 archivos** del repositorio (`0` archivos huérfanos).
 
 ---
@@ -226,3 +227,4 @@
 | `v1.18.0` | 2027-01-01 | Baseline | **Sprint 7 y Fase 3 cerrados al 100% (`48/50` tareas = `96%`, `68bdea7`, tag `v2.0.0`):** `T-48` (`apps/desktop-tauri` Tauri v2 + `DesktopEngineBridge` sobre `typing-engine-wasm` `rlib` + `apps/web/dist`). Siguiente: Fase 4 (`T-49` B2B/RBAC + `T-50` Track Bilingüe). |
 | `v1.19.0` | 2027-01-01 | Baseline | **Inicio de Fase 4 y `T-49` completada (`49/50` tareas = `98%`, `2357bc8`):** abierto [sprint-08.md](./sprint-08.md) (`v1.0.0`), agregadas tablas multi-tenant (`organizations`, `organization_members`), 4 endpoints `/v1/orgs*` con RBAC (`403 Forbidden`) y vista `OrgAnalyticsView.tsx`. Siguiente y última tarea: `T-50` (Track Bilingüe). |
 | `v2.0.0` | 2027-01-02 | Baseline | **PLAN MAESTRO COMPLETADO AL 100% (`50/50` tareas ✅, `1f5318c`, tag `v2.1.0`):** `T-50` (Track Bilingüe ES↔EN con cápsulas paralelas `.json` y pista de traducción en `TypingBoard.tsx`). Todas las fases (1 MVP `v1.0.0-mvp`, 2 V1.1 `v1.1.0`, 3 V2 `v2.0.0` y 4 Escala `v2.1.0`) cerradas en verde. |
+| `v2.0.1` | 2027-01-02 | Baseline | Añadida etiqueta de **Etapa de Producto** (`Alpha Completa / Feature-Complete` · siguiente gate: `Beta Cerrada` = Fases A + C) alineada con el *Release Lifecycle* de `engineering-playbook-runbook.md` y `AGENTS.md v1.3.1`. |

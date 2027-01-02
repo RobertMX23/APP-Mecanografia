@@ -1,11 +1,11 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.14.1`  
+**Versión:** `v1.15.0`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
-**Guía de Agentes (Handbook):** [AGENTS.md](../../AGENTS.md) (`v1.2.1`)  
+**Última actualización:** `2027-01-02`  
+**Guía de Agentes (Handbook):** [AGENTS.md](../../AGENTS.md) (`v1.3.1`)  
 **Propósito:** Libro vivo e incremental organizado en **3 capas estándar de la industria (Diátaxis / Google SRE)**: **Bloque A (Runbook Operativo)**, **Bloque B (Playbook Cronológico End-to-End 0→7)** y **Bloque C (Cookbook de Recetas Trianguladas `KB-XXX`: 3 fuentes oficiales + aplicación real con SHA)**.
 
 ---
@@ -75,9 +75,22 @@ flowchart LR
 | **6** | **Event-Driven, Data Pipelines y ML** | Desacoplamiento asíncrono (`Pub/Sub → BigQuery`), `analytics-py`, curación diaria, *Ghost* y certificación Ed25519. | `pubsub_telemetry.go`, `pubsub.tf`, `sprint-05.md` *(Fase 2: `T-38` ✅ → `T-39`..`T-44`)* | `KB-001` |
 | **7** | **Hardening, SRE y Operación en Producción** | Caché OAuth2, reintentos con *backoff*, dashboards SLOs/alertas, *smoke tests* y gestión de defectos (`IEEE 1044`). | `pubsub_telemetry.go` (`9684c82`), `monitoring.tf`, `registro-bugs-fixes.md` (`BUG-001`..`014`) | `KB-001`, `KB-006` |
 
+### 2.1 Ciclo de Vida de Lanzamiento de Producto (*Release Lifecycle & Exit Gates*: Pre-Alpha → GA)
+
+> **Regla de gobierno:** El ciclo de vida de producto vive aquí (política reutilizable) y su estado vigente se refleja en `AGENTS.md` y `plan-desarrollo-sprints.md` — **no** en un ADR, porque los ADRs son inmutables y las etapas de producto evolucionan con cada promoción.
+
+| Etapa | Definición estándar de industria | *Exit Gate* obligatorio para pasar a la siguiente etapa | Estado en `APP-Mecanografia` |
+| :--- | :--- | :--- | :---: |
+| **Pre-Alpha** | Prototipos, diseño, ADRs y pruebas de concepto sin flujo completo. | Contratos (`SQL`, `OpenAPI`, `JSON Schema`), núcleo hexagonal y primer flujo E2E local en verde. | ✅ **Superada** |
+| **Alpha (Interna / *Feature-Complete*)** | Funcionalidad completa construida y probada por el equipo en entorno local/dev. | `FASE-A` (DevSecOps: `gitleaks`, `trivy`, `axe-core`, `wasm-opt`) + `FASE-C` (deploy real en GCP con HTTPS y aislamiento RLS) en verde. | 🟢 **ACTUAL (`v2.1.0` · `50/50`)** |
+| **Beta Cerrada (*Closed Beta*)** | Desplegada en nube real (**GCP**) con un grupo controlado de usuarios externos (5–50 testers). | Telemetría real estable, 0 bugs críticos/altos abiertos, presupuesto FinOps validado y *feedback* UX integrado. | ⏳ **Siguiente gate (`Fases A + C`)** |
+| **Beta Abierta (*Open Beta*)** | Registro abierto al público con pruebas de carga reales (`k6`) y observabilidad *OpenTelemetry*. | Cumplimiento sostenido de `NFR-01`/`NFR-03`/`NFR-09` bajo carga real y pruebas de backup/restore PITR (`NFR-06`). | ⚪ Pendiente |
+| **Release Candidate (`RC`)** | Código congelado (*feature freeze*), solo parches críticos de estabilidad o seguridad. | 7–14 días sin incidentes P0/P1 ni regresiones en CI/CD y Canary `10%` validado (`NFR-10`). | ⚪ Pendiente |
+| **GA (*General Availability* / Producción)** | Producto oficial en el mercado con SLOs, Error Budgets SRE y operación continua. | Evolución continua + MLOps Nivel 1 → 2 (`FASE-D`). | ⚪ Pendiente |
+
 ---
 
-## Bloque C — Cookbook de Ingeniería (`KB-001` – `KB-008`)
+## Bloque C — Cookbook de Ingeniería (`KB-001` – `KB-021`)
 
 > **Regla de escalamiento a *Books* independientes:** Cuando una etapa/disciplina supere **5 recetas `KB-XXX`** (o el Cookbook supere 15 recetas totales), se extrae a `docs/guias/books/<disciplina>.md` manteniendo este índice como tabla maestra.
 
@@ -397,3 +410,4 @@ flowchart LR
 | `v1.13.0` | 2027-01-01 | Baseline | Agregada receta triangulada **`KB-020`** (Multi-Tenancy relacional por `org_id`, RBAC estricto `403 Forbidden` y Panel B2B Contract-First — `T-49`, `2357bc8`). |
 | `v1.14.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-021`** (Track Bilingüe Paralelo ES↔EN y cierre total **`50/50 = 100%`** del Plan Maestro — `T-50`, `1f5318c`, release `v2.1.0`). |
 | `v1.14.1` | 2027-01-02 | Baseline | Corregida persistencia del volumen `firebase_data` (`--import=/firebase/data/export --export-on-exit=/firebase/data/export` + `stop_signal: SIGINT` en `docker-compose.yml` evitando `EBUSY` en mountpoint). |
+| `v1.15.0` | 2027-01-02 | Baseline | Incorporada la **Sección 2.1 (Ciclo de Vida de Lanzamiento de Producto — *Release Lifecycle & Exit Gates*: Pre-Alpha → GA)** en el Bloque B y actualizado el título del Bloque C a `KB-001`–`KB-021`. |

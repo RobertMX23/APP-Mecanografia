@@ -8,9 +8,9 @@
 ## 1. Mapa Rápido de Lectura (3 segundos de contexto)
 1. **Índice completo + Grafo de Contexto (docs, diagramas y relaciones):** `docs/manifest.json` (`--query-context <objetivo>`)
 2. **Plan Maestro (50 tareas `T-01`..`T-50`):** `docs/pm/plan-desarrollo-sprints.md`
-3. **Estado actual y Registro de Bugs:** `v2.1.0 cerrada (50/50 tareas = 100%)` · **Etapa de Producto:** `Alpha Completa` (siguiente gate: `Beta Cerrada` = `Fases A + C`) · `docs/pm/registro-bugs-fixes.md` (`BUG-001`–`BUG-018`)
+3. **Estado actual y Registro de Bugs:** `v2.1.0 cerrada (50/50 tareas = 100%)` · **Etapa de Producto:** `Alpha Completa` (`FASE-A ✅`; siguiente gate: `Beta Cerrada` = `FASE-C`) · `docs/pm/registro-bugs-fixes.md` (`BUG-001`–`BUG-021`)
 4. **Matriz de Madurez (12 Disciplinas + Roadmap Fases A–D):** `docs/arquitectura/matriz-madurez-12-disciplinas.md`
-5. **Playbook, Runbook & Cookbook (`KB-001`–`KB-021`):** `docs/guias/engineering-playbook-runbook.md`
+5. **Playbook, Runbook & Cookbook (`KB-001`–`KB-022`):** `docs/guias/engineering-playbook-runbook.md`
 6. **Diagnóstico de Context Engine (Nivel 2–4):** `docs/arquitectura/diagnostico-context-engine.md`
 7. **Fuente Contract-First (ley vertical):** `contracts/sql/001_init.sql`, `contracts/openapi/v1.yaml`, `contracts/schemas/session-dto.schema.json`
 8. **Inventario de variables y endpoints:** `docs/arquitectura/inventario-variables-contratos.md`

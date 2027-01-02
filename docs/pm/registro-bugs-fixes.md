@@ -1,10 +1,10 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.13`  
+**Versión:** `v1.2.14`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2026-12-31`  
+**Última actualización:** `2027-01-02`  
 **Guía de Agentes:** [AGENTS.md](../../AGENTS.md)
 
 ---
@@ -43,6 +43,7 @@
 | **`BUG-014`** | 🟠 Alta | CI/CD · `.github/workflows/` / `apps/web/e2e` | **GitHub Actions en rojo en `deploy-gcp.yml` y `E2E Playwright`:** (1) `deploy-gcp.yml` usaba `secrets.*` directamente en `if:` (inválido en GitHub Actions, fallando con 0 jobs en cada push); (2) `offline-sync.spec.ts` usaba `keyboard.type("...ñ...")` que en Linux headless usa `insertText` sin disparar `keydown`, y un selector regex que coincidía con 2 nodos (strict mode violation). | Ninguno | Expuestos los secretos vía `env:` del job en `deploy-gcp.yml` (`if: env.*`) + `KeyboardEvent("keydown")` explícito para `ñ` ISO y selector exacto `"Sobre 1 sesiones registradas"` en `offline-sync.spec.ts` → **5/5 jobs de CI en verde** (GitHub Actions run `52994765478`). | ✅ Cerrado (`74e25e8`) |
 | **`BUG-015`** | 🟡 Media | Sprint 5 · `apps/web` (`App.tsx`, `LiveHud`, `SessionSummary`) | **Telemetría `keystroke_batch[]` omitida al sincronizar desde navegador + ausencia de Timer visible (`UX-08`):** `App.tsx` llamaba a `httpSync.syncSession(...)` sin pasar el 4.º parámetro `engine.getState().keystrokes`, evitando que las sesiones reales del navegador dispararan `Pub/Sub → analytics-py → weak_key_profiles`; además faltaba el cronómetro en segundos en HUD y Resumen. | Ninguno | Enviado `engine.getState().keystrokes` en `httpSync.syncSession(...)` + agregado cronómetro en vivo (`100 ms`) en `LiveHud.tsx` y duración total (`elapsedMs`) en `SessionSummary.tsx` (`UX-08`) → `31/31` Vitest + `tsc` + Docker `web` en verde. | ✅ Cerrado (`c16f101`) |
 | **`BUG-016`** | 🟠 Alta | Sprint 5 · `apps/web` (`nginx.conf`, `firebase-auth.ts`) | **Navegador no alcanzaba `api-go` (`localhost:8081` interceptado por `wslrelay.exe` en IPv6 `[::1]:8081`):** Chrome resolvía `localhost:8081` a IPv6 primero, provocando fallo silencioso (`status: 0`) sin persistir sesiones ni `weak_key_profiles` en PostgreSQL desde el navegador. | Ninguno *(paridad 1:1 con GCP Cloud Load Balancer same-origin)* | Configurado reverse proxy same-origin en `apps/web/nginx.conf` (`/v1/` y `/healthz` → `http://api-go:8080` sobre DNS interno Docker) y `API_BASE_URL = ""` en `firebase-auth.ts` → verificado en vivo (`http://localhost:3000/v1/ghosts/seed-fund-01` → `200 OK`, `0` CORS). | ✅ Cerrado (`728c42e`) |
+| **`BUG-017`** | 🟠 Alta | Post-v2.1 · `apps/web` (`dom-input.ts`, `AuthModal.tsx`) | **Imposible borrar (`Backspace`), usar espacio o pegar dentro de inputs de formularios (`AuthModal`, `Biblioteca`, `B2B`):** `attachDomInputAdapter(window)` ejecutaba `e.preventDefault()` globalmente en `Backspace`/`Space`/`Tab`/`Enter`/`paste` sin verificar si `evt.target` era un control editable; además `AuthModal` precargaba credenciales y mostraba `localhost:8081` en vez del proxy `/v1/`. | Ninguno | Agregado guard `isEditableTarget(evt.target)` en `dom-input.ts` (`INPUT`/`TEXTAREA`/`SELECT`/`contentEditable`), limpiados valores precargados y subtítulo en `AuthModal.tsx` + test de regresión `apps/web/tests/dom-input.test.ts` (`51/51` Vitest) + Docker `web` reconstruido. | ✅ Cerrado (`e2dbe56`) |
 
 ---
 
@@ -67,3 +68,4 @@
 | `v1.2.11` | 2026-12-31 | Baseline | Registro y cierre de `BUG-014` (`74e25e8`): corrección de `deploy-gcp.yml` (`env:` en `if:`) y `offline-sync.spec.ts` (`keydown` ISO `ñ` + selector estricto) con 5/5 jobs verdes en GitHub Actions (`52994765478`). |
 | `v1.2.12` | 2026-12-31 | Baseline | Registro y cierre de `BUG-015` + mejora `UX-08` (`c16f101`): envío de `keystroke_batch[]` en `App.tsx` hacia `Pub/Sub → analytics-py` y cronómetro `Tiempo` en `LiveHud.tsx` y `SessionSummary.tsx`. |
 | `v1.2.13` | 2026-12-31 | Baseline | Registro y cierre de `BUG-016` (`728c42e`): reverse proxy same-origin Nginx `/v1/` → `api-go:8080` eliminando colisión IPv6 `[::1]:8081` (`wslrelay.exe`) y preflights CORS. |
+| `v1.2.14` | 2027-01-02 | Baseline | Registro y cierre de `BUG-017` (`e2dbe56`): guard `isEditableTarget()` en `dom-input.ts` para no bloquear `Backspace`/`Space`/`Enter`/`paste` en formularios + limpieza de `AuthModal.tsx` (`51/51` Vitest). |

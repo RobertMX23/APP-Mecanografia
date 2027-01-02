@@ -1,6 +1,6 @@
 {
-  "fingerprint": "932f6f34c3432f69",
-  "generatedAt": "2027-01-02T06:13:52.234686+00:00",
+  "fingerprint": "b1de4d716960bf89",
+  "generatedAt": "2027-01-02T06:40:58.899758+00:00",
   "totalDocs": 38,
   "totalDiagrams": 17,
   "docs": [
@@ -201,7 +201,7 @@
       "version": "v1.0.19",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "d4a68a2",
+      "gitSha": "257113f",
       "diagramCount": 0
     },
     {
@@ -241,7 +241,7 @@
       "version": "v1.14.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "d4a68a2",
+      "gitSha": "257113f",
       "diagramCount": 1
     },
     {
@@ -251,16 +251,16 @@
       "version": "v2.0.0",
       "status": "Baseline",
       "updatedAt": "2026-12-31",
-      "gitSha": "d4a68a2",
+      "gitSha": "257113f",
       "diagramCount": 0
     },
     {
       "path": "docs/pm/registro-bugs-fixes.md",
       "folder": "pm",
       "label": "Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)",
-      "version": "v1.2.13",
+      "version": "v1.2.14",
       "status": "Baseline",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-02",
       "gitSha": "9be860e",
       "diagramCount": 0
     },
@@ -311,7 +311,7 @@
       "version": "v1.3.1",
       "status": "Completado",
       "updatedAt": "2026-12-31",
-      "gitSha": "06a884c",
+      "gitSha": "257113f",
       "diagramCount": 0
     },
     {
@@ -371,7 +371,7 @@
       "version": "v2.0.0",
       "status": "Completado",
       "updatedAt": "2027-01-01",
-      "gitSha": "d4a68a2",
+      "gitSha": "257113f",
       "diagramCount": 0
     },
     {

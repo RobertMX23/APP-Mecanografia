@@ -137,7 +137,7 @@ export function TypingBoard(props: TypingBoardProps) {
               <option value="personal">
                 {props.personalRecordWpm?.() !== null && props.personalRecordWpm?.() !== undefined
                   ? `🏆 Tu récord (${props.personalRecordWpm?.()?.toFixed(0)} WPM)`
-                  : "🏆 Tu récord (sin marca aún · Pacer 45)"}
+                  : "🏆 Tu récord (1er intento · sin ghost)"}
               </option>
               <option value="pacer45">👻 Pacer 45 WPM</option>
               <option value="pacer60">⚡ Pacer 60 WPM</option>

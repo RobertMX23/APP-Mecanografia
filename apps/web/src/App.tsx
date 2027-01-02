@@ -130,10 +130,11 @@ export function App() {
     readonly savedAtIso?: string;
   };
 
-  const GHOST_STORAGE_KEY = "app_mecanografia_ghosts_v1";
+  const ghostStorageKey = () =>
+    `app_mecanografia_ghosts_v1:${authUser()?.uid ?? "guest"}`;
   const loadSavedGhostsMap = (): Record<string, StoredGhostRecord> => {
     try {
-      const raw = window.localStorage.getItem(GHOST_STORAGE_KEY);
+      const raw = window.localStorage.getItem(ghostStorageKey());
       return raw ? (JSON.parse(raw) as Record<string, StoredGhostRecord>) : {};
     } catch {
       return {};
@@ -148,7 +149,7 @@ export function App() {
       const prev = map[ghost.capsuleId];
       if (!prev || ghost.netWpm > prev.netWpm) {
         map[ghost.capsuleId] = ghost;
-        window.localStorage.setItem(GHOST_STORAGE_KEY, JSON.stringify(map));
+        window.localStorage.setItem(ghostStorageKey(), JSON.stringify(map));
         setGhostVersion((v) => v + 1);
       }
     } catch {
@@ -158,21 +159,23 @@ export function App() {
 
   const personalRecordWpm = createMemo<number | null>(() => {
     ghostVersion();
+    authUser();
     const saved = loadSavedGhost(activeCapsule().capsuleId);
     return saved && saved.keyframes.length >= 2 ? saved.netWpm : null;
   });
 
+  // BUG-018: On first attempt (no personal record saved for this user & capsule),
+  // mode="personal" MUST return null (0 ghost on screen). Pacer only runs if user selects pacer45/pacer60.
   const activeGhostTrack = createMemo<GhostTrackDTO | null>(() => {
     ghostVersion();
+    authUser();
     const mode = ghostMode();
     if (mode === "off") return null;
     const cap = activeCapsule();
     if (mode === "pacer45") return buildPacerGhost(cap.capsuleId, graphemes().length, 45);
     if (mode === "pacer60") return buildPacerGhost(cap.capsuleId, graphemes().length, 60);
     const saved = loadSavedGhost(cap.capsuleId);
-    if (saved && saved.keyframes.length >= 2) return saved;
-    const targetWpm = cap.difficultyLevel >= 4 ? 55 : 45;
-    return buildPacerGhost(cap.capsuleId, graphemes().length, targetWpm);
+    return saved && saved.keyframes.length >= 2 ? saved : null;
   });
 
   const userRole = (): UserRole => (authUser() !== null ? "registered" : "guest");

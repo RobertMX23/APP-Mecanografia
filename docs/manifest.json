@@ -1,7 +1,7 @@
 {
-  "fingerprint": "e9ad549b744f503b",
-  "generatedAt": "2027-01-02T17:50:55.569725+00:00",
-  "totalDocs": 39,
+  "fingerprint": "97e37a641b980c1d",
+  "generatedAt": "2027-01-02T18:09:40.725928+00:00",
+  "totalDocs": 40,
   "totalDiagrams": 18,
   "docs": [
     {
@@ -245,13 +245,23 @@
       "diagramCount": 0
     },
     {
+      "path": "docs/arquitectura/reporte-simulacro-resiliencia.md",
+      "folder": "arquitectura",
+      "label": "Reporte de Simulacro Local de Resiliencia, Carga, Backup/Restore y Sistema Inmune",
+      "version": "v1.0.0",
+      "status": "Baseline",
+      "updatedAt": "2027-01-02",
+      "gitSha": "",
+      "diagramCount": 0
+    },
+    {
       "path": "docs/guias/engineering-playbook-runbook.md",
       "folder": "guias",
       "label": "Engineering Playbook, Runbook & Cookbook (`KB-001`+)",
       "version": "v1.15.0",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "25038b8",
+      "gitSha": "e6f4cbe",
       "diagramCount": 1
     },
     {
@@ -261,7 +271,7 @@
       "version": "v2.0.1",
       "status": "Baseline",
       "updatedAt": "2027-01-02",
-      "gitSha": "257113f",
+      "gitSha": "e6f4cbe",
       "diagramCount": 0
     },
     {
@@ -635,9 +645,9 @@
     "summary": {
       "packagesIndexed": 6,
       "codeFilesTagged": 67,
-      "docsLinked": 18,
+      "docsLinked": 19,
       "referencedTargets": 87,
-      "totalEdges": 502
+      "totalEdges": 507
     },
     "packages": {
       "packages/content-packs": {
@@ -1397,6 +1407,13 @@
         "services/api-go/internal/ports/ports.go",
         "services/api-go/internal/repo/postgres.go"
       ],
+      "docs/arquitectura/reporte-simulacro-resiliencia.md": [
+        "AGENTS.md",
+        "contracts/sql/001_init.sql",
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/arquitectura/nfrs-slos.md",
+        "docs/guias/engineering-playbook-runbook.md"
+      ],
       "docs/guias/engineering-playbook-runbook.md": [
         ".github/workflows/ci.yml",
         ".github/workflows/deploy-gcp.yml",
@@ -1669,6 +1686,7 @@
       "AGENTS.md": [
         "docs/arquitectura/diagnostico-context-engine.md",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/arquitectura/reporte-simulacro-resiliencia.md",
         "docs/guias/engineering-playbook-runbook.md",
         "docs/pm/plan-desarrollo-sprints.md",
         "docs/pm/registro-bugs-fixes.md",
@@ -1783,6 +1801,7 @@
       "contracts/sql/001_init.sql": [
         "docs/arquitectura/diagramas/modelo-datos-erd.md",
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/arquitectura/reporte-simulacro-resiliencia.md",
         "docs/guias/engineering-playbook-runbook.md",
         "docs/pm/sprint-06.md",
         "docs/pm/sprint-08.md",
@@ -2027,15 +2046,18 @@
       ],
       "docs/arquitectura/matriz-madurez-12-disciplinas.md": [
         "docs/arquitectura/diagnostico-context-engine.md",
+        "docs/arquitectura/reporte-simulacro-resiliencia.md",
         "docs/pm/plan-desarrollo-sprints.md"
       ],
       "docs/arquitectura/nfrs-slos.md": [
         "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/arquitectura/reporte-simulacro-resiliencia.md",
         "docs/pm/sprint-04.md"
       ],
       "docs/guias/engineering-playbook-runbook.md": [
         "docs/arquitectura/diagnostico-context-engine.md",
-        "docs/arquitectura/matriz-madurez-12-disciplinas.md"
+        "docs/arquitectura/matriz-madurez-12-disciplinas.md",
+        "docs/arquitectura/reporte-simulacro-resiliencia.md"
       ],
       "docs/manifest.json": [
         "docs/arquitectura/diagnostico-context-engine.md"

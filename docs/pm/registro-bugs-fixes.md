@@ -1,7 +1,7 @@
 # Registro Centralizado de Bugs y Fixes (Estándar IEEE 1044 / SWEBOK)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.2.15`  
+**Versión:** `v1.2.16`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -45,6 +45,7 @@
 | **`BUG-016`** | 🟠 Alta | Sprint 5 · `apps/web` (`nginx.conf`, `firebase-auth.ts`) | **Navegador no alcanzaba `api-go` (`localhost:8081` interceptado por `wslrelay.exe` en IPv6 `[::1]:8081`):** Chrome resolvía `localhost:8081` a IPv6 primero, provocando fallo silencioso (`status: 0`) sin persistir sesiones ni `weak_key_profiles` en PostgreSQL desde el navegador. | Ninguno *(paridad 1:1 con GCP Cloud Load Balancer same-origin)* | Configurado reverse proxy same-origin en `apps/web/nginx.conf` (`/v1/` y `/healthz` → `http://api-go:8080` sobre DNS interno Docker) y `API_BASE_URL = ""` en `firebase-auth.ts` → verificado en vivo (`http://localhost:3000/v1/ghosts/seed-fund-01` → `200 OK`, `0` CORS). | ✅ Cerrado (`728c42e`) |
 | **`BUG-017`** | 🟠 Alta | Post-v2.1 · `apps/web` (`dom-input.ts`, `AuthModal.tsx`) | **Imposible borrar (`Backspace`), usar espacio o pegar dentro de inputs de formularios (`AuthModal`, `Biblioteca`, `B2B`):** `attachDomInputAdapter(window)` ejecutaba `e.preventDefault()` globalmente en `Backspace`/`Space`/`Tab`/`Enter`/`paste` sin verificar si `evt.target` era un control editable; además `AuthModal` precargaba credenciales y mostraba `localhost:8081` en vez del proxy `/v1/`. | Ninguno | Agregado guard `isEditableTarget(evt.target)` en `dom-input.ts` (`INPUT`/`TEXTAREA`/`SELECT`/`contentEditable`), limpiados valores precargados y subtítulo en `AuthModal.tsx` + test de regresión `apps/web/tests/dom-input.test.ts` (`51/51` Vitest) + Docker `web` reconstruido. | ✅ Cerrado (`e2dbe56`) |
 | **`BUG-018`** | 🟡 Media | Post-v2.1 · `apps/web` (`App.tsx`, `TypingBoard.tsx`) | **Ghost aparecía en el 1er intento de un ejercicio sin historial previo:** En modo `personal` (`Tu récord`), `activeGhostTrack` caía a `buildPacerGhost` (45/55 WPM) si no existía récord guardado, y `localStorage` no aislaba récords Ghost por usuario (`uid`/`guest`). | Ninguno | Eliminado fallback a Pacer en modo `personal` (`activeGhostTrack` retorna `null` en el 1er intento), clave de `localStorage` aislada por usuario (`app_mecanografia_ghosts_v1:<uid|guest>`) y etiqueta clara `Tu récord (1er intento · sin ghost)` en `TypingBoard.tsx` (`51/51` Vitest + Docker `web`). | ✅ Cerrado (`755226f`) |
+| **`BUG-019`** | 🟠 Alta | Post-v2.1 · `contracts/sql` / `pgdata` local | ***Schema Drift* en volumen persistente `pgdata` (`8/10` tablas):** Descubierto en el Simulacro de Resiliencia (Experimento 3). Al añadir `organizations` y `organization_members` en `T-49`, `postgres:16-alpine` no re-ejecutó `/docker-entrypoint-initdb.d/001_init.sql` sobre el volumen `pgdata` existente y `001_init.sql` carecía de `IF NOT EXISTS`. | Menor (`001_init.sql v1.0.2`: `CREATE TABLE IF NOT EXISTS` en las 10 tablas; 0 cambios en ERD ni OpenAPI) | Convertido `001_init.sql` a 100% idempotente (`IF NOT EXISTS`), aplicado sobre `pgdata` local con **0 pérdida de datos** (`10/10` tablas) + **Escenario 10 E2E** (paridad `10/10` tablas + Multi-Tenant RBAC `403` en PostgreSQL real) en `scripts/test-db-auth-flow.py` (`10/10` PASS + `14/14` Go tests). | ✅ Cerrado (`8e71b90`) |
 
 ---
 
@@ -71,3 +72,4 @@
 | `v1.2.13` | 2026-12-31 | Baseline | Registro y cierre de `BUG-016` (`728c42e`): reverse proxy same-origin Nginx `/v1/` → `api-go:8080` eliminando colisión IPv6 `[::1]:8081` (`wslrelay.exe`) y preflights CORS. |
 | `v1.2.14` | 2027-01-02 | Baseline | Registro y cierre de `BUG-017` (`e2dbe56`): guard `isEditableTarget()` en `dom-input.ts` para no bloquear `Backspace`/`Space`/`Enter`/`paste` en formularios + limpieza de `AuthModal.tsx` (`51/51` Vitest). |
 | `v1.2.15` | 2027-01-02 | Baseline | Registro y cierre de `BUG-018` (`755226f`): 0 ghost en el 1er intento en modo `personal`, aislamiento de caché Ghost por usuario (`uid`/`guest`) y reconstrucción Docker `web`. |
+| `v1.2.16` | 2027-01-02 | Baseline | Registro y cierre de `BUG-019` (`8e71b90`): `001_init.sql v1.0.2` idempotente (`IF NOT EXISTS`), sincronización `10/10` tablas en `pgdata` local con 0 pérdida de datos y Escenario 10 E2E Multi-Tenant en `test-db-auth-flow.py` (`10/10` PASS). |

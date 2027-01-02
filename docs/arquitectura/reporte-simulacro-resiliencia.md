@@ -1,7 +1,7 @@
 # Reporte de Simulacro Local de Resiliencia, Carga, Backup/Restore y Sistema Inmune
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.0`  
+**Versión:** `v1.0.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -62,9 +62,9 @@ Poner a prueba empíricamente la solidez de `APP-Mecanografia` (`v2.1.0`) median
 > **Hallazgo #1 — *Schema Drift* en volumen PostgreSQL persistente (`8` tablas activas vs. `10` tablas en `001_init.sql`):**
 > El Experimento 3 reveló que el volumen local `pgdata` (creado en Sprint 3) contiene **8 tablas** y **no tiene todavía `organizations` ni `organization_members`** (agregadas en `T-49` dentro de [001_init.sql](../../contracts/sql/001_init.sql)).
 > **Causa raíz:** `postgres:16-alpine` solo ejecuta `/docker-entrypoint-initdb.d/*.sql` al inicializar un volumen vacío; cambios posteriores al esquema no se aplican automáticamente sobre volúmenes existentes.
-> **Acción correctiva recomendada:**
-> 1. **Inmediato (entorno local):** aplicar `CREATE TABLE IF NOT EXISTS` de `organizations` y `organization_members` (o recrear el volumen con `docker compose down -v` cuando no se requieran datos previos).
-> 2. **Estructural (antes de `Beta Cerrada` / `FASE-C`):** adoptar migraciones incrementales versionadas (`golang-migrate` o `Atlas`) como se identificó en la Disciplina #5 de [matriz-madurez-12-disciplinas.md](./matriz-madurez-12-disciplinas.md).
+> **Acción correctiva ejecutada y pendiente:**
+> 1. ✅ **Resuelto en local (`BUG-019`, commit `8e71b90`):** convertido [001_init.sql](../../contracts/sql/001_init.sql) a `v1.0.2` idempotente (`CREATE TABLE IF NOT EXISTS`), aplicado sobre `pgdata` sin pérdida de datos (`10/10` tablas activas) y blindado con el **Escenario 10 E2E** (paridad de esquema + Multi-Tenant RBAC `403` real) en `scripts/test-db-auth-flow.py` (`10/10` PASS).
+> 2. ⏳ **Estructural (antes de `Beta Cerrada` / `FASE-C`):** adoptar migraciones incrementales versionadas (`golang-migrate` o `Atlas`) para cambios `ALTER TABLE` en producción, como se indicó en la Disciplina #5 de [matriz-madurez-12-disciplinas.md](./matriz-madurez-12-disciplinas.md).
 
 ---
 
@@ -73,3 +73,4 @@ Poner a prueba empíricamente la solidez de `APP-Mecanografia` (`v2.1.0`) median
 | Versión | Fecha | Estado | Resumen de cambios |
 | :--- | :---: | :---: | :--- |
 | `v1.0.0` | 2027-01-02 | Baseline | Ejecución completa del primer Simulacro Local de Resiliencia (`v2.1.0`): 4/4 experimentos PASS (Caos Pub/Sub `P99 33.7 ms`, Carga `486.9 req/s` `P99 134.99 ms`, Backup/Restore `175 ms` paridad `100%`, Sabotaje `0-DOM` bloqueado en `3.28 s`) + documentación del Hallazgo #1 (*Schema Drift* en volumen persistente `pgdata`). |
+| `v1.0.1` | 2027-01-02 | Baseline | Marcado el **Hallazgo #1** como resuelto en local (`BUG-019` / `8e71b90`: `001_init.sql v1.0.2` idempotente, `10/10` tablas sincronizadas sin pérdida de datos y `10/10` E2E PASS en `test-db-auth-flow.py`). |

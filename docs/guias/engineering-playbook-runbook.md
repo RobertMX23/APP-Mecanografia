@@ -1,7 +1,7 @@
 # Engineering Playbook, Runbook & Cookbook (`KB-001`+)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.15.0`  
+**Versión:** `v1.15.1`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
 **Última actualización:** `2027-01-02`  
@@ -32,6 +32,9 @@ docker compose up -d
 
 # 2. Reconstruir solo api-go o web tras cambios
 docker compose up -d --build api-go web
+
+# 2b. Sincronizar esquema SQL idempotente sobre pgdata existente sin borrar datos (BUG-019)
+Get-Content contracts/sql/001_init.sql -Raw | docker exec -i app-mecanografia-postgres psql -U app_user -d app_mecanografia -v ON_ERROR_STOP=1
 
 # 3. Levantar el Hub de Documentación + Visor ELK + Monitor de Drift (puerto 8080)
 .\.venv\Scripts\python.exe scripts/docs-server.py --port 8080
@@ -411,3 +414,4 @@ flowchart LR
 | `v1.14.0` | 2027-01-02 | Baseline | Agregada receta triangulada **`KB-021`** (Track Bilingüe Paralelo ES↔EN y cierre total **`50/50 = 100%`** del Plan Maestro — `T-50`, `1f5318c`, release `v2.1.0`). |
 | `v1.14.1` | 2027-01-02 | Baseline | Corregida persistencia del volumen `firebase_data` (`--import=/firebase/data/export --export-on-exit=/firebase/data/export` + `stop_signal: SIGINT` en `docker-compose.yml` evitando `EBUSY` en mountpoint). |
 | `v1.15.0` | 2027-01-02 | Baseline | Incorporada la **Sección 2.1 (Ciclo de Vida de Lanzamiento de Producto — *Release Lifecycle & Exit Gates*: Pre-Alpha → GA)** en el Bloque B y actualizado el título del Bloque C a `KB-001`–`KB-021`. |
+| `v1.15.1` | 2027-01-02 | Baseline | Agregado comando oficial de sincronización idempotente de esquema SQL en el Runbook local (`Bloque A`, Sec. 1.2) tras cierre de `BUG-019` (`8e71b90`). |

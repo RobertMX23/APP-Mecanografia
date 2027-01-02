@@ -1,10 +1,10 @@
 # Entregable Técnico (#9) — Modelo de Datos Entidad-Relación (ERD) y Contratos API (Contract-First)
 
 **Proyecto:** `APP-Mecanografia`  
-**Versión:** `v1.0.4`  
+**Versión:** `v1.0.5`  
 **Estado:** `Baseline`  
 **Autores:** `Roberto_Garcia / Equipo Arquitectura`  
-**Última actualización:** `2027-01-01`  
+**Última actualización:** `2027-01-02`  
 **Fase:** Diseño y Planeación de Arquitectura (SWEBOK — Data & Interface Design)  
 **Consistencia Contract-First:** Todas las entidades, tipos enumerados y endpoints aquí definidos coinciden 1:1 con `flujo-input-board-caret.md`, `foundations-arquitectura-gcp.md`, `user-happy-path.md` y `core-hexagonal-c4.md`.
 
@@ -190,3 +190,4 @@ erDiagram
 | `v1.0.2` | 2026-12-30 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
 | `v1.0.3` | 2026-12-30 | Baseline | Sincronizadas secciones 2 y 3 con `CERTIFICATION_CHALLENGE`, `GET /v1/users/me/dashboard`, `POST /v1/certifications/challenges`, idempotencia y `409 Conflict`. |
 | `v1.0.4` | 2027-01-01 | Baseline | Sincronización automática del ERD desde `contracts/sql/001_init.sql` (`sync-architecture.py`). |
+| `v1.0.5` | 2027-01-02 | Baseline | Verificada paridad 100% (`10` tablas SQL + BigQuery) tras hacer idempotente `contracts/sql/001_init.sql v1.0.2` (`CREATE TABLE IF NOT EXISTS`, `BUG-019` / `8e71b90`). |

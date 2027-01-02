@@ -71,7 +71,8 @@ const TRACK_CHIPS: ReadonlyArray<{ readonly id: TrackType; readonly label: strin
   { id: "poesia", label: "Poesía" },
   { id: "correo", label: "Correos" },
   { id: "codigo", label: "Código (C/C++/Lisp)" },
-  { id: "ai_agents", label: "AI Agents (JSON/CLI)" }
+  { id: "ai_agents", label: "AI Agents (JSON/CLI)" },
+  { id: "noticias", label: "Bilingüe (ES↔EN)" }
 ];
 
 const INITIAL_METRICS: SessionMetricsDTO = {

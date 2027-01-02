@@ -1,0 +1,13 @@
+{
+  "capsuleId": "seed-bil-03",
+  "title": "Executive Bilingual (ES <-> EN): Daily Standup",
+  "trackType": "noticias",
+  "language": "bilingual",
+  "charsetMode": "unicode",
+  "difficultyLevel": 4,
+  "validateNewlines": false,
+  "syntaxHint": "plain",
+  "rawTextNfc": "We shipped the cryptographic badge verification today, reduced latency by forty percent, and prepared the bilingual track for global learners.",
+  "parallelTranslation": "Hoy lanzamos la verificación criptográfica de insignias, redujimos la latencia en un cuarenta por ciento y preparamos el track bilingüe para estudiantes globales.",
+  "translationLang": "es"
+}

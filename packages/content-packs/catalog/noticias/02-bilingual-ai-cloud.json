@@ -1,0 +1,13 @@
+{
+  "capsuleId": "seed-bil-02",
+  "title": "Cloud & AI News (EN -> ES): Event-Driven Telemetry",
+  "trackType": "noticias",
+  "language": "bilingual",
+  "charsetMode": "unicode",
+  "difficultyLevel": 4,
+  "validateNewlines": false,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Cloud engineers decouple real-time analytics using asynchronous message queues so user interactions stay under sixteen milliseconds.",
+  "parallelTranslation": "Los ingenieros en la nube desacoplan la analítica en tiempo real usando colas asíncronas para que la interacción del usuario se mantenga por debajo de dieciséis milisegundos.",
+  "translationLang": "es"
+}

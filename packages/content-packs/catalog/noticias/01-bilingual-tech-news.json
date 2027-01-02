@@ -1,0 +1,13 @@
+{
+  "capsuleId": "seed-bil-01",
+  "title": "Tech News (EN -> ES): Local-First WebAssembly",
+  "trackType": "noticias",
+  "language": "bilingual",
+  "charsetMode": "unicode",
+  "difficultyLevel": 3,
+  "validateNewlines": false,
+  "syntaxHint": "plain",
+  "rawTextNfc": "Modern web applications run fast when the core engine executes locally in WebAssembly without waiting for network roundtrips.",
+  "parallelTranslation": "Las aplicaciones web modernas corren rápido cuando el motor principal se ejecuta localmente en WebAssembly sin esperar viajes de red.",
+  "translationLang": "es"
+}

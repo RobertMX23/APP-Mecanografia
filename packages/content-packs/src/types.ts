@@ -28,4 +28,6 @@ export interface SeedContentCapsule {
   readonly validateNewlines: boolean;
   readonly syntaxHint: SyntaxHint;
   readonly rawTextNfc: string;
+  readonly parallelTranslation?: string | undefined;
+  readonly translationLang?: string | undefined;
 }

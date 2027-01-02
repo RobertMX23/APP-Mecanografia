@@ -68,6 +68,15 @@ export function validateAndNormalizeCapsule(raw: unknown): SeedContentCapsule {
     throw new Error(`Non-ASCII character found in ASCII capsule ${capsuleId}`);
   }
 
+  const parallelTranslation =
+    typeof obj["parallelTranslation"] === "string" && obj["parallelTranslation"].trim().length > 0
+      ? obj["parallelTranslation"].trim().normalize("NFC")
+      : undefined;
+  const translationLang =
+    typeof obj["translationLang"] === "string" && obj["translationLang"].trim().length > 0
+      ? obj["translationLang"].trim()
+      : undefined;
+
   return {
     capsuleId,
     title,
@@ -77,7 +86,9 @@ export function validateAndNormalizeCapsule(raw: unknown): SeedContentCapsule {
     difficultyLevel,
     validateNewlines,
     syntaxHint,
-    rawTextNfc: rawText
+    rawTextNfc: rawText,
+    ...(parallelTranslation ? { parallelTranslation } : {}),
+    ...(translationLang ? { translationLang } : {})
   };
 }
 

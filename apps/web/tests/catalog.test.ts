@@ -13,12 +13,21 @@ describe("apps/web — Catálogo Plug-and-Play .json (CAT-01)", () => {
       "poesia",
       "correo",
       "codigo",
-      "ai_agents"
+      "ai_agents",
+      "noticias"
     ] as const;
 
     for (const track of requiredTracks) {
       const count = CATALOG_CAPSULES.filter((c) => c.trackType === track).length;
       expect(count, `Track ${track} debe tener al menos 3 ejercicios`).toBeGreaterThanOrEqual(3);
+    }
+
+    const bilingual = CATALOG_CAPSULES.filter(
+      (c) => c.trackType === "noticias" && c.language === "bilingual"
+    );
+    expect(bilingual.length).toBeGreaterThanOrEqual(3);
+    for (const cap of bilingual) {
+      expect(Boolean(cap.parallelTranslation && cap.parallelTranslation.length > 10)).toBe(true);
     }
   });
 });

@@ -1614,3 +1614,29 @@ button.btn.amber {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+
+/* T-50: Pista de traducción paralela bilingüe ES <-> EN */
+.bilingual-hint-box {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bilingual-hint-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bilingual-hint-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}

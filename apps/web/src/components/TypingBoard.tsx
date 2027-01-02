@@ -4,7 +4,7 @@
  * @nfr NFR-01 (<16ms granular DOM update + GPU translate3d caret + upper-lane Ghost marker in rAF)
  */
 
-import { For, Show, createEffect, onCleanup } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import type { SeedContentCapsule } from "@app-mecanografia/content-packs";
 import {
   CharStateCode,
@@ -31,6 +31,7 @@ export interface TypingBoardProps {
 }
 
 export function TypingBoard(props: TypingBoardProps) {
+  const [showTranslation, setShowTranslation] = createSignal(true);
   let textContainerRef: HTMLDivElement | undefined;
   let caretRef: HTMLDivElement | undefined;
   let ghostMarkerRef: HTMLDivElement | undefined;
@@ -169,6 +170,26 @@ export function TypingBoard(props: TypingBoardProps) {
           )}
         </For>
       </div>
+
+      <Show when={props.capsule().parallelTranslation}>
+        {(translation) => (
+          <div class="bilingual-hint-box" aria-label="Traducción paralela bilingüe">
+            <div class="bilingual-hint-header">
+              <span class="mode-tag cyan">🌐 Pista Bilingüe (ES ↔ EN)</span>
+              <button
+                class="btn"
+                type="button"
+                onClick={() => setShowTranslation((v) => !v)}
+              >
+                {showTranslation() ? "Ocultar traducción" : "Mostrar traducción"}
+              </button>
+            </div>
+            <Show when={showTranslation()}>
+              <p class="bilingual-hint-text">{translation()}</p>
+            </Show>
+          </div>
+        )}
+      </Show>
     </section>
   );
 }
